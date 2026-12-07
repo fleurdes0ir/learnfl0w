@@ -11,12 +11,13 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 import httpx
 
 from app.ai.langflow.circuit import CircuitBreaker
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 
 IdTokenProvider = Callable[[], Awaitable[str]]
 
@@ -180,3 +181,9 @@ class LangflowClient:
                 if started:
                     raise LangflowUnavailableError("stream interrupted") from None
         raise LangflowUnavailableError(f"no variant of flow '{flow}' is available")
+
+
+@lru_cache
+def get_langflow_client() -> LangflowClient:
+    """Return shared LangflowClient instance so circuit breakers persist across requests."""
+    return LangflowClient(get_settings())

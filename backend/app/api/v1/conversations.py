@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.langflow.client import get_langflow_client
 from app.auth.dependencies import CurrentUser
 from app.db.session import get_session
 from app.models.conversation import Conversation
@@ -65,7 +66,7 @@ async def create_session(
     user: CurrentUser,
 ) -> ConversationResponse:
     """Create a new conversation session."""
-    service = ConversationService(session, None, user.id)  # langflow=None for now
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.create_session()
     await session.commit()
     return _to_response(conv, message_count=0)
@@ -78,7 +79,7 @@ async def list_sessions(
     include_completed: bool = False,
 ) -> list[ConversationResponse]:
     """List user's conversation sessions."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     convs = await service.list_sessions(include_completed)
     return [_to_response(c) for c in convs]
 
@@ -90,7 +91,7 @@ async def get_conversation(
     user: CurrentUser,
 ) -> ConversationDetail:
     """Get a conversation with its messages."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
@@ -105,7 +106,7 @@ async def post_message(
     user: CurrentUser,
 ) -> MessageResponse:
     """Post a message to a conversation (non-streaming)."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
@@ -132,7 +133,7 @@ async def post_message_stream(
     user: CurrentUser,
 ) -> StreamingResponse:
     """Post a message with SSE streaming response."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
@@ -157,7 +158,7 @@ async def delete_session(
     user: CurrentUser,
 ) -> None:
     """Delete (abandon) a conversation session."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
