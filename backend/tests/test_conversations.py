@@ -5,10 +5,13 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
 
+from app.api.v1.conversations import create_session
 from app.main import app
 from app.models.conversation import Conversation
+from app.schemas.conversation import ConversationCreate
 from app.services.conversation import ConversationService
 
 
@@ -131,3 +134,20 @@ async def test_fallback_advances_without_repeating_same_question() -> None:
     reply2 = await service.post_message(conv, "ya")
     assert conv.state == "choosing_path"
     assert "CP-05 (Cloud & DevOps Engineer)" in reply2.content
+
+
+async def test_create_session_returns_429_when_daily_limit_reached(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def limit_reached(_self: ConversationService) -> Conversation:
+        raise ValueError("Max 5 sessions per day")
+
+    monkeypatch.setattr(ConversationService, "create_session", limit_reached)
+    db = SimpleNamespace()
+    user = SimpleNamespace(id=uuid.uuid4())
+
+    with pytest.raises(HTTPException) as exc_info:
+        await create_session(ConversationCreate(), db, user)
+
+    assert exc_info.value.status_code == 429
+    assert exc_info.value.detail == "Max 5 sessions per day"
