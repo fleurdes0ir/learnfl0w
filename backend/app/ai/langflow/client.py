@@ -8,6 +8,7 @@ Langflow version (see langflow/README.md, SPEC-011 T-3).
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
@@ -94,6 +95,10 @@ class LangflowClient:
             if variant not in seen and self.breakers[variant].allow():
                 seen.append(variant)
         return seen
+
+    async def auth_headers(self) -> dict[str, str]:
+        """Return auth headers for outbound Langflow requests."""
+        return await self._headers()
 
     async def _headers(self) -> dict[str, str]:
         headers = {"x-api-key": self._settings.langflow_api_key}
@@ -183,7 +188,24 @@ class LangflowClient:
         raise LangflowUnavailableError(f"no variant of flow '{flow}' is available")
 
 
+def _make_gcp_id_token_provider(audience: str) -> IdTokenProvider:
+    """Fetch a Google Cloud Run OIDC ID token for private service-to-service calls."""
+    from google.auth.transport.requests import Request
+    from google.oauth2 import id_token
+
+    async def _provider() -> str:
+        return str(await asyncio.to_thread(id_token.fetch_id_token, Request(), audience))
+
+    return _provider
+
+
 @lru_cache
 def get_langflow_client() -> LangflowClient:
     """Return shared LangflowClient instance so circuit breakers persist across requests."""
-    return LangflowClient(get_settings())
+    settings = get_settings()
+    provider = (
+        _make_gcp_id_token_provider(settings.langflow_base_url)
+        if settings.langflow_use_id_token
+        else None
+    )
+    return LangflowClient(settings, id_token_provider=provider)

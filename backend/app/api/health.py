@@ -25,8 +25,11 @@ async def check_database() -> bool:
 async def check_langflow_health(settings: Settings) -> dict[str, object]:
     """Probe Langflow /health_check endpoint."""
     try:
+        headers = (
+            await get_langflow_client().auth_headers() if settings.langflow_use_id_token else {}
+        )
         async with httpx.AsyncClient(base_url=settings.langflow_base_url, timeout=5) as client:
-            response = await client.get("/health_check")
+            response = await client.get("/health_check", headers=headers)
             response.raise_for_status()
             return {"status": "ok", "details": response.json()}
     except Exception as e:
