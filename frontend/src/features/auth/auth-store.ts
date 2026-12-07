@@ -11,14 +11,6 @@ type Session =
 
 const REFRESH_STORAGE_KEY = "learnfl0w.refresh_token";
 const initialSession: Session = { status: "resolving" };
-let session: Session = readStoredRefreshToken()
-  ? initialSession
-  : { status: "anonymous", expired: false };
-let tokens: TokenPair | null = null;
-let generation = 0;
-let refresh: Promise<string | null> | null = null;
-let bootstrapPromise: Promise<void> | null = null;
-const listeners = new Set<() => void>();
 
 function readStoredRefreshToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -28,6 +20,14 @@ function readStoredRefreshToken(): string | null {
     return null;
   }
 }
+
+let needsBootstrap = readStoredRefreshToken() !== null;
+let session: Session = needsBootstrap ? initialSession : { status: "anonymous", expired: false };
+let tokens: TokenPair | null = null;
+let generation = 0;
+let refresh: Promise<string | null> | null = null;
+let bootstrapPromise: Promise<void> | null = null;
+const listeners = new Set<() => void>();
 
 function writeStoredRefreshToken(value: string | null): void {
   if (typeof window === "undefined") return;
@@ -52,7 +52,8 @@ function subscribe(listener: () => void) {
 }
 
 function ensureBootstrap() {
-  if (bootstrapPromise || tokens || session.status === "authenticated") return;
+  if (!needsBootstrap || bootstrapPromise || tokens || session.status === "authenticated") return;
+  needsBootstrap = false;
   const savedRefresh = readStoredRefreshToken();
   if (!savedRefresh) {
     if (session.status === "resolving") startSession({ status: "anonymous", expired: false });
@@ -90,6 +91,7 @@ export function useAuth() {
 }
 
 function startSession(nextSession: Session, clearStorage = true) {
+  needsBootstrap = false;
   generation += 1;
   tokens = null;
   refresh = null;
