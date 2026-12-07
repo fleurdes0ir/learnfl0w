@@ -141,17 +141,11 @@ function StudentDashboard({ email }: { email: string }) {
 
 export function Dashboard() {
   const session = useAuth();
-  if (session.status !== "authenticated") return null;
-  if (session.user.role === "admin") {
-    return (
-      <section className="panel">
-        <h1>{id.appName}</h1>
-        <p>{copy.adminBody}</p>
-        <Link className="btn" href="/admin">
-          {id.auth.admin}
-        </Link>
-      </section>
-    );
-  }
+  const router = useRouter();
+  const admin = session.status === "authenticated" && session.user.role === "admin";
+  useEffect(() => {
+    if (admin) router.replace("/admin");
+  }, [admin, router]);
+  if (session.status !== "authenticated" || admin) return null;
   return <StudentDashboard email={session.user.email} />;
 }

@@ -1,10 +1,12 @@
+import { jsonResponse, problemResponse } from "./mock-response";
+import { mockCatalog, resetMockCatalog } from "./mock-catalog";
 import { CONVERSATIONS_PATH, type ConversationDetail } from "@/lib/api/conversation-contract";
 import { id } from "@/lib/i18n/id";
 import type {
   Grade,
   LoginRequest,
   RegisterRequest,
-  Problem,
+  FeedbackInput,
   Profile,
   ProfileInput,
   RoadmapDetail,
@@ -17,11 +19,9 @@ import type {
 import {
   MOCK_ADMIN_USER,
   MOCK_CAREER_PATHS,
-  MOCK_CERTIFICATIONS,
   MOCK_COURSES,
   MOCK_HEALTH,
   MOCK_LLM_HEALTH,
-  MOCK_MATERIALS,
   MOCK_PROFILE,
   MOCK_ROADMAP,
   MOCK_SESSION,
@@ -45,6 +45,7 @@ interface MockAccount {
   transcript: TranscriptEntry[];
   sessions: ConversationDetail[];
   roadmaps: RoadmapDetail[];
+  feedback: FeedbackInput[];
 }
 
 interface MockSession {
@@ -58,6 +59,7 @@ const VALID_GRADES = new Set<Grade>(["A", "AB", "B", "BC", "C", "D", "E"]);
 function demoAccount(user: User): MockAccount {
   return {
     user,
+    feedback: [],
     profile: { ...MOCK_PROFILE },
     transcript: MOCK_TRANSCRIPT.map((entry) => ({ ...entry })),
     sessions: [
@@ -84,6 +86,7 @@ let tokenSequence = 0;
 
 export function resetMockState(): void {
   activeSession = null;
+  resetMockCatalog();
   accounts.clear();
   for (const user of [MOCK_STUDENT_USER, MOCK_ADMIN_USER]) {
     accounts.set(user.email, demoAccount(user));
@@ -96,21 +99,6 @@ async function digestMockPassword(password: string, accountId: string): Promise<
   const bytes = new TextEncoder().encode(accountId + password);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest)).join(",");
-}
-
-function problemResponse(status: number, title: string, detail: string): Response {
-  const problem: Problem = { type: "about:blank", title, status, detail };
-  return new Response(JSON.stringify(problem), {
-    status,
-    headers: { "Content-Type": "application/problem+json" },
-  });
-}
-
-function jsonResponse(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
 }
 
 function issueTokenPair(account: MockAccount): TokenPair {
@@ -362,6 +350,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
       profile: null,
       transcript: [],
       sessions: [],
+      feedback: [],
       roadmaps: [],
     };
     accounts.set(email, account);
@@ -546,6 +535,12 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
   }
 
   const roadmapMatch = path.match(/^\/api\/v1\/roadmaps\/([^/]+)$/);
+  if (method === "DELETE" && roadmapMatch) {
+    if (!account.roadmaps.some(({ id }) => id === roadmapMatch[1]))
+      return problemResponse(404, "Not Found", id.errors.notFound);
+    account.roadmaps = account.roadmaps.filter(({ id }) => id !== roadmapMatch[1]);
+    return new Response(null, { status: 204 });
+  }
   if (method === "GET" && roadmapMatch) {
     const roadmap = account.roadmaps.find((rm) => rm.id === roadmapMatch[1]);
     return roadmap
@@ -576,30 +571,25 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
   if (method === "GET" && path === "/api/v1/career-paths") {
     return jsonResponse(MOCK_CAREER_PATHS);
   }
-  if (method === "GET" && path === "/api/v1/certifications") {
-    return jsonResponse({
-      page: 1,
-      page_size: 20,
-      total: MOCK_CERTIFICATIONS.length,
-      items: MOCK_CERTIFICATIONS,
-    });
-  }
-  if (method === "GET" && path === "/api/v1/materials") {
-    return jsonResponse({
-      page: 1,
-      page_size: 20,
-      total: MOCK_MATERIALS.length,
-      items: MOCK_MATERIALS,
-    });
-  }
+  const catalog = mockCatalog(options, account.user.role);
+  if (catalog) return catalog;
 
   if (method === "POST" && path === "/api/v1/events") {
     return new Response(null, { status: 202 });
   }
   if (method === "POST" && path === "/api/v1/feedback") {
-    return new Response(null, { status: 201 });
-  }
-  if (method === "POST" && path === "/api/v1/link-reports") {
+    const data = options.body as FeedbackInput;
+    const owned = data?.target_type === "session" ? account.sessions : account.roadmaps;
+    if (
+      !data ||
+      !owned.some(({ id }) => id === data.target_id) ||
+      !Number.isInteger(data.rating) ||
+      data.rating < 1 ||
+      data.rating > 5
+    ) {
+      return problemResponse(422, "Validation error", id.errors.validation);
+    }
+    account.feedback.push(data);
     return new Response(null, { status: 201 });
   }
 

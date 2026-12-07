@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { conversationApi } from "@/features/chat/conversation-api";
 import { apiClient } from "@/lib/api/client";
 import { id } from "@/lib/i18n/id";
 import { MOCK_CAREER_PATHS, MOCK_COURSES, MOCK_MATERIALS, MOCK_ROADMAP } from "@/mocks/fixtures";
 import type { FlowNode } from "./layout";
 import { RoadmapPage } from "./RoadmapPages";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 
 vi.mock("@/features/auth/auth-store", () => ({
   useAuth: () => ({ status: "authenticated", user: { role: "student" } }),
@@ -23,6 +25,9 @@ vi.mock("./RoadmapCanvas", () => ({
   ),
 }));
 
+beforeEach(() => {
+  vi.spyOn(apiClient, "createEvent").mockResolvedValue();
+});
 afterEach(() => vi.restoreAllMocks());
 
 it("renders loading, then empty history, and offers consultation", async () => {

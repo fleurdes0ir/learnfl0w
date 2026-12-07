@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { MOCK_ROADMAP } from "@/mocks/fixtures";
 import { layoutRoadmap } from "./layout";
 import { roadmapProgress } from "./progress";
-import { safeCatalogUrl } from "./catalog-reference";
+import { safeCatalogUrl } from "@/features/catalog/catalog-reference";
 
 it("orders stages left to right, groups learning nodes and positions every node uniquely", () => {
   const original = MOCK_ROADMAP.content;

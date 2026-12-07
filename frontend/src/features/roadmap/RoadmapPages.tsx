@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FeedbackForm } from "@/features/feedback/FeedbackForm";
+import { DeleteRoadmap } from "./DeleteRoadmap";
 import { AsyncState } from "@/components/AsyncState";
 import { useAuth } from "@/features/auth/auth-store";
 import { conversationApi } from "@/features/chat/conversation-api";
@@ -107,6 +109,9 @@ function RoadmapHistory() {
 
 function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
   const roadmap = detail.content;
+  useEffect(() => {
+    void apiClient.createEvent({ event_type: "roadmap_view" }).catch(() => undefined);
+  }, [detail.id]);
   const [selected, setSelected] = useState<string>();
   const [savedIds, setSavedIds] = useState(detail.completed_node_ids ?? []);
   const [pending, setPending] = useState(false);
@@ -207,6 +212,8 @@ function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
           {null}
         </AsyncState>
       )}
+      <FeedbackForm target="roadmap" targetId={detail.id} />
+      <DeleteRoadmap roadmapId={detail.id} />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { FeedbackForm } from "@/features/feedback/FeedbackForm";
 import { AsyncState } from "@/components/AsyncState";
 import type { ConversationDetail } from "@/lib/api/conversation-contract";
 import { id } from "@/lib/i18n/id";
@@ -232,6 +233,9 @@ export function ChatThread({
         </form>
       ) : (
         <p>{copy.readOnly}</p>
+      )}
+      {messages.some(({ role }) => role === "user") && (
+        <FeedbackForm target="session" targetId={initial.id} />
       )}
     </section>
   );

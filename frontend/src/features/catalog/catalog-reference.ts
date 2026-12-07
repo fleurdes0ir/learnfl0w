@@ -1,11 +1,11 @@
 import { apiClient } from "@/lib/api/client";
-import type { Certification, Course, Material, RoadmapNode } from "@/lib/api/types";
+import type { Course, RoadmapNode } from "@/lib/api/types";
+import type { PublicCertification, PublicMaterial } from "@/lib/api/catalog-contract";
 
-type MaterialDetail = Material & { description?: string | null };
 export type CatalogReference =
   | { kind: "course"; item: Course }
-  | { kind: "material"; item: MaterialDetail }
-  | { kind: "certification"; item: Certification };
+  | { kind: "material"; item: PublicMaterial }
+  | { kind: "certification"; item: PublicCertification };
 
 async function findByCode<T extends { code?: string }>(
   code: string,
@@ -20,7 +20,9 @@ async function findByCode<T extends { code?: string }>(
   }
 }
 
-export async function loadReference(node: RoadmapNode): Promise<CatalogReference | null> {
+export async function loadReference(
+  node: Pick<RoadmapNode, "type" | "ref_id">,
+): Promise<CatalogReference | null> {
   if (!node.ref_id) return null;
   if (node.type === "course") {
     const item = (await apiClient.listCourses()).find(({ code }) => code === node.ref_id);
@@ -32,7 +34,7 @@ export async function loadReference(node: RoadmapNode): Promise<CatalogReference
     );
     return item ? { kind: "certification", item } : null;
   }
-  const item = await findByCode<MaterialDetail>(node.ref_id, (page) =>
+  const item = await findByCode<PublicMaterial>(node.ref_id, (page) =>
     apiClient.listMaterials({ page, page_size: 100 }),
   );
   return item ? { kind: "material", item } : null;

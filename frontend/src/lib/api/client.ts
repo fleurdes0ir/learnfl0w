@@ -1,13 +1,13 @@
+import type { PublicCertification, PublicMaterial } from "@/lib/api/catalog-contract";
+import type { CertificationPage, MaterialPage } from "@/lib/api/types";
 import type {
   CareerPath,
-  CertificationPage,
   Course,
   EventInput,
   FeedbackInput,
   Health,
   LlmHealth,
   LoginRequest,
-  MaterialPage,
   Problem,
   Profile,
   ProfileInput,
@@ -289,6 +289,8 @@ export const apiClient = {
     apiRequest("/api/v1/roadmaps", { query: { page, page_size: pageSize } }),
   getRoadmap: (roadmapId: string): Promise<RoadmapDetail> =>
     apiRequest(`/api/v1/roadmaps/${encodeURIComponent(roadmapId)}`),
+  deleteRoadmap: (roadmapId: string): Promise<void> =>
+    apiRequest(`/api/v1/roadmaps/${encodeURIComponent(roadmapId)}`, { method: "DELETE" }),
   putRoadmapProgress: (roadmapId: string, nodeId: string, completed: boolean): Promise<void> =>
     apiRequest(`/api/v1/roadmaps/${encodeURIComponent(roadmapId)}/progress`, {
       method: "PUT",
@@ -296,9 +298,13 @@ export const apiClient = {
     }),
 
   listCareerPaths: (): Promise<CareerPath[]> => apiRequest("/api/v1/career-paths"),
-  listCertifications: (query?: QueryParams): Promise<CertificationPage> =>
+  listCertifications: (
+    query?: QueryParams,
+  ): Promise<Omit<CertificationPage, "items"> & { items?: PublicCertification[] }> =>
     apiRequest("/api/v1/certifications", { query }),
-  listMaterials: (query?: QueryParams): Promise<MaterialPage> =>
+  listMaterials: (
+    query?: QueryParams,
+  ): Promise<Omit<MaterialPage, "items"> & { items?: PublicMaterial[] }> =>
     apiRequest("/api/v1/materials", { query }),
 
   createEvent: (event: EventInput): Promise<void> =>

@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { AsyncState } from "@/components/AsyncState";
 import { useAuth } from "@/features/auth/auth-store";
 import { loadProfile, isProfileComplete } from "@/features/profile/profile-api";
+import { apiClient } from "@/lib/api/client";
 import { useResource } from "@/lib/api/use-resource";
 import { id } from "@/lib/i18n/id";
 import { ChatThread } from "./ChatThread";
@@ -45,6 +46,7 @@ function ChatWorkspace({ sessionId }: { sessionId?: string }) {
     setError(undefined);
     try {
       const created = await conversationApi.create();
+      void apiClient.createEvent({ event_type: "session_start" }).catch(() => undefined);
       history.retry();
       router.push(`/chat/${encodeURIComponent(created.id)}`);
     } catch (failure) {
