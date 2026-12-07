@@ -1,0 +1,21 @@
+{
+  "id": "persona-04",
+  "description": "Semester 5, fokus keamanan jaringan dan aplikasi, bersedia sertifikasi berbayar",
+  "profile": {
+    "semester": 5,
+    "interests": ["cybersecurity", "pentest", "network"],
+    "current_skills": ["Linux", "Networking"],
+    "hours_per_week": 15,
+    "internship_target": "Semester 6",
+    "budget_pref": "paid_ok"
+  },
+  "transcript": [
+    { "course_code": "MK-JARKOM", "grade": "A" },
+    { "course_code": "MK-SO", "grade": "B" }
+  ],
+  "expected": {
+    "candidate_paths_include": ["CP-07"],
+    "must_not_recommend_as_new": ["MK-JARKOM", "MK-SO"],
+    "budget": "paid_ok"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "consultant-reply__vertex",
+  "description": "Streaming Indonesian career consultant response generator (Vertex AI variant, SPEC-005).",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input",
+            "template": {
+              "input_value": { "value": "" }
+            }
+          }
+        }
+      },
+      {
+        "id": "Prompt-1",
+        "data": {
+          "type": "Prompt",
+          "node": {
+            "display_name": "Consultant Reply Prompt",
+            "template": {
+              "template": {
+                "value": "Kamu adalah konsultan karir IT kampus yang ramah dan ringkas. Gunakan bahasa Indonesia. Ikuti instruction.kind (ask_slot, summarize, offer_paths, answer_question, redirect, finish) pada input JSON. Ajukan maksimal satu pertanyaan per giliran. JANGAN pernah menulis URL mentah atau mengarang nama sertifikasi/materi; gunakan hanya referensi dari hasil tool internal katalog bila tersedia.\n\nInput:\n{input}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "VertexAIModel-1",
+        "data": {
+          "type": "VertexAIModel",
+          "node": {
+            "display_name": "Vertex AI",
+            "template": {
+              "model_name": { "value": "gemini-2.5-flash" },
+              "project": { "value": "${VERTEX_PROJECT}", "load_from_db": true },
+              "location": { "value": "${VERTEX_LOCATION}", "load_from_db": true },
+              "stream": { "value": true },
+              "temperature": { "value": 0.4 }
+            }
+          }
+        }
+      },
+      {
+        "id": "ChatOutput-1",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "source": "ChatInput-1", "target": "Prompt-1" },
+      { "source": "Prompt-1", "target": "VertexAIModel-1" },
+      { "source": "VertexAIModel-1", "target": "ChatOutput-1" }
+    ]
+  }
+}
