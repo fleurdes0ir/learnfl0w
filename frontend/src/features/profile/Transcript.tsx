@@ -89,7 +89,8 @@ function TranscriptEditor({ courses, entries }: { courses: Course[]; entries: Tr
 
   function runImport(dryRun: boolean) {
     if (!file || dirty) return;
-    if (file.size > 1024 * 1024) {
+    const maxBytes = file.name.toLowerCase().endsWith(".pdf") ? 5 * 1024 * 1024 : 1024 * 1024;
+    if (file.size > maxBytes) {
       setError(copy.csvSize);
       return;
     }
@@ -241,7 +242,7 @@ function TranscriptEditor({ courses, entries }: { courses: Course[]; entries: Tr
           {copy.csvFile}
           <input
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,text/csv,.pdf,application/pdf"
             disabled={pending}
             onChange={(event) => {
               setFile(event.target.files?.[0]);

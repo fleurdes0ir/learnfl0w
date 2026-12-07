@@ -20,6 +20,7 @@ from app.services.profile import ProfileService
 router = APIRouter(tags=["Profile"])
 
 MAX_CSV_BYTES = 1_048_576  # 1 MiB
+MAX_PDF_BYTES = 5_242_880  # 5 MiB
 
 
 @router.get("/profile", response_model=ProfileResponse)
@@ -84,11 +85,19 @@ async def import_transcript_csv(
     file: Annotated[UploadFile, File(...)],
     dry_run: Annotated[bool, Query()] = True,
 ) -> TranscriptImportResult:
-    """Import transcript from CSV (`nama_matkul,nilai,semester`)."""
-    raw_bytes = await file.read(MAX_CSV_BYTES + 1)
-    if len(raw_bytes) > MAX_CSV_BYTES:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "CSV file exceeds 1 MiB limit")
+    """Import transcript from CSV (`nama_matkul,nilai,semester`) or PDF."""
+    filename = file.filename or ""
+    is_pdf = filename.lower().endswith(".pdf")
+    limit = MAX_PDF_BYTES if is_pdf else MAX_CSV_BYTES
+    raw_bytes = await file.read(limit + 1)
+    if len(raw_bytes) > limit:
+        label = "5 MiB" if is_pdf else "1 MiB"
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, f"Transcript file exceeds {label} limit"
+        )
     try:
-        return await ProfileService(session).import_transcript_csv(user.id, raw_bytes, dry_run)
+        return await ProfileService(session).import_transcript_csv(
+            user.id, raw_bytes, dry_run, filename=filename
+        )
     except ValueError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from None
