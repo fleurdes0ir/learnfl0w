@@ -67,7 +67,13 @@ async def create_session(
 ) -> ConversationResponse:
     """Create a new conversation session."""
     service = ConversationService(session, get_langflow_client(), user.id)
-    conv = await service.create_session()
+    try:
+        conv = await service.create_session()
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(e),
+        ) from None
     await session.commit()
     return _to_response(conv, message_count=0)
 
