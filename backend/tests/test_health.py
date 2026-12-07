@@ -16,6 +16,16 @@ def test_healthz_ok_when_database_up(monkeypatch) -> None:
     assert response.json()["status"] == "ok"
 
 
+def test_health_alias_ok_when_database_up(monkeypatch) -> None:
+    async def fake_db() -> bool:
+        return True
+
+    monkeypatch.setattr(health, "check_database", fake_db)
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+
 def test_healthz_degraded_when_database_down(monkeypatch) -> None:
     async def fake_db() -> bool:
         return False

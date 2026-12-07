@@ -36,6 +36,7 @@ async def check_langflow_health(settings: Settings) -> dict[str, object]:
         return {"status": "error", "details": str(e)}
 
 
+@router.get("/health")
 @router.get("/healthz")
 async def get_health() -> JSONResponse:
     db_ok = await check_database()
