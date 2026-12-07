@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
@@ -30,6 +31,48 @@ if TYPE_CHECKING:
 _AFFIRMATIVE_REPLIES: frozenset[str] = frozenset(
     {"ya", "iya", "benar", "setuju", "ok", "oke", "lanjut", "confirm", "yes"}
 )
+_CP_CODE_RE = re.compile(r"\b(CP-\d{2})\b")
+
+
+def _parse_slot_answer(slot: str, text: str) -> object:
+    """Extract a structured slot value from raw user text for deterministic fallback."""
+    cleaned = text.strip()
+    if slot == "hours_per_week":
+        match = re.search(r"\d+", cleaned)
+        if match:
+            return max(1, min(80, int(match.group(0))))
+        return 10
+    if slot == "budget_pref":
+        low = cleaned.lower()
+        if any(w in low for w in ("bayar", "berbayar", "paid", "boleh")) and "gratis" not in low:
+            return "paid_ok"
+        return "free"
+    if slot in ("interests", "current_skills"):
+        parts = [p.strip()[:60] for p in re.split(r"[,;\n]+", cleaned) if p.strip()]
+        return parts[:10] if parts else [cleaned[:60]]
+    return cleaned[:120]
+
+
+def _rank_paths(
+    paths: list[tuple[str, str, str]], slots: dict[str, object]
+) -> list[tuple[str, str]]:
+    """Rank active career paths against collected interests/skills keywords."""
+    raw_terms: list[str] = []
+    for key in ("interests", "current_skills", "work_style"):
+        val = slots.get(key)
+        if isinstance(val, list):
+            raw_terms.extend(str(item).lower() for item in val)
+        elif isinstance(val, str):
+            raw_terms.append(val.lower())
+    tokens = {tok for phrase in raw_terms for tok in re.findall(r"[a-z0-9]{2,}", phrase)}
+
+    scored: list[tuple[int, str, str]] = []
+    for code, name, desc in paths:
+        haystack = f"{name} {desc}".lower()
+        score = sum(1 for tok in tokens if tok in haystack)
+        scored.append((-score, code, name))
+    scored.sort()
+    return [(code, name) for _, code, name in scored[:5]]
 
 
 class ConversationService:
@@ -61,12 +104,14 @@ class ConversationService:
                 slots[key] = val
         return slots
 
-    async def _load_valid_path_codes(self) -> list[str]:
+    async def _load_active_paths(self) -> list[tuple[str, str, str]]:
         stmt = (
-            select(CareerPath.code).where(CareerPath.is_active.is_(True)).order_by(CareerPath.code)
+            select(CareerPath.code, CareerPath.name, CareerPath.description)
+            .where(CareerPath.is_active.is_(True))
+            .order_by(CareerPath.code)
         )
         result = await self._db.execute(stmt)
-        return list(result.scalars().all())
+        return [(code, name, desc) for code, name, desc in result.all()]
 
     async def create_session(self) -> Conversation:
         """Create a new conversation session pre-seeded with existing profile slots."""
@@ -106,16 +151,23 @@ class ConversationService:
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
 
+    def _has_langflow_key(self) -> bool:
+        return self._langflow is not None and bool(get_settings().langflow_api_key)
+
     async def _extract_turn(
-        self, conv: Conversation, content: str, valid_paths: list[str]
+        self,
+        conv: Conversation,
+        content: str,
+        active_paths: list[tuple[str, str, str]],
     ) -> tuple[Intent, dict[str, object], str | None]:
-        if self._langflow is not None:
+        valid_codes = [code for code, _, _ in active_paths]
+        if self._has_langflow_key() and self._langflow is not None:
             payload = json.dumps(
                 {
                     "message": content,
+                    "current_slots": conv.slots,
                     "stage": conv.state,
-                    "slots": conv.slots,
-                    "valid_paths": valid_paths,
+                    "valid_path_codes": valid_codes,
                 }
             )
             try:
@@ -134,8 +186,19 @@ class ConversationService:
         text = content.strip()
         if stage is Stage.SUMMARIZING and text.lower() in _AFFIRMATIVE_REPLIES:
             return Intent.CONFIRM_SUMMARY, {}, None
-        if stage is Stage.CHOOSING_PATH and text.upper() in valid_paths:
-            return Intent.CHOOSE_PATH, {}, text.upper()
+        if stage is Stage.CHOOSING_PATH:
+            match = _CP_CODE_RE.search(text.upper())
+            if match and match.group(1) in valid_codes:
+                return Intent.CHOOSE_PATH, {}, match.group(1)
+            low = text.lower()
+            for code, name, _ in active_paths:
+                if name.lower() in low:
+                    return Intent.CHOOSE_PATH, {}, code
+        if stage is Stage.COLLECTING and text:
+            missing = missing_slots(conv.slots)
+            if missing:
+                slot = missing[0]
+                return Intent.PROVIDE_INFO, {slot: _parse_slot_answer(slot, text)}, None
         return Intent.PROVIDE_INFO, {}, None
 
     async def _process_turn(
@@ -161,8 +224,9 @@ class ConversationService:
         self._db.add(user_msg)
         await self._db.flush()
 
-        valid_paths = await self._load_valid_path_codes()
-        intent, slots_update, chosen_path = await self._extract_turn(conv, content, valid_paths)
+        active_paths = await self._load_active_paths()
+        valid_codes = [code for code, _, _ in active_paths]
+        intent, slots_update, chosen_path = await self._extract_turn(conv, content, active_paths)
 
         merged_slots = dict(conv.slots)
         for key, value in slots_update.items():
@@ -171,7 +235,7 @@ class ConversationService:
         conv.slots = merged_slots
 
         stage = Stage(conv.state)
-        next_stage, action = next_step(stage, conv.slots, intent, chosen_path, valid_paths)
+        next_stage, action = next_step(stage, conv.slots, intent, chosen_path, valid_codes)
         conv.state = next_stage.value
 
         roadmap_id: uuid.UUID | None = None
@@ -184,8 +248,9 @@ class ConversationService:
             conv.status = "completed"
             conv.ended_at = datetime.now(UTC)
 
-        response_text = self._generate_response(
-            action, conv.slots, missing_slots(conv.slots), valid_paths, roadmap_id
+        ranked_paths = _rank_paths(active_paths, conv.slots)
+        response_text = await self._build_reply(
+            conv, content, action, conv.slots, ranked_paths, roadmap_id
         )
         response_text = filter_urls(response_text)
 
@@ -194,6 +259,43 @@ class ConversationService:
         await self._db.flush()
 
         return assistant_msg, dict(conv.slots), roadmap_id
+
+    async def _build_reply(
+        self,
+        conv: Conversation,
+        user_message: str,
+        action: Action,
+        slots: dict[str, object],
+        ranked_paths: list[tuple[str, str]],
+        roadmap_id: uuid.UUID | None,
+    ) -> str:
+        if roadmap_id is not None:
+            return "Roadmap karir kamu sudah siap dan tersimpan."
+
+        if self._has_langflow_key() and self._langflow is not None:
+            payload = json.dumps(
+                {
+                    "stage": conv.state,
+                    "instruction": {"kind": action.kind.value, "slot": action.slot},
+                    "known_slots": slots,
+                    "missing_slots": missing_slots(slots),
+                    "candidate_paths": [{"code": c, "name": n} for c, n in ranked_paths],
+                    "message": user_message,
+                }
+            )
+            try:
+                res = await AiService(self._langflow, self._db).run_flow(
+                    "consultant-reply",
+                    payload,
+                    session_id=str(conv.id),
+                    conversation_id=str(conv.id),
+                )
+                if res.text.strip():
+                    return res.text.strip()
+            except (LangflowUnavailableError, FlowOutputError, ValueError):
+                pass
+
+        return self._generate_response(action, slots, ranked_paths, roadmap_id)
 
     async def post_message(self, conv: Conversation, content: str) -> Message:
         """Process a user message and return the assistant response."""
@@ -204,8 +306,7 @@ class ConversationService:
         self,
         action: Action,
         slots: dict[str, object],
-        missing: list[str],
-        valid_paths: list[str],
+        ranked_paths: list[tuple[str, str]],
         roadmap_id: uuid.UUID | None = None,
     ) -> str:
         """Generate deterministic response text based on action."""
@@ -216,25 +317,34 @@ class ConversationService:
             prompts = {
                 "interests": "Apa bidang IT yang paling menarik bagi kamu?",
                 "current_skills": "Skill apa saja yang sudah kamu miliki?",
-                "work_style": "Kamu lebih suka kerja tim atau individu?",
+                "work_style": "Kamu lebih suka kerja tim, individu, atau praktik langsung?",
                 "hours_per_week": "Berapa jam per minggu bisa kamu alokasikan untuk belajar?",
                 "internship_target": "Target magang kamu seperti apa?",
-                "budget_pref": "Kamu preferensi budget untuk kursus atau sertifikasi?",
+                "budget_pref": "Preferensi budget kursus/sertifikasi: gratis atau berbayar?",
             }
             return prompts.get(slot, f"Tolong isi informasi tentang {slot}")
 
         if action.kind == ActionKind.SUMMARIZE:
-            return f"Berikut ringkasan profil kamu: {slots}. Apakah sudah benar?"
+            summary_parts = [f"{k}: {v}" for k, v in slots.items()]
+            return (
+                f"Ringkasan profil kamu -> {'; '.join(summary_parts)}. "
+                "Apakah sudah benar? Ketik 'ya' untuk lanjut memilih jalur karir."
+            )
 
         if action.kind == ActionKind.OFFER_PATHS:
-            path_hint = ", ".join(valid_paths[:5]) if valid_paths else "CP-01..CP-11"
-            return f"Berdasarkan profil kamu, silakan pilih satu kode jalur karir ({path_hint})."
+            if ranked_paths:
+                options = "; ".join(f"{code} ({name})" for code, name in ranked_paths)
+                return (
+                    f"Jalur karir yang paling sesuai: {options}. "
+                    f"Ketik kode jalur pilihanmu (contoh: {ranked_paths[0][0]})."
+                )
+            return "Silakan ketik kode jalur karir pilihanmu (mis. CP-01)."
 
         if action.kind == ActionKind.REDIRECT:
             return "Pertanyaan menarik! Tapi fokus dulu ke konsultasi ya."
 
         if action.kind == ActionKind.ANSWER_QUESTION:
-            return "Baik, pertanyaan kamu akan saya jawab."
+            return "Baik, pertanyaan kamu dicatat. Kita lanjutkan konsultasi karirmu."
 
         if action.kind == ActionKind.GENERATE_ROADMAP:
             return "Roadmap sedang dibuat..."

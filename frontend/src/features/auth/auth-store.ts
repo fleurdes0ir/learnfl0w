@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { ApiError, apiClient, configureAuthTransport } from "@/lib/api/client";
 import type { LoginRequest, RegisterRequest, TokenPair, User } from "@/lib/api/types";
 
@@ -9,12 +9,35 @@ type Session =
   | { status: "anonymous"; expired: boolean; logoutFailed?: boolean }
   | { status: "authenticated"; user: User };
 
+const REFRESH_STORAGE_KEY = "learnfl0w.refresh_token";
 const initialSession: Session = { status: "resolving" };
-let session: Session = { status: "anonymous", expired: false };
+let session: Session = readStoredRefreshToken()
+  ? initialSession
+  : { status: "anonymous", expired: false };
 let tokens: TokenPair | null = null;
 let generation = 0;
 let refresh: Promise<string | null> | null = null;
+let bootstrapPromise: Promise<void> | null = null;
 const listeners = new Set<() => void>();
+
+function readStoredRefreshToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(REFRESH_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredRefreshToken(value: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (value) window.sessionStorage.setItem(REFRESH_STORAGE_KEY, value);
+    else window.sessionStorage.removeItem(REFRESH_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
 
 function publish(nextSession: Session) {
   session = nextSession;
@@ -28,7 +51,37 @@ function subscribe(listener: () => void) {
   };
 }
 
+function ensureBootstrap() {
+  if (bootstrapPromise || tokens || session.status === "authenticated") return;
+  const savedRefresh = readStoredRefreshToken();
+  if (!savedRefresh) {
+    if (session.status === "resolving") startSession({ status: "anonymous", expired: false });
+    return;
+  }
+
+  const current = startSession(initialSession, false);
+  bootstrapPromise = apiClient
+    .refresh(savedRefresh)
+    .then(async (pair) => {
+      if (current !== generation) return;
+      tokens = pair;
+      writeStoredRefreshToken(pair.refresh_token);
+      const user = await apiClient.getMe();
+      if (current !== generation) return;
+      publish({ status: "authenticated", user });
+    })
+    .catch(() => {
+      if (current === generation) startSession({ status: "anonymous", expired: true });
+    })
+    .finally(() => {
+      bootstrapPromise = null;
+    });
+}
+
 export function useAuth() {
+  useEffect(() => {
+    ensureBootstrap();
+  }, []);
   return useSyncExternalStore(
     subscribe,
     () => session,
@@ -36,10 +89,11 @@ export function useAuth() {
   );
 }
 
-function startSession(nextSession: Session) {
+function startSession(nextSession: Session, clearStorage = true) {
   generation += 1;
   tokens = null;
   refresh = null;
+  if (clearStorage) writeStoredRefreshToken(null);
   configureAuthTransport({
     getAccessToken: () => tokens?.access_token ?? null,
     refreshSession,
@@ -63,6 +117,7 @@ function refreshSession(): Promise<string | null> {
     .then((pair) => {
       if (current !== generation) return null;
       tokens = pair;
+      writeStoredRefreshToken(pair.refresh_token);
       return pair.access_token;
     })
     .catch(() => {
@@ -83,6 +138,7 @@ async function authenticate(request: () => Promise<TokenPair>) {
     const pair = await request();
     if (current !== generation) return false;
     tokens = pair;
+    writeStoredRefreshToken(pair.refresh_token);
     const user = await apiClient.getMe();
     if (current !== generation) return false;
     publish({ status: "authenticated", user });
