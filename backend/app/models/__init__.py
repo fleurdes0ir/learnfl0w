@@ -10,6 +10,7 @@ from app.models.catalog import (
 )
 from app.models.conversation import Conversation, Message
 from app.models.profile import StudentProfile, TranscriptEntry
+from app.models.roadmap import Roadmap, RoadmapProgress
 from app.models.user import RefreshToken, User
 
 __all__ = [
@@ -25,4 +26,6 @@ __all__ = [
     "Message",
     "StudentProfile",
     "TranscriptEntry",
+    "Roadmap",
+    "RoadmapProgress",
 ]
