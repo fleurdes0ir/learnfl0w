@@ -12,7 +12,7 @@ from app.auth.dependencies import get_current_user
 from app.db.session import get_session
 from app.main import app
 from app.schemas.profile import ProfileInput, ProfileResponse
-from app.services.profile import parse_transcript_csv
+from app.services.profile import parse_transcript_csv, parse_transcript_pdf
 
 
 def _sample_courses() -> list[SimpleNamespace]:
@@ -159,3 +159,21 @@ async def test_transcript_import_dry_run_preview_does_not_commit() -> None:
             assert fake_db.committed is False
     finally:
         app.dependency_overrides.clear()
+
+
+def test_parse_transcript_pdf_extracts_courses_and_grades(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_page = SimpleNamespace(
+        extract_text=lambda: "1. MK-SO Sistem Operasi 3 AB\n2. Basis Data 3 A\n"
+    )
+    monkeypatch.setattr(
+        "app.services.profile.PdfReader",
+        lambda _stream: SimpleNamespace(pages=[fake_page]),
+    )
+    courses = _sample_courses()
+    valid, invalid = parse_transcript_pdf(b"%PDF-1.4 fake", courses)
+    assert invalid == []
+    assert len(valid) == 2
+    assert valid[0].grade_letter == "AB"
+    assert valid[1].grade_letter == "A"

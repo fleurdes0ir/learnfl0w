@@ -81,7 +81,11 @@ async def test_create_session_preloads_profile_slots() -> None:
 
 
 async def test_post_message_stream_persists_messages_and_emits_valid_events() -> None:
-    db = _FakeConvDB([[0], ["CP-01", "CP-05"]])
+    paths = [
+        ("CP-01", "Backend Developer", "API dan database"),
+        ("CP-05", "Cloud & DevOps Engineer", "Cloud, Docker, Linux"),
+    ]
+    db = _FakeConvDB([[0], paths])
     conv = Conversation(
         id=uuid.uuid4(),
         user_id=uuid.uuid4(),
@@ -90,9 +94,40 @@ async def test_post_message_stream_persists_messages_and_emits_valid_events() ->
         slots={"interests": ["cloud"]},
     )
     service = ConversationService(db, None, conv.user_id)
-    events = [json.loads(raw) async for raw in service.post_message_stream(conv, "Halo")]
+    events = [json.loads(raw) async for raw in service.post_message_stream(conv, "Python")]
 
     assert len(db.added) == 2
     assert events[-2]["type"] == "slots"
+    assert events[-2]["data"]["current_skills"] == ["Python"]
     assert events[-1] == {"type": "done", "data": None}
     assert any(ev["type"] == "token" for ev in events)
+
+
+async def test_fallback_advances_without_repeating_same_question() -> None:
+    paths = [
+        ("CP-01", "Backend Developer", "API dan database"),
+        ("CP-05", "Cloud & DevOps Engineer", "Cloud, Docker, Linux"),
+    ]
+    conv = Conversation(
+        id=uuid.uuid4(),
+        user_id=uuid.uuid4(),
+        status="active",
+        state="collecting",
+        slots={
+            "interests": ["cloud"],
+            "current_skills": ["linux"],
+            "hours_per_week": 10,
+            "internship_target": "Semester 6",
+            "budget_pref": "free",
+        },
+    )
+    db = _FakeConvDB([[0], paths, [0], paths])
+    service = ConversationService(db, None, conv.user_id)
+
+    reply1 = await service.post_message(conv, "Praktik langsung")
+    assert conv.state == "summarizing"
+    assert "Ringkasan profil" in reply1.content
+
+    reply2 = await service.post_message(conv, "ya")
+    assert conv.state == "choosing_path"
+    assert "CP-05 (Cloud & DevOps Engineer)" in reply2.content

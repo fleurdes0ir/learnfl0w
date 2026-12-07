@@ -3,10 +3,12 @@
 import csv
 import difflib
 import io
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import cast
 
+from pypdf import PdfReader
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -23,6 +25,64 @@ from app.schemas.profile import (
 )
 
 VALID_GRADES: frozenset[str] = frozenset({"A", "AB", "B", "BC", "C", "D", "E"})
+_GRADE_TOKEN_RE = re.compile(r"\b(AB|BC|A|B|C|D|E)\b")
+
+
+def parse_transcript_pdf(
+    raw_bytes: bytes, courses: list[Course]
+) -> tuple[list[TranscriptEntryInput], list[InvalidCsvRow]]:
+    """Extract course entries and letter grades from a text-based PDF transcript."""
+    try:
+        reader = PdfReader(io.BytesIO(raw_bytes))
+    except Exception:
+        raise ValueError("Invalid PDF file") from None
+
+    pages_text = "\n".join((page.extract_text() or "") for page in reader.pages)
+    if not pages_text.strip():
+        raise ValueError("PDF file contains no readable text (scanned image PDF is not supported)")
+
+    sorted_courses = sorted(courses, key=lambda c: len(c.name), reverse=True)
+    valid: list[TranscriptEntryInput] = []
+    invalid: list[InvalidCsvRow] = []
+    seen_ids: set[uuid.UUID] = set()
+
+    for line_no, line in enumerate(pages_text.splitlines(), start=1):
+        cleaned = line.strip()
+        if not cleaned:
+            continue
+        low = cleaned.lower()
+        matched_course = next(
+            (c for c in sorted_courses if c.name.lower() in low or c.code.lower() in low),
+            None,
+        )
+        if not matched_course or matched_course.id in seen_ids:
+            continue
+
+        remainder = re.sub(re.escape(matched_course.name), " ", cleaned, flags=re.IGNORECASE)
+        remainder = re.sub(re.escape(matched_course.code), " ", remainder, flags=re.IGNORECASE)
+        grade_match = _GRADE_TOKEN_RE.search(remainder.upper())
+        if not grade_match:
+            invalid.append(
+                InvalidCsvRow(
+                    line=line_no,
+                    raw=cleaned[:120],
+                    reason="Course matched but letter grade (A/AB/B/BC/C/D/E) was not found",
+                )
+            )
+            continue
+
+        seen_ids.add(matched_course.id)
+        valid.append(
+            TranscriptEntryInput(
+                course_id=matched_course.id,
+                grade_letter=cast(Grade, grade_match.group(1)),
+                semester_taken=None,
+            )
+        )
+
+    if not valid and not invalid:
+        raise ValueError("No catalog courses found in PDF transcript")
+    return valid, invalid
 
 
 def parse_transcript_csv(
@@ -219,14 +279,18 @@ class ProfileService:
         user_id: uuid.UUID,
         raw_bytes: bytes,
         dry_run: bool = True,
+        filename: str = "",
     ) -> TranscriptImportResult:
-        try:
-            content = raw_bytes.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            raise ValueError("CSV file must be UTF-8 encoded") from None
-
         courses = await self.list_courses(mappable_only=False)
-        valid, invalid = parse_transcript_csv(content, courses)
+        is_pdf = filename.lower().endswith(".pdf") or raw_bytes.startswith(b"%PDF")
+        if is_pdf:
+            valid, invalid = parse_transcript_pdf(raw_bytes, courses)
+        else:
+            try:
+                content = raw_bytes.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                raise ValueError("CSV file must be UTF-8 encoded") from None
+            valid, invalid = parse_transcript_csv(content, courses)
 
         saved_count = 0
         if not dry_run and valid:

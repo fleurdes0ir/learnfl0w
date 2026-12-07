@@ -64,6 +64,7 @@ async def get_llm_health() -> dict[str, object]:
 
     return {
         "langflow": langflow_health,
+        "api_key_configured": bool(settings.langflow_api_key),
         "active_provider": settings.llm_provider,
         "providers": providers,
     }
