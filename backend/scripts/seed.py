@@ -54,11 +54,13 @@ async def load_seed() -> None:
 
     try:
         async with async_session() as session:
-        # Load career paths (harus duluan karena FK)
+            # Load career paths (harus duluan karena FK)
             cp_map: dict[str, uuid.UUID] = {}
             for path_data in paths_list:
                 path_code = path_data["code"]
-                result = await session.execute(select(CareerPath).where(CareerPath.code == path_code))
+                result = await session.execute(
+                    select(CareerPath).where(CareerPath.code == path_code)
+                )
                 existing = result.scalars().one_or_none()
 
                 if existing:
