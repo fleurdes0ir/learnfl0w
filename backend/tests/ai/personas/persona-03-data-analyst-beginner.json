@@ -1,0 +1,21 @@
+{
+  "id": "persona-03",
+  "description": "Semester 3, tertarik analisis data dan statistik, budget gratis",
+  "profile": {
+    "semester": 3,
+    "interests": ["data analytics", "sql", "visualisasi"],
+    "current_skills": ["SQL", "Excel"],
+    "hours_per_week": 8,
+    "internship_target": "Semester 6",
+    "budget_pref": "free"
+  },
+  "transcript": [
+    { "course_code": "MK-ALGO", "grade": "AB" },
+    { "course_code": "MK-BD", "grade": "A" }
+  ],
+  "expected": {
+    "candidate_paths_include": ["CP-03"],
+    "must_not_recommend_as_new": ["MK-ALGO", "MK-BD"],
+    "budget": "free"
+  }
+}

@@ -10,13 +10,13 @@ Satu spec = satu fitur dengan acceptance criteria dan tugas. Spec adalah **unit 
 | [SPEC-002](SPEC-002-auth-dan-rbac.md) | Autentikasi dan RBAC | M1 | Anaya, Bastian | Must | Backend selesai (menunggu UI) |
 | [SPEC-003](SPEC-003-profil-dan-transkrip.md) | Profil dan transkrip | M1 sampai M2 | Anaya, Bastian | Must | Backend selesai (menunggu UI) |
 | [SPEC-004](SPEC-004-katalog-dan-admin.md) | Katalog dan panel admin | M1 sampai M3 | Anaya, Bastian | Must | Backend selesai (menunggu UI) |
-| [SPEC-005](SPEC-005-konsultasi-ai.md) | Konsultasi AI (dialog manager, slot-filling, SSE) | M2 | Anaya, Bastian | Must | Backend selesai (menunggu flow & UI) |
-| [SPEC-006](SPEC-006-generasi-roadmap-dan-guardrails.md) | Saran jalur, generasi roadmap, dan guardrails | M3 | Anaya | Must | Backend selesai (menunggu flow & UI) |
+| [SPEC-005](SPEC-005-konsultasi-ai.md) | Konsultasi AI (dialog manager, slot-filling, SSE) | M2 | Anaya, Bastian | Must | Backend & baseline flow selesai (menunggu UI) |
+| [SPEC-006](SPEC-006-generasi-roadmap-dan-guardrails.md) | Saran jalur, generasi roadmap, dan guardrails | M3 | Anaya | Must | Backend & baseline flow selesai (menunggu UI) |
 | [SPEC-007](SPEC-007-roadmap-viewer.md) | Roadmap viewer | M3 | Bastian | Must | Siap (Frontend) |
 | [SPEC-008](SPEC-008-riwayat-feedback-progres.md) | Riwayat, umpan balik, progres | M3 sampai M4 | Anaya, Bastian | Must/Should | Backend selesai (menunggu UI) |
 | [SPEC-009](SPEC-009-dashboard-admin.md) | Dashboard admin | M4 | Anaya, Bastian | Should | Backend selesai (menunggu UI) |
 | [SPEC-010](SPEC-010-deployment-cloud-dan-kesiapan-demo.md) | Deployment cloud, keandalan, dan kesiapan demo | M5 (28 Nov sampai 3 Des) | Anaya | Must | IaC Terraform siap |
-| [SPEC-011](SPEC-011-flow-langflow-dan-klien-fastapi.md) | Flow Langflow dan klien FastAPI | M1 sampai M3 | Anaya | Must | Klien siap (menunggu ekspor flow) |
+| [SPEC-011](SPEC-011-flow-langflow-dan-klien-fastapi.md) | Flow Langflow dan klien FastAPI | M1 sampai M3 | Anaya | Must | Selesai (baseline flow diekspor) |
 
 ## Urutan Pengerjaan yang Disarankan
 
