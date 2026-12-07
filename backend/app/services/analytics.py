@@ -9,7 +9,6 @@ import uuid
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time
-from typing import TypeVar
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,8 +40,6 @@ from app.schemas.analytics import (
     WeeklyTrendItem,
 )
 
-T = TypeVar("T")
-
 _SENSITIVE_KEYS: frozenset[str] = frozenset(
     {"content", "message", "text", "email", "password", "token", "secret"}
 )
@@ -61,7 +58,7 @@ def sanitize_event_payload(payload: dict[str, object]) -> dict[str, object]:
     return {k: v for k, v in payload.items() if k.lower() not in _SENSITIVE_KEYS}
 
 
-def filter_k_anonymous(
+def filter_k_anonymous[T](
     rows: list[T],
     count_getter: Callable[[T], int],
     k: int = K_ANONYMITY_THRESHOLD,
