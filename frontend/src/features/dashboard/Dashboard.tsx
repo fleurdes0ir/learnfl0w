@@ -27,7 +27,7 @@ function ActiveRoadmap({ roadmapId, latest }: { roadmapId: string; latest: Roadm
   const done = nodes.filter((node) => completed.has(node.id)).length;
 
   return (
-    <div className="dashboard-grid">
+    <div className="dashboard-grid" id="roadmap">
       <section className="panel">
         <h2>{copy.roadmap}</h2>
         <p>
@@ -61,7 +61,7 @@ function RoadmapOverview() {
       {latest?.id ? (
         <ActiveRoadmap key={latest.id} roadmapId={latest.id} latest={latest} />
       ) : (
-        <div className="dashboard-grid">
+        <div className="dashboard-grid" id="roadmap">
           <section className="panel">
             <h2>{copy.roadmap}</h2>
             <p>{copy.noRoadmap}</p>
@@ -127,10 +127,9 @@ function StudentDashboard({ email }: { email: string }) {
         <section className="panel consultation" id="konsultasi">
           <h2>{copy.consultation}</h2>
           <p>{copy.consultationBody}</p>
-          <button className="btn btn--primary" disabled>
+          <Link href="/chat" className="btn btn--primary">
             {copy.start}
-          </button>
-          <p>{copy.consultationPending}</p>
+          </Link>
         </section>
         <RoadmapOverview />
       </div>

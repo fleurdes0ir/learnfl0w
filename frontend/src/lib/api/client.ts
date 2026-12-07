@@ -14,8 +14,6 @@ import type {
   RegisterRequest,
   RoadmapDetail,
   RoadmapPage,
-  SessionDetail,
-  SessionPage,
   TokenPair,
   TranscriptEntry,
   TranscriptEntryInput,
@@ -170,6 +168,7 @@ async function executeFetch(
       query: options.query,
       body: options.body,
       headers,
+      signal: options.signal,
     });
   }
 
@@ -285,14 +284,6 @@ export const apiClient = {
       body: form,
     });
   },
-
-  createSession: (): Promise<SessionDetail> => apiRequest("/api/v1/sessions", { method: "POST" }),
-  listSessions: (page = 1, pageSize = 20): Promise<SessionPage> =>
-    apiRequest("/api/v1/sessions", { query: { page, page_size: pageSize } }),
-  getSession: (sessionId: string): Promise<SessionDetail> =>
-    apiRequest(`/api/v1/sessions/${sessionId}`),
-  deleteSession: (sessionId: string): Promise<void> =>
-    apiRequest(`/api/v1/sessions/${sessionId}`, { method: "DELETE" }),
 
   listRoadmaps: (page = 1, pageSize = 20): Promise<RoadmapPage> =>
     apiRequest("/api/v1/roadmaps", { query: { page, page_size: pageSize } }),

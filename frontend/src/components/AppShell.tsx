@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       1,
       0,
       { href: "/profile", label: id.profile.title },
-      { href: "/#konsultasi", label: id.dashboard.consultation },
+      { href: "/chat", label: id.dashboard.consultation },
     );
   }
 
@@ -51,7 +51,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label={id.auth.navigation}>
             {links.map(({ href, label }) => (
-              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={
+                  pathname === href || (href !== "/" && pathname.startsWith(`${href}/`))
+                    ? "page"
+                    : undefined
+                }
+              >
                 {label}
               </Link>
             ))}

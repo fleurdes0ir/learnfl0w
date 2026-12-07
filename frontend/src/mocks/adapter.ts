@@ -1,3 +1,5 @@
+import { CONVERSATIONS_PATH, type ConversationDetail } from "@/lib/api/conversation-contract";
+import { id } from "@/lib/i18n/id";
 import type {
   Grade,
   LoginRequest,
@@ -6,7 +8,6 @@ import type {
   Profile,
   ProfileInput,
   RoadmapDetail,
-  SessionDetail,
   TokenPair,
   TranscriptEntry,
   TranscriptEntryInput,
@@ -34,6 +35,7 @@ export interface MockRequestOptions {
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined | null>;
   headers?: Record<string, string>;
+  signal?: AbortSignal;
 }
 
 interface MockAccount {
@@ -41,7 +43,7 @@ interface MockAccount {
   passwordDigest?: string;
   profile: Profile | null;
   transcript: TranscriptEntry[];
-  sessions: SessionDetail[];
+  sessions: ConversationDetail[];
   roadmaps: RoadmapDetail[];
 }
 
@@ -58,7 +60,18 @@ function demoAccount(user: User): MockAccount {
     user,
     profile: { ...MOCK_PROFILE },
     transcript: MOCK_TRANSCRIPT.map((entry) => ({ ...entry })),
-    sessions: [{ ...MOCK_SESSION, messages: [...(MOCK_SESSION.messages ?? [])] }],
+    sessions: [
+      {
+        id: MOCK_SESSION.id,
+        status: MOCK_SESSION.status,
+        started_at: MOCK_SESSION.started_at,
+        ended_at: MOCK_SESSION.ended_at,
+        state: "collecting",
+        slots: MOCK_SESSION.slots ?? {},
+        messages: [...(MOCK_SESSION.messages ?? [])],
+        message_count: MOCK_SESSION.messages?.length ?? 0,
+      },
+    ],
     roadmaps: [
       { ...MOCK_ROADMAP, completed_node_ids: [...(MOCK_ROADMAP.completed_node_ids ?? [])] },
     ],
@@ -220,6 +233,83 @@ function parseCsvMock(
   };
 }
 
+function streamMockConversation(
+  account: MockAccount,
+  session: ConversationDetail,
+  content: string,
+  signal?: AbortSignal,
+) {
+  const replies = id.chat.simulationReplies;
+  const careerCode = MOCK_ROADMAP.content.career_path_code;
+  const startedAt = new Date().toISOString();
+  const slots = { ...session.slots };
+  let state = session.state;
+  let roadmap: RoadmapDetail | undefined;
+  let reply: string = replies[0];
+  if (state === "collecting" && session.messages.some((message) => message.role === "user")) {
+    slots.work_style = content;
+    state = "summarizing";
+    reply = replies[1];
+  } else if (state === "summarizing") {
+    state = "choosing_path";
+    reply = `${replies[2]} ${careerCode}`;
+  } else if (state === "choosing_path") {
+    reply = `${replies[2]} ${careerCode}`;
+    if (content.trim().toUpperCase() === careerCode) {
+      state = "done";
+      reply = replies[3];
+      roadmap = {
+        ...MOCK_ROADMAP,
+        id: crypto.randomUUID(),
+        completed_node_ids: [],
+        created_at: startedAt,
+      };
+    }
+  }
+
+  const frames: { type: string; data: unknown }[] = [
+    ...reply.split(/(?<= )/).map((text) => ({ type: "token", data: text })),
+    { type: "slots", data: slots },
+    ...(roadmap ? [{ type: "roadmap_ready", data: { roadmap_id: roadmap.id } }] : []),
+    { type: "done", data: null },
+  ];
+  let next = 0;
+  let cancelled = false;
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    cancel() {
+      cancelled = true;
+    },
+    async pull(controller) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      if (cancelled) return;
+      if (signal?.aborted) {
+        controller.close();
+        return;
+      }
+      const frame = frames[next++];
+      if (frame) {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(frame)}\n\n`));
+        return;
+      }
+      session.slots = slots;
+      session.state = state;
+      session.messages.push(
+        { id: crypto.randomUUID(), content, role: "user", created_at: startedAt },
+        { id: crypto.randomUUID(), content: reply, role: "assistant", created_at: startedAt },
+      );
+      session.message_count = session.messages.length;
+      if (roadmap) {
+        session.status = "completed";
+        session.ended_at = startedAt;
+        account.roadmaps.unshift(roadmap);
+      }
+      controller.close();
+    },
+  });
+  return new Response(stream, { headers: { "Content-Type": "text/event-stream" } });
+}
+
 export async function handleMockRequest(options: MockRequestOptions): Promise<Response> {
   const method = options.method.toUpperCase();
   const path = options.path.split("?")[0] ?? options.path;
@@ -376,58 +466,63 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
     return result instanceof Response ? result : jsonResponse(result);
   }
 
-  if (path === "/api/v1/sessions") {
+  if (path === CONVERSATIONS_PATH) {
     if (method === "GET") {
-      return jsonResponse({
-        page: 1,
-        page_size: 20,
-        total: account.sessions.length,
-        items: account.sessions,
-      });
+      const sessions = options.query?.include_completed
+        ? account.sessions
+        : account.sessions.filter(({ status }) => status === "active");
+      return jsonResponse(
+        sessions.map(({ messages, ...session }) => ({
+          ...session,
+          message_count: messages.length,
+        })),
+      );
     }
     if (method === "POST") {
-      const created: SessionDetail = {
-        id: `ss-${Date.now()}`,
+      const { profile } = account;
+      const created: ConversationDetail = {
+        id: crypto.randomUUID(),
         status: "active",
-        slots: account.profile
+        state: "collecting",
+        slots: profile
           ? {
-              interests: account.profile.interests ?? [],
-              current_skills: account.profile.current_skills ?? [],
-              hours_per_week: account.profile.hours_per_week,
-              internship_target: account.profile.internship_target,
-              budget_pref: account.profile.budget_pref,
+              interests: profile.interests ?? [],
+              current_skills: profile.current_skills ?? [],
+              hours_per_week: profile.hours_per_week,
+              internship_target: profile.internship_target,
+              budget_pref: profile.budget_pref,
             }
           : {},
         started_at: new Date().toISOString(),
         ended_at: null,
-        roadmap_id: null,
-        messages: [
-          {
-            id: `msg-${Date.now()}`,
-            role: "assistant",
-            content:
-              "Halo! Ceritakan gaya belajar atau topik IT yang ingin kamu perdalam untuk magang nanti.",
-            created_at: new Date().toISOString(),
-          },
-        ],
+        message_count: 0,
+        messages: [],
       };
       account.sessions = [created, ...account.sessions];
-      return jsonResponse(created, 201);
+      const { messages, ...summary } = created;
+      return jsonResponse({ ...summary, message_count: messages.length }, 201);
     }
   }
 
-  const sessionMatch = path.match(/^\/api\/v1\/sessions\/([^/]+)$/);
-  if (sessionMatch) {
-    const sessionId = sessionMatch[1];
-    const found = account.sessions.find((s) => s.id === sessionId);
-    if (!found) {
-      return problemResponse(404, "Not Found", "Sesi konsultasi tidak ditemukan.");
+  if (path.startsWith(`${CONVERSATIONS_PATH}/`)) {
+    const [sessionId, ...suffix] = path.slice(CONVERSATIONS_PATH.length + 1).split("/");
+    const found = account.sessions.find((session) => session.id === sessionId);
+    if (!found) return problemResponse(404, "Not Found", id.errors.notFound);
+    if (suffix.join("/") === "messages/stream" && method === "POST") {
+      const body = options.body as { content?: unknown } | undefined;
+      if (
+        found.status !== "active" ||
+        typeof body?.content !== "string" ||
+        !body.content.trim() ||
+        body.content.length > 2000
+      ) {
+        return problemResponse(422, "Validation error", id.errors.validation);
+      }
+      return streamMockConversation(account, found, body.content, options.signal);
     }
-    if (method === "GET") {
-      return jsonResponse(found);
-    }
-    if (method === "DELETE") {
-      account.sessions = account.sessions.filter((s) => s.id !== sessionId);
+    if (!suffix.length && method === "GET") return jsonResponse(found);
+    if (!suffix.length && method === "DELETE") {
+      found.status = "abandoned";
       return new Response(null, { status: 204 });
     }
   }
