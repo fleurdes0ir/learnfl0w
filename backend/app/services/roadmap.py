@@ -32,6 +32,7 @@ from app.models.catalog import (
 from app.models.profile import StudentProfile, TranscriptEntry
 from app.models.roadmap import Roadmap, RoadmapProgress
 from app.schemas.roadmap import RoadmapDetail, RoadmapPage, RoadmapSummary
+from app.services.ai import AiService
 
 if TYPE_CHECKING:
     from app.ai.langflow.client import LangflowClient
@@ -287,10 +288,11 @@ class RoadmapService:
                     "feedback_errors": feedback_errors,
                 }
                 try:
-                    run_res = await self._langflow.run(
+                    run_res = await AiService(self._langflow, self._db).run_flow(
                         "roadmap-builder",
                         json.dumps(payload),
                         session_id=str(conversation_id or user_id),
+                        conversation_id=str(conversation_id) if conversation_id else None,
                     )
                     candidate = RoadmapContent.model_validate(extract_json(run_res.payload))
                     errors = validate_roadmap(

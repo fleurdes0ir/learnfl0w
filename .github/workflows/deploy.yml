@@ -47,7 +47,7 @@ jobs:
 
       - name: Build and push images
         run: |
-          docker build -t "$REGISTRY/backend:${GITHUB_SHA}" backend
+          docker build -f backend/Dockerfile -t "$REGISTRY/backend:${GITHUB_SHA}" .
           docker build -t "$REGISTRY/langflow:${GITHUB_SHA}" langflow
           docker build --build-arg NEXT_PUBLIC_API_BASE_URL="${{ vars.BACKEND_URL }}" \
             -t "$REGISTRY/frontend:${GITHUB_SHA}" frontend
@@ -75,6 +75,21 @@ jobs:
           gcloud run services add-iam-policy-binding "$LANGFLOW_SERVICE" --region "$REGION" \
             --member "serviceAccount:sa-backend@${PROJECT_ID}.iam.gserviceaccount.com" \
             --role roles/run.invoker
+
+      - name: Run DB migrations and seed
+        run: |
+          gcloud run jobs deploy learnfl0w-migrate \
+            --image "$REGISTRY/backend:${GITHUB_SHA}" \
+            --region "$REGION" \
+            --service-account "sa-jobs@${PROJECT_ID}.iam.gserviceaccount.com" \
+            --set-cloudsql-instances "${{ vars.CLOUDSQL_INSTANCE }}" \
+            --set-secrets "DATABASE_URL=database-url:latest" \
+            --set-env-vars "APP_ENV=cloud,SEED_DIR=/app/data/seed" \
+            --command "sh" \
+            --args "-c,alembic upgrade head && python scripts/seed.py" \
+            --max-retries 1 \
+            --task-timeout 300
+          gcloud run jobs execute learnfl0w-migrate --region "$REGION" --wait
 
       - name: Deploy backend
         run: |

@@ -15,6 +15,7 @@ from app.ai.schemas.roadmap import (
     RoadmapStage,
 )
 from app.main import app
+from app.models.ai import AiRun
 from app.services.roadmap import RoadmapService, build_template_roadmap
 
 
@@ -206,6 +207,9 @@ class _FakeRoadmapDB:
     def add(self, obj: object) -> None:
         self.added.append(obj)
 
+    async def flush(self) -> None:
+        return None
+
     async def commit(self) -> None:
         return None
 
@@ -232,6 +236,7 @@ async def test_generate_roadmap_falls_back_to_template_when_langflow_down() -> N
     langflow = _FailingLangflow()
     roadmap = await RoadmapService(db, langflow=langflow).generate_roadmap(uuid.uuid4(), "CP-05")
     assert langflow.calls == 2
+    assert sum(isinstance(item, AiRun) for item in db.added) == 2
     assert roadmap.source == "template"
     assert roadmap.version == 1
 
