@@ -40,3 +40,12 @@ Thumbs.db
 *.log
 tmp/
 backup-*.sql
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+backend.hcl
+crash.log

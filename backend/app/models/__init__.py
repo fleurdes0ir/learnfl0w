@@ -1,6 +1,7 @@
 """SQLAlchemy models. Import all models here for Alembic discovery."""
 
 from app.models.ai import AiRun
+from app.models.analytics import AnalyticsEvent, Feedback, LinkReport
 from app.models.catalog import (
     CareerPath,
     Certification,
@@ -9,6 +10,8 @@ from app.models.catalog import (
     LearningMaterial,
 )
 from app.models.conversation import Conversation, Message
+from app.models.profile import StudentProfile, TranscriptEntry
+from app.models.roadmap import Roadmap, RoadmapProgress
 from app.models.user import RefreshToken, User
 
 __all__ = [
@@ -22,4 +25,11 @@ __all__ = [
     "LearningMaterial",
     "Conversation",
     "Message",
+    "StudentProfile",
+    "TranscriptEntry",
+    "Roadmap",
+    "RoadmapProgress",
+    "Feedback",
+    "LinkReport",
+    "AnalyticsEvent",
 ]

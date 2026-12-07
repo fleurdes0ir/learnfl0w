@@ -56,13 +56,6 @@ spec:
                 secretKeyRef:
                   key: latest
                   name: internal-tool-token
-            - name: ROUTER_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  key: latest
-                  name: router-api-key
-            - name: ROUTER_BASE_URL
-              value: "${ROUTER_BASE_URL}"
             - name: VERTEX_PROJECT
               value: "${PROJECT_ID}"
             - name: VERTEX_LOCATION

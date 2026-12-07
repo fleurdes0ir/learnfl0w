@@ -1,13 +1,15 @@
 """Pydantic schemas for catalog endpoints."""
 
-from datetime import date, datetime
+from datetime import date
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CareerPathResponse(BaseModel):
     """Career path response."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     code: str
@@ -38,6 +40,8 @@ class CertificationInput(CertificationBase):
 
 class CertificationResponse(CertificationBase):
     """Certification response."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     status: str
@@ -70,6 +74,8 @@ class MaterialInput(MaterialBase):
 class MaterialResponse(MaterialBase):
     """Material response."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     status: str
 
@@ -81,21 +87,3 @@ class CatalogItemPage(BaseModel):
     page: int
     page_size: int
     total: int
-
-
-class LinkReportInput(BaseModel):
-    """Link report input."""
-
-    entity_type: str = Field(..., pattern="^(certification|material)$")
-    entity_id: UUID
-
-
-class LinkReportResponse(BaseModel):
-    """Link report response."""
-
-    id: UUID
-    entity_type: str
-    entity_id: UUID
-    entity_name: str
-    status: str
-    created_at: datetime

@@ -1,0 +1,63 @@
+{
+  "name": "roadmap-builder__router",
+  "description": "Structured DAG roadmap builder over closed catalog candidates (9router variant, SPEC-006).",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input",
+            "template": {
+              "input_value": { "value": "" }
+            }
+          }
+        }
+      },
+      {
+        "id": "Prompt-1",
+        "data": {
+          "type": "Prompt",
+          "node": {
+            "display_name": "Roadmap Builder Prompt",
+            "template": {
+              "template": {
+                "value": "Susun roadmap belajar karir IT dalam format JSON valid skema v1.0 (tanpa blok kode, tanpa URL mentah, tanpa klaim gaji/lowongan/kelulusan). Gunakan HANYA ref_id dari candidates pada input. Semua matkul di completed_courses wajib berstatus completed. Graf nodes/edges harus DAG terhubung tanpa siklus atau node yatim. Perbaiki semua item di feedback_errors jika tidak kosong.\n\nInput:\n{input}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "OpenAIModel-1",
+        "data": {
+          "type": "OpenAIModel",
+          "node": {
+            "display_name": "9router LLM",
+            "template": {
+              "model_name": { "value": "gemini-2.5-flash" },
+              "openai_api_base": { "value": "${ROUTER_BASE_URL}", "load_from_db": true },
+              "api_key": { "value": "${ROUTER_API_KEY}", "load_from_db": true },
+              "temperature": { "value": 0.1 }
+            }
+          }
+        }
+      },
+      {
+        "id": "ChatOutput-1",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "source": "ChatInput-1", "target": "Prompt-1" },
+      { "source": "Prompt-1", "target": "OpenAIModel-1" },
+      { "source": "OpenAIModel-1", "target": "ChatOutput-1" }
+    ]
+  }
+}

@@ -51,7 +51,7 @@ async def get_current_user(
     return user
 
 
-async def require_role(role: str) -> Callable[[User], "Coroutine[Any, Any, User]"]:
+def require_role(role: str) -> Callable[..., Coroutine[Any, Any, User]]:
     """Dependency factory to require specific role."""
 
     async def _require_role(user: Annotated[User, Depends(get_current_user)]) -> User:

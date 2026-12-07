@@ -1,0 +1,64 @@
+{
+  "name": "consultant-reply__router",
+  "description": "Streaming Indonesian career consultant response generator (9router variant, SPEC-005).",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input",
+            "template": {
+              "input_value": { "value": "" }
+            }
+          }
+        }
+      },
+      {
+        "id": "Prompt-1",
+        "data": {
+          "type": "Prompt",
+          "node": {
+            "display_name": "Consultant Reply Prompt",
+            "template": {
+              "template": {
+                "value": "Kamu adalah konsultan karir IT kampus yang ramah dan ringkas. Gunakan bahasa Indonesia. Ikuti instruction.kind (ask_slot, summarize, offer_paths, answer_question, redirect, finish) pada input JSON. Ajukan maksimal satu pertanyaan per giliran. JANGAN pernah menulis URL mentah atau mengarang nama sertifikasi/materi; gunakan hanya referensi dari hasil tool internal katalog bila tersedia.\n\nInput:\n{input}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "OpenAIModel-1",
+        "data": {
+          "type": "OpenAIModel",
+          "node": {
+            "display_name": "9router LLM",
+            "template": {
+              "model_name": { "value": "gemini-2.5-flash" },
+              "openai_api_base": { "value": "${ROUTER_BASE_URL}", "load_from_db": true },
+              "api_key": { "value": "${ROUTER_API_KEY}", "load_from_db": true },
+              "stream": { "value": true },
+              "temperature": { "value": 0.4 }
+            }
+          }
+        }
+      },
+      {
+        "id": "ChatOutput-1",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "source": "ChatInput-1", "target": "Prompt-1" },
+      { "source": "Prompt-1", "target": "OpenAIModel-1" },
+      { "source": "OpenAIModel-1", "target": "ChatOutput-1" }
+    ]
+  }
+}

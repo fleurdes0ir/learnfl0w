@@ -19,6 +19,16 @@ class CatalogService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    async def resolve_career_path_id(self, career_path: str) -> uuid.UUID | None:
+        """Resolve a career path UUID string or code (e.g. CP-01) to its UUID."""
+        try:
+            return uuid.UUID(career_path)
+        except ValueError:
+            result = await self.db.execute(
+                select(CareerPath.id).where(CareerPath.code == career_path)
+            )
+            return result.scalar_one_or_none()
+
     async def list_career_paths(self) -> list[CareerPath]:
         """List all active career paths."""
         result = await self.db.execute(
@@ -39,7 +49,10 @@ class CatalogService:
         filters = [Certification.status == "active"]
 
         if career_path:
-            filters.append(Certification.career_path_ids.contains([career_path]))
+            cp_id = await self.resolve_career_path_id(career_path)
+            if cp_id is None:
+                return [], 0
+            filters.append(Certification.career_path_ids.contains([cp_id]))
         if cost_type:
             filters.append(Certification.cost_type == cost_type)
         if level:
@@ -74,7 +87,10 @@ class CatalogService:
         filters = [LearningMaterial.status == "active"]
 
         if career_path:
-            filters.append(LearningMaterial.career_path_ids.contains([career_path]))
+            cp_id = await self.resolve_career_path_id(career_path)
+            if cp_id is None:
+                return [], 0
+            filters.append(LearningMaterial.career_path_ids.contains([cp_id]))
         if cost_type:
             filters.append(LearningMaterial.cost_type == cost_type)
         if level:

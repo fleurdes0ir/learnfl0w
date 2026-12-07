@@ -15,7 +15,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserResponse,
 )
-from app.services.auth import AuthService
+from app.services.auth import AuthService, TooManyAttemptsError
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -48,6 +48,8 @@ async def login(
     service = AuthService(session)
     try:
         user, access_token, refresh_token = await service.login(data.email, data.password)
+    except TooManyAttemptsError as e:
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(e)) from None
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e)) from None
 

@@ -5,6 +5,7 @@ Read-only, require X-Internal-Token header.
 Not part of public OpenAPI (docs/api/internal-tools.openapi.yaml).
 """
 
+import hmac
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
@@ -15,16 +16,21 @@ from app.core.config import get_settings
 from app.db.session import get_session
 from app.models.catalog import Certification, LearningMaterial
 from app.schemas.catalog import CertificationResponse, MaterialResponse
+from app.services.catalog import CatalogService
 
 router = APIRouter(prefix="/internal/tools", tags=["internal"])
 
 
 async def _verify_internal_token(
-    token: Annotated[str | None, Header()] = None,
+    x_internal_token: Annotated[str | None, Header()] = None,
 ) -> None:
     """Verify internal tool token."""
     settings = get_settings()
-    if not settings.internal_tool_token or token != settings.internal_tool_token:
+    if (
+        not settings.internal_tool_token
+        or not x_internal_token
+        or not hmac.compare_digest(x_internal_token, settings.internal_tool_token)
+    ):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid internal token")
 
 
@@ -45,13 +51,10 @@ async def certification_finder(
     if level:
         stmt = stmt.where(Certification.level == level)
     if career_path:
-        from sqlalchemy import and_
-
-        stmt = stmt.where(
-            and_(
-                Certification.career_path_ids.contains([career_path]),
-            )
-        )
+        cp_id = await CatalogService(session).resolve_career_path_id(career_path)
+        if cp_id is None:
+            return []
+        stmt = stmt.where(Certification.career_path_ids.contains([cp_id]))
 
     stmt = stmt.limit(limit)
     result = await session.execute(stmt)

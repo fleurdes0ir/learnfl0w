@@ -85,7 +85,7 @@ jobs:
             --service-account "sa-backend@${PROJECT_ID}.iam.gserviceaccount.com" \
             --add-cloudsql-instances "${{ vars.CLOUDSQL_INSTANCE }}" \
             --set-secrets "DATABASE_URL=database-url:latest,JWT_SECRET=jwt-secret:latest,LANGFLOW_API_KEY=langflow-api-key:latest,INTERNAL_TOOL_TOKEN=internal-tool-token:latest,ADMIN_EMAILS=admin-emails:latest" \
-            --set-env-vars "APP_ENV=cloud,CORS_ORIGINS=${{ vars.FRONTEND_URL }},LANGFLOW_BASE_URL=${LANGFLOW_URL},LANGFLOW_USE_ID_TOKEN=true,VERTEX_PROJECT=${PROJECT_ID},VERTEX_LOCATION=${REGION},EMBEDDING_PROVIDER=vertex,LLM_PROVIDER=${{ vars.LLM_PROVIDER || 'router' }},LLM_FALLBACK_PROVIDER=vertex" \
+            --set-env-vars "APP_ENV=cloud,CORS_ORIGINS=${{ vars.FRONTEND_URL }},LANGFLOW_BASE_URL=${LANGFLOW_URL},LANGFLOW_USE_ID_TOKEN=true,VERTEX_PROJECT=${PROJECT_ID},VERTEX_LOCATION=${REGION},EMBEDDING_PROVIDER=vertex,LLM_PROVIDER=${{ vars.LLM_PROVIDER || 'vertex' }},LLM_FALLBACK_PROVIDER=vertex" \
             --min-instances "$MIN_INSTANCES" \
             --max-instances 3 \
             --memory 1Gi \

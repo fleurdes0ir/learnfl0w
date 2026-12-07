@@ -31,72 +31,47 @@ class LinkChecker:
         self.failed = 0
         self.marked_review = 0
 
-    async def check_url(self, url: str) -> bool:
+    async def check_url(self, url: str, client: httpx.AsyncClient | None = None) -> bool:
         """Check if URL is accessible (HEAD or GET)."""
-        async with httpx.AsyncClient(timeout=self.timeout) as client:
-            try:
-                # Try HEAD first (faster)
-                resp = await client.head(url, follow_redirects=True)
-                if resp.status_code < 400:
-                    return True
-                # Fallback to GET if HEAD not allowed
-                resp = await client.get(url, follow_redirects=True)
-                return resp.status_code < 400
-            except Exception as e:
-                logger.debug(f"URL check failed: {url} - {e}")
-                return False
+        if client is None:
+            async with httpx.AsyncClient(timeout=self.timeout) as temp_client:
+                return await self.check_url(url, temp_client)
+        try:
+            # Try HEAD first (faster)
+            resp = await client.head(url, follow_redirects=True)
+            if resp.status_code < 400:
+                return True
+            # Fallback to GET if HEAD not allowed
+            resp = await client.get(url, follow_redirects=True)
+            return resp.status_code < 400
+        except Exception as e:
+            logger.debug(f"URL check failed: {url} - {e}")
+            return False
 
-    async def check_certification(self, cert: Certification) -> None:
-        """Check certification URL and update status."""
+    async def _check_item(
+        self,
+        client: httpx.AsyncClient,
+        item: Certification | LearningMaterial,
+        label: str,
+    ) -> None:
+        """Check item URL and update verification status without clobbering dead dates."""
         self.checked += 1
-        is_ok = await self.check_url(cert.url)
-        today = date.today()
+        is_ok = await self.check_url(item.url, client)
+        if is_ok:
+            item.last_verified_at = date.today()
+            if item.status == "needs_review":
+                item.status = "active"
+            return
 
-        if not is_ok:
-            logger.warning(f"Certification {cert.code} URL dead: {cert.url}")
-            cert.status = "needs_review"
-            self.failed += 1
-            self.marked_review += 1
-        elif (
-            cert.last_verified_at is None
-            or (  # noqa: E501
-                today - cert.last_verified_at
-            ).days
-            > self.verify_days
-        ):
-            cert.status = "needs_review"
-            self.marked_review += 1
-
-        cert.last_verified_at = today
-
-    async def check_material(self, material: LearningMaterial) -> None:
-        """Check material URL and update status."""
-        self.checked += 1
-        is_ok = await self.check_url(material.url)
-        today = date.today()
-
-        if not is_ok:
-            logger.warning(f"Material {material.code} URL dead: {material.url}")
-            material.status = "needs_review"
-            self.failed += 1
-            self.marked_review += 1
-        elif (
-            material.last_verified_at is None
-            or (  # noqa: E501
-                today - material.last_verified_at
-            ).days
-            > self.verify_days
-        ):
-            material.status = "needs_review"
-            self.marked_review += 1
-
-        material.last_verified_at = today
+        logger.warning(f"{label} {item.code} URL dead: {item.url}")
+        item.status = "needs_review"
+        self.failed += 1
+        self.marked_review += 1
 
     async def run(self) -> dict[str, int]:
-        """Check all certifications and materials with active status."""
+        """Check all certifications and materials with active or needs_review status."""
         logger.info("Starting link check...")
 
-        # Get active certifications and materials
         certs_result = await self.db.execute(
             select(Certification).where(Certification.status.in_(["active", "needs_review"]))
         )
@@ -109,22 +84,21 @@ class LinkChecker:
 
         logger.info(f"Checking {len(certs)} certifications and {len(materials)} materials")
 
-        # Check with concurrency limit
         semaphore = asyncio.Semaphore(self.max_concurrent)
 
-        async def check_cert_with_limit(cert: Certification) -> None:
+        async def check_with_limit(
+            client: httpx.AsyncClient,
+            item: Certification | LearningMaterial,
+            label: str,
+        ) -> None:
             async with semaphore:
-                await self.check_certification(cert)
+                await self._check_item(client, item, label)
 
-        async def check_material_with_limit(material: LearningMaterial) -> None:
-            async with semaphore:
-                await self.check_material(material)
-
-        # Run all checks
-        tasks = [check_cert_with_limit(c) for c in certs] + [
-            check_material_with_limit(m) for m in materials
-        ]
-        await asyncio.gather(*tasks, return_exceptions=True)
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            tasks = [check_with_limit(client, c, "Certification") for c in certs] + [
+                check_with_limit(client, m, "Material") for m in materials
+            ]
+            await asyncio.gather(*tasks, return_exceptions=True)
 
         await self.db.commit()
 

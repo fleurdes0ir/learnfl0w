@@ -1,9 +1,15 @@
-"""Tests for conversation endpoints (SPEC-005)."""
+"""Tests for conversation endpoints and service behavior (SPEC-005)."""
+
+import json
+import uuid
+from types import SimpleNamespace
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.main import app
+from app.models.conversation import Conversation
+from app.services.conversation import ConversationService
 
 
 @pytest.fixture
@@ -24,3 +30,69 @@ async def test_list_sessions_unauthorized(client: AsyncClient):
     """Cannot list sessions without auth."""
     resp = await client.get("/api/v1/conversations")
     assert resp.status_code == 401
+
+
+class _FakeResult:
+    def __init__(self, items: list[object]) -> None:
+        self._items = items
+
+    def scalar(self) -> object:
+        return self._items[0] if self._items else 0
+
+    def scalar_one_or_none(self) -> object:
+        return self._items[0] if self._items else None
+
+    def scalars(self) -> "_FakeResult":
+        return self
+
+    def all(self) -> list[object]:
+        return self._items
+
+
+class _FakeConvDB:
+    def __init__(self, results: list[list[object]]) -> None:
+        self._results = list(results)
+        self.added: list[object] = []
+
+    async def execute(self, _stmt: object) -> _FakeResult:
+        return _FakeResult(self._results.pop(0) if self._results else [])
+
+    def add(self, obj: object) -> None:
+        self.added.append(obj)
+
+    async def flush(self) -> None:
+        return None
+
+
+async def test_create_session_preloads_profile_slots() -> None:
+    profile = SimpleNamespace(
+        interests=["cloud", "devops"],
+        current_skills=["linux"],
+        work_style=None,
+        hours_per_week=12,
+        internship_target="Semester 6",
+        budget_pref="free",
+    )
+    db = _FakeConvDB([[0], [profile]])
+    conv = await ConversationService(db, None, uuid.uuid4()).create_session()
+    assert conv.slots["interests"] == ["cloud", "devops"]
+    assert conv.slots["hours_per_week"] == 12
+    assert "work_style" not in conv.slots
+
+
+async def test_post_message_stream_persists_messages_and_emits_valid_events() -> None:
+    db = _FakeConvDB([[0], ["CP-01", "CP-05"]])
+    conv = Conversation(
+        id=uuid.uuid4(),
+        user_id=uuid.uuid4(),
+        status="active",
+        state="collecting",
+        slots={"interests": ["cloud"]},
+    )
+    service = ConversationService(db, None, conv.user_id)
+    events = [json.loads(raw) async for raw in service.post_message_stream(conv, "Halo")]
+
+    assert len(db.added) == 2
+    assert events[-2]["type"] == "slots"
+    assert events[-1] == {"type": "done", "data": None}
+    assert any(ev["type"] == "token" for ev in events)

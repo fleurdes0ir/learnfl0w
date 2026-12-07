@@ -5,6 +5,8 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.ai.langflow.circuit import CircuitState
+from app.ai.langflow.client import get_langflow_client
 from app.core.config import Settings, get_settings
 from app.db.session import get_engine
 
@@ -49,14 +51,15 @@ async def get_llm_health() -> dict[str, object]:
 
     # Probe Langflow
     langflow_health = await check_langflow_health(settings)
+    client = get_langflow_client()
 
-    # Circuit breaker states (shared client instance or fetch from dependency)
-    # ponytail: client global instance stored in app state, injected in SPEC-005
-    providers = {}
+    providers: dict[str, dict[str, str]] = {}
     for variant in [settings.llm_provider, settings.llm_fallback_provider]:
+        breaker = client.breakers.get(variant)
+        c_state = breaker.state if breaker else CircuitState.CLOSED
         providers[variant] = {
-            "state": "disabled",
-            "circuit": "closed",
+            "state": "degraded" if c_state is CircuitState.OPEN else "active",
+            "circuit": c_state.value,
         }
 
     return {

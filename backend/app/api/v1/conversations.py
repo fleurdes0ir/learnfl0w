@@ -1,5 +1,6 @@
 """Conversation endpoints (SPEC-005)."""
 
+import json
 from collections.abc import AsyncIterator
 from typing import Annotated
 from uuid import UUID
@@ -8,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.langflow.client import get_langflow_client
 from app.auth.dependencies import CurrentUser
 from app.db.session import get_session
 from app.models.conversation import Conversation
@@ -23,7 +25,7 @@ from app.services.conversation import ConversationService
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
 
-def _to_response(conv: Conversation) -> ConversationResponse:
+def _to_response(conv: Conversation, message_count: int | None = None) -> ConversationResponse:
     return ConversationResponse(
         id=conv.id,
         status=conv.status,
@@ -31,7 +33,7 @@ def _to_response(conv: Conversation) -> ConversationResponse:
         slots=conv.slots,
         started_at=conv.started_at,
         ended_at=conv.ended_at,
-        message_count=len(conv.messages),
+        message_count=message_count if message_count is not None else len(conv.messages),
     )
 
 
@@ -64,10 +66,10 @@ async def create_session(
     user: CurrentUser,
 ) -> ConversationResponse:
     """Create a new conversation session."""
-    service = ConversationService(session, None, user.id)  # langflow=None for now
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.create_session()
     await session.commit()
-    return _to_response(conv)
+    return _to_response(conv, message_count=0)
 
 
 @router.get("", response_model=list[ConversationResponse])
@@ -77,7 +79,7 @@ async def list_sessions(
     include_completed: bool = False,
 ) -> list[ConversationResponse]:
     """List user's conversation sessions."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     convs = await service.list_sessions(include_completed)
     return [_to_response(c) for c in convs]
 
@@ -89,7 +91,7 @@ async def get_conversation(
     user: CurrentUser,
 ) -> ConversationDetail:
     """Get a conversation with its messages."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
@@ -104,7 +106,7 @@ async def post_message(
     user: CurrentUser,
 ) -> MessageResponse:
     """Post a message to a conversation (non-streaming)."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
@@ -131,7 +133,7 @@ async def post_message_stream(
     user: CurrentUser,
 ) -> StreamingResponse:
     """Post a message with SSE streaming response."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")
@@ -142,9 +144,9 @@ async def post_message_stream(
                 yield f"data: {event_data}\n\n"
             await session.commit()
         except ValueError as e:
-            yield f"data: {{'error': '{str(e)}'}}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'data': str(e)})}\n\n"
         except Exception:
-            yield "data: {'error': 'Internal error'}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'data': 'Internal error'})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
@@ -156,7 +158,7 @@ async def delete_session(
     user: CurrentUser,
 ) -> None:
     """Delete (abandon) a conversation session."""
-    service = ConversationService(session, None, user.id)
+    service = ConversationService(session, get_langflow_client(), user.id)
     conv = await service.get_session(conversation_id)
     if not conv:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found")

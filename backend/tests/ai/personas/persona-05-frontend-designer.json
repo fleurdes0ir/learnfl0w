@@ -1,0 +1,21 @@
+{
+  "id": "persona-05",
+  "description": "Semester 4, suka UI/UX dan frontend web, budget gratis",
+  "profile": {
+    "semester": 4,
+    "interests": ["frontend", "react", "ui/ux"],
+    "current_skills": ["HTML", "CSS"],
+    "hours_per_week": 10,
+    "internship_target": "Semester 6",
+    "budget_pref": "free"
+  },
+  "transcript": [
+    { "course_code": "MK-DG", "grade": "A" },
+    { "course_code": "MK-MM", "grade": "AB" }
+  ],
+  "expected": {
+    "candidate_paths_include": ["CP-02"],
+    "must_not_recommend_as_new": ["MK-DG", "MK-MM"],
+    "budget": "free"
+  }
+}
