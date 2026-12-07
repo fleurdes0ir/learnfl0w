@@ -1,6 +1,6 @@
-import { RoadmapHandoff } from "@/features/dashboard/RoadmapHandoff";
+import { RoadmapPage } from "@/features/roadmap/RoadmapPages";
 
 export default async function Page({ params }: { params: Promise<{ roadmapId: string }> }) {
   const { roadmapId } = await params;
-  return <RoadmapHandoff roadmapId={roadmapId} />;
+  return <RoadmapPage roadmapId={roadmapId} />;
 }

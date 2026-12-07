@@ -600,3 +600,111 @@ progress {
     max-height: 9rem;
   }
 }
+
+.roadmap-list,
+.roadmap-node-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.roadmap-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.roadmap-header,
+.roadmap-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.roadmap-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.roadmap-canvas {
+  width: 100%;
+  height: clamp(24rem, 64vh, 42rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.roadmap-node > button {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.roadmap-node strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.roadmap-node--stage strong {
+  -webkit-line-clamp: 1;
+}
+
+.roadmap-node--stage > button {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.roadmap-node--course > button {
+  border-color: var(--primary);
+}
+
+.roadmap-node--material > button {
+  border-color: var(--teal);
+}
+
+.roadmap-node--certification > button {
+  border-color: var(--warning);
+}
+
+.roadmap-node > button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.roadmap-recommended .react-flow__edge-path {
+  stroke-dasharray: 5 4;
+}
+
+.roadmap-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.roadmap-metadata dt {
+  font-weight: 600;
+}
+
+.roadmap-metadata dd {
+  margin: 0;
+}
+
+@media (max-width: 64rem) {
+  .roadmap-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

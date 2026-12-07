@@ -288,9 +288,9 @@ export const apiClient = {
   listRoadmaps: (page = 1, pageSize = 20): Promise<RoadmapPage> =>
     apiRequest("/api/v1/roadmaps", { query: { page, page_size: pageSize } }),
   getRoadmap: (roadmapId: string): Promise<RoadmapDetail> =>
-    apiRequest(`/api/v1/roadmaps/${roadmapId}`),
+    apiRequest(`/api/v1/roadmaps/${encodeURIComponent(roadmapId)}`),
   putRoadmapProgress: (roadmapId: string, nodeId: string, completed: boolean): Promise<void> =>
-    apiRequest(`/api/v1/roadmaps/${roadmapId}/progress`, {
+    apiRequest(`/api/v1/roadmaps/${encodeURIComponent(roadmapId)}/progress`, {
       method: "PUT",
       body: { node_id: nodeId, completed },
     }),

@@ -25,6 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       0,
       { href: "/profile", label: id.profile.title },
       { href: "/chat", label: id.dashboard.consultation },
+      { href: "/roadmaps", label: id.roadmap.title },
     );
   }
 

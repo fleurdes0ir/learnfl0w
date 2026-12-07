@@ -6,6 +6,7 @@ import { useCallback, useEffect } from "react";
 import { AsyncState } from "@/components/AsyncState";
 import { useAuth } from "@/features/auth/auth-store";
 import { isProfileComplete, loadProfile } from "@/features/profile/profile-api";
+import { roadmapProgress } from "@/features/roadmap/progress";
 import { apiClient } from "@/lib/api/client";
 import type { RoadmapSummary } from "@/lib/api/types";
 import { useResource } from "@/lib/api/use-resource";
@@ -22,16 +23,17 @@ async function loadRoadmaps() {
 function ActiveRoadmap({ roadmapId, latest }: { roadmapId: string; latest: RoadmapSummary }) {
   const load = useCallback(() => apiClient.getRoadmap(roadmapId), [roadmapId]);
   const { data, loading, error, retry } = useResource(load);
-  const completed = new Set(data?.completed_node_ids);
-  const nodes = data?.content.nodes ?? [];
-  const done = nodes.filter((node) => completed.has(node.id)).length;
+  const { complete, total } = roadmapProgress(data?.content.nodes ?? [], data?.completed_node_ids);
 
   return (
     <div className="dashboard-grid" id="roadmap">
       <section className="panel">
         <h2>{copy.roadmap}</h2>
         <p>
-          <strong>{latest.career_path_code}</strong> · v{latest.version}
+          <Link href={`/roadmaps/${encodeURIComponent(roadmapId)}`}>
+            <strong>{latest.career_path_code}</strong>
+          </Link>{" "}
+          · v{latest.version}
         </p>
         {data?.content.summary && <p>{data.content.summary}</p>}
         {latest.source === "ai" && <p>{id.aiLabel}</p>}
@@ -39,10 +41,10 @@ function ActiveRoadmap({ roadmapId, latest }: { roadmapId: string; latest: Roadm
       <section className="panel">
         <h2>{copy.progress}</h2>
         <AsyncState loading={loading} error={error} onRetry={retry}>
-          {nodes.length > 0 ? (
+          {total > 0 ? (
             <>
-              <progress aria-label={copy.progress} max={nodes.length} value={done} />
-              <p>{copy.nodes(done, nodes.length)}</p>
+              <progress aria-label={copy.progress} max={total} value={complete.size} />
+              <p>{copy.nodes(complete.size, total)}</p>
             </>
           ) : (
             <p>{copy.noProgress}</p>

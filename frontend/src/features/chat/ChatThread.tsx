@@ -200,7 +200,7 @@ export function ChatThread({
           <p role="status">{copy.ready}</p>
           <Link
             className="btn"
-            href={turn.roadmapId ? `/roadmaps/${encodeURIComponent(turn.roadmapId)}` : "/#roadmap"}
+            href={turn.roadmapId ? `/roadmaps/${encodeURIComponent(turn.roadmapId)}` : "/roadmaps"}
           >
             {copy.viewRoadmap}
           </Link>
