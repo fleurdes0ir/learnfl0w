@@ -1,5 +1,8 @@
+import "@xyflow/react/dist/style.css";
+import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { SimulationBanner } from "@/components/SimulationBanner";
 
 export const metadata: Metadata = {
   title: "IT Career Compass",
@@ -9,7 +12,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id">
-      <body>{children}</body>
+      <body>
+        <SimulationBanner />
+        {children}
+      </body>
     </html>
   );
 }
