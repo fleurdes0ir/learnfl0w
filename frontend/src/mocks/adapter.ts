@@ -1,5 +1,7 @@
 import type {
   Grade,
+  LoginRequest,
+  RegisterRequest,
   Problem,
   Profile,
   ProfileInput,
@@ -34,39 +36,53 @@ export interface MockRequestOptions {
   headers?: Record<string, string>;
 }
 
-interface MockState {
-  currentUser: User | null;
+interface MockAccount {
+  user: User;
+  passwordDigest?: string;
   profile: Profile | null;
   transcript: TranscriptEntry[];
   sessions: SessionDetail[];
   roadmaps: RoadmapDetail[];
-  refreshCounter: number;
-  currentRefreshToken: string;
 }
 
+interface MockSession {
+  account: MockAccount;
+  tokens: TokenPair;
+}
+
+const DEMO_PASSWORD = "secretpassword";
 const VALID_GRADES = new Set<Grade>(["A", "AB", "B", "BC", "C", "D", "E"]);
 
-function createInitialState(): MockState {
+function demoAccount(user: User): MockAccount {
   return {
-    currentUser: null,
+    user,
     profile: { ...MOCK_PROFILE },
     transcript: MOCK_TRANSCRIPT.map((entry) => ({ ...entry })),
     sessions: [{ ...MOCK_SESSION, messages: [...(MOCK_SESSION.messages ?? [])] }],
     roadmaps: [
-      {
-        ...MOCK_ROADMAP,
-        completed_node_ids: [...(MOCK_ROADMAP.completed_node_ids ?? [])],
-      },
+      { ...MOCK_ROADMAP, completed_node_ids: [...(MOCK_ROADMAP.completed_node_ids ?? [])] },
     ],
-    refreshCounter: 1,
-    currentRefreshToken: "mock-refresh-1",
   };
 }
 
-let state: MockState = createInitialState();
+const accounts = new Map<string, MockAccount>();
+let activeSession: MockSession | null = null;
+let tokenSequence = 0;
 
 export function resetMockState(): void {
-  state = createInitialState();
+  activeSession = null;
+  accounts.clear();
+  for (const user of [MOCK_STUDENT_USER, MOCK_ADMIN_USER]) {
+    accounts.set(user.email, demoAccount(user));
+  }
+}
+
+resetMockState();
+
+async function digestMockPassword(password: string, accountId: string): Promise<string> {
+  const bytes = new TextEncoder().encode(accountId + password);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).join(",");
 }
 
 function problemResponse(status: number, title: string, detail: string): Response {
@@ -84,30 +100,27 @@ function jsonResponse(data: unknown, status = 200): Response {
   });
 }
 
-function issueTokenPair(user: User): TokenPair {
-  state.currentUser = user;
-  state.refreshCounter += 1;
-  state.currentRefreshToken = `mock-refresh-${state.refreshCounter}`;
-  return {
-    access_token: `mock-access-${user.role}-${state.refreshCounter}`,
-    refresh_token: state.currentRefreshToken,
+function issueTokenPair(account: MockAccount): TokenPair {
+  tokenSequence += 1;
+  const tokens: TokenPair = {
+    access_token: `mock-access-${account.user.role}-${tokenSequence}`,
+    refresh_token: `mock-refresh-${tokenSequence}`,
     token_type: "bearer",
     expires_in: 1800,
   };
+  activeSession = { account, tokens };
+  return tokens;
 }
 
-function requireMockAuth(headers?: Record<string, string>): User | Response {
+function requireMockAuth(headers?: Record<string, string>): MockAccount | Response {
   const auth = headers?.Authorization ?? headers?.authorization;
-  if (!auth || !auth.startsWith("Bearer ")) {
-    return problemResponse(401, "Unauthorized", "Token autentikasi tidak ditemukan.");
+  if (!activeSession || auth !== `Bearer ${activeSession.tokens.access_token}`) {
+    return problemResponse(401, "Unauthorized", "Token autentikasi tidak valid.");
   }
-  if (!state.currentUser) {
-    state.currentUser = auth.includes("admin") ? MOCK_ADMIN_USER : MOCK_STUDENT_USER;
-  }
-  return state.currentUser;
+  return activeSession.account;
 }
 
-function parseCsvMock(text: string, dryRun: boolean): TranscriptImportResult {
+function parseCsvMock(account: MockAccount, text: string, dryRun: boolean): TranscriptImportResult {
   const lines = text
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -155,7 +168,7 @@ function parseCsvMock(text: string, dryRun: boolean): TranscriptImportResult {
   });
 
   if (!dryRun && valid.length > 0) {
-    state.transcript = valid.map((entry, idx) => {
+    account.transcript = valid.map((entry, idx) => {
       const course = MOCK_COURSES.find((c) => c.id === entry.course_id);
       return {
         ...entry,
@@ -186,95 +199,122 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
   }
 
   if (method === "POST" && path === "/api/v1/auth/login") {
-    const payload = (options.body ?? {}) as { email?: string; password?: string };
-    if (!payload.email || !payload.password) {
-      return problemResponse(401, "Unauthorized", "Email atau password tidak valid.");
+    const { email, password } = (options.body ?? {}) as Partial<LoginRequest>;
+    const account = accounts.get(email?.trim().toLowerCase() ?? "");
+    if (
+      !account ||
+      !password ||
+      (account.passwordDigest
+        ? account.passwordDigest !== (await digestMockPassword(password, account.user.id))
+        : password !== DEMO_PASSWORD)
+    ) {
+      return problemResponse(401, "Unauthorized", "Email atau kata sandi tidak valid.");
     }
-    const user =
-      payload.email === MOCK_ADMIN_USER.email ? MOCK_ADMIN_USER : { ...MOCK_STUDENT_USER, email: payload.email };
-    return jsonResponse(issueTokenPair(user));
+    return jsonResponse(issueTokenPair(account));
   }
 
   if (method === "POST" && path === "/api/v1/auth/register") {
-    const payload = (options.body ?? {}) as { email?: string; password?: string };
-    if (!payload.email || !payload.password || payload.password.length < 10) {
-      return problemResponse(422, "Validation error", "Password minimal 10 karakter.");
+    const payload = (options.body ?? {}) as Partial<RegisterRequest>;
+    const email = payload.email?.trim().toLowerCase();
+    if (
+      !email ||
+      !payload.password ||
+      payload.password.length < 10 ||
+      payload.password.length > 128
+    ) {
+      return problemResponse(
+        422,
+        "Validation error",
+        "Gunakan email dan kata sandi 10–128 karakter.",
+      );
     }
-    if (payload.email === MOCK_STUDENT_USER.email) {
+    const id = crypto.randomUUID();
+    const passwordDigest = await digestMockPassword(payload.password, id);
+    if (accounts.has(email)) {
       return problemResponse(409, "Conflict", "Email sudah terdaftar.");
     }
-    const newUser: User = {
-      id: "33333333-3333-4333-8333-333333333333",
-      email: payload.email,
-      role: "student",
-      has_profile: false,
+    const account: MockAccount = {
+      user: { id, email, role: "student", has_profile: false },
+      passwordDigest,
+      profile: null,
+      transcript: [],
+      sessions: [],
+      roadmaps: [],
     };
-    state.profile = null;
-    return jsonResponse(issueTokenPair(newUser), 201);
+    accounts.set(email, account);
+    return jsonResponse(issueTokenPair(account), 201);
   }
 
   if (method === "POST" && path === "/api/v1/auth/refresh") {
     const payload = (options.body ?? {}) as { refresh_token?: string };
-    if (!payload.refresh_token || payload.refresh_token !== state.currentRefreshToken) {
+    if (!activeSession || payload.refresh_token !== activeSession.tokens.refresh_token) {
       return problemResponse(401, "Unauthorized", "Refresh token tidak valid atau sudah dicabut.");
     }
-    return jsonResponse(issueTokenPair(state.currentUser ?? MOCK_STUDENT_USER));
+    return jsonResponse(issueTokenPair(activeSession.account));
+  }
+
+  const account = requireMockAuth(options.headers);
+  if (account instanceof Response) {
+    return account;
   }
 
   if (method === "POST" && path === "/api/v1/auth/logout") {
-    state.currentUser = null;
+    const payload = (options.body ?? {}) as { refresh_token?: string };
+    if (payload.refresh_token !== activeSession?.tokens.refresh_token) {
+      return problemResponse(401, "Unauthorized", "Refresh token tidak valid atau sudah dicabut.");
+    }
+    activeSession = null;
     return new Response(null, { status: 204 });
-  }
-
-  const authed = requireMockAuth(options.headers);
-  if (authed instanceof Response) {
-    return authed;
   }
 
   if (path === "/api/v1/me") {
     if (method === "GET") {
-      return jsonResponse({ ...authed, has_profile: Boolean(state.profile) });
+      return jsonResponse({ ...account.user, has_profile: Boolean(account.profile) });
     }
     if (method === "DELETE") {
-      state.currentUser = null;
-      state.profile = null;
-      state.transcript = [];
+      accounts.delete(account.user.email);
+      activeSession = null;
       return new Response(null, { status: 204 });
     }
   }
 
   if (path === "/api/v1/profile") {
     if (method === "GET") {
-      return state.profile
-        ? jsonResponse(state.profile)
+      return account.profile
+        ? jsonResponse(account.profile)
         : problemResponse(404, "Not Found", "Profil mahasiswa belum diisi.");
     }
     if (method === "PUT") {
       const input = options.body as ProfileInput | undefined;
       if (!input || !input.consent) {
-        return problemResponse(422, "Validation error", "Persetujuan pemrosesan data wajib dicentang.");
+        return problemResponse(
+          422,
+          "Validation error",
+          "Persetujuan pemrosesan data wajib dicentang.",
+        );
       }
-      state.profile = {
+      account.profile = {
         ...input,
-        work_style: state.profile?.work_style ?? null,
+        work_style: account.profile?.work_style ?? null,
         consent_at: new Date().toISOString(),
       };
-      return jsonResponse(state.profile);
+      return jsonResponse(account.profile);
     }
   }
 
   if (method === "GET" && path === "/api/v1/courses") {
-    const mappableOnly = options.query?.mappable_only === true || options.query?.mappable_only === "true";
+    const mappableOnly =
+      options.query?.mappable_only === true || options.query?.mappable_only === "true";
     return jsonResponse(mappableOnly ? MOCK_COURSES.filter((c) => c.is_mappable) : MOCK_COURSES);
   }
 
   if (path === "/api/v1/transcript") {
     if (method === "GET") {
-      return jsonResponse(state.transcript);
+      return jsonResponse(account.transcript);
     }
     if (method === "PUT") {
       const entries = (options.body as TranscriptEntryInput[] | undefined) ?? [];
-      state.transcript = entries.map((entry, index) => {
+      account.transcript = entries.map((entry, index) => {
         const course = MOCK_COURSES.find((c) => c.id === entry.course_id);
         return {
           ...entry,
@@ -283,7 +323,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
           source: "manual",
         };
       });
-      return jsonResponse(state.transcript);
+      return jsonResponse(account.transcript);
     }
   }
 
@@ -296,7 +336,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
         csvText = await file.text();
       }
     }
-    return jsonResponse(parseCsvMock(csvText, dryRun));
+    return jsonResponse(parseCsvMock(account, csvText, dryRun));
   }
 
   if (path === "/api/v1/sessions") {
@@ -304,21 +344,21 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
       return jsonResponse({
         page: 1,
         page_size: 20,
-        total: state.sessions.length,
-        items: state.sessions,
+        total: account.sessions.length,
+        items: account.sessions,
       });
     }
     if (method === "POST") {
       const created: SessionDetail = {
         id: `ss-${Date.now()}`,
         status: "active",
-        slots: state.profile
+        slots: account.profile
           ? {
-              interests: state.profile.interests ?? [],
-              current_skills: state.profile.current_skills ?? [],
-              hours_per_week: state.profile.hours_per_week,
-              internship_target: state.profile.internship_target,
-              budget_pref: state.profile.budget_pref,
+              interests: account.profile.interests ?? [],
+              current_skills: account.profile.current_skills ?? [],
+              hours_per_week: account.profile.hours_per_week,
+              internship_target: account.profile.internship_target,
+              budget_pref: account.profile.budget_pref,
             }
           : {},
         started_at: new Date().toISOString(),
@@ -334,7 +374,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
           },
         ],
       };
-      state.sessions = [created, ...state.sessions];
+      account.sessions = [created, ...account.sessions];
       return jsonResponse(created, 201);
     }
   }
@@ -342,7 +382,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
   const sessionMatch = path.match(/^\/api\/v1\/sessions\/([^/]+)$/);
   if (sessionMatch) {
     const sessionId = sessionMatch[1];
-    const found = state.sessions.find((s) => s.id === sessionId);
+    const found = account.sessions.find((s) => s.id === sessionId);
     if (!found) {
       return problemResponse(404, "Not Found", "Sesi konsultasi tidak ditemukan.");
     }
@@ -350,7 +390,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
       return jsonResponse(found);
     }
     if (method === "DELETE") {
-      state.sessions = state.sessions.filter((s) => s.id !== sessionId);
+      account.sessions = account.sessions.filter((s) => s.id !== sessionId);
       return new Response(null, { status: 204 });
     }
   }
@@ -359,8 +399,8 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
     return jsonResponse({
       page: 1,
       page_size: 20,
-      total: state.roadmaps.length,
-      items: state.roadmaps.map((rm) => ({
+      total: account.roadmaps.length,
+      items: account.roadmaps.map((rm) => ({
         id: rm.id,
         career_path_code: rm.content.career_path_code,
         version: rm.version,
@@ -372,7 +412,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
 
   const roadmapMatch = path.match(/^\/api\/v1\/roadmaps\/([^/]+)$/);
   if (method === "GET" && roadmapMatch) {
-    const roadmap = state.roadmaps.find((rm) => rm.id === roadmapMatch[1]);
+    const roadmap = account.roadmaps.find((rm) => rm.id === roadmapMatch[1]);
     return roadmap
       ? jsonResponse(roadmap)
       : problemResponse(404, "Not Found", "Roadmap tidak ditemukan.");
@@ -380,7 +420,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
 
   const progressMatch = path.match(/^\/api\/v1\/roadmaps\/([^/]+)\/progress$/);
   if (method === "PUT" && progressMatch) {
-    const roadmap = state.roadmaps.find((rm) => rm.id === progressMatch[1]);
+    const roadmap = account.roadmaps.find((rm) => rm.id === progressMatch[1]);
     if (!roadmap) {
       return problemResponse(404, "Not Found", "Roadmap tidak ditemukan.");
     }
@@ -402,10 +442,20 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
     return jsonResponse(MOCK_CAREER_PATHS);
   }
   if (method === "GET" && path === "/api/v1/certifications") {
-    return jsonResponse({ page: 1, page_size: 20, total: MOCK_CERTIFICATIONS.length, items: MOCK_CERTIFICATIONS });
+    return jsonResponse({
+      page: 1,
+      page_size: 20,
+      total: MOCK_CERTIFICATIONS.length,
+      items: MOCK_CERTIFICATIONS,
+    });
   }
   if (method === "GET" && path === "/api/v1/materials") {
-    return jsonResponse({ page: 1, page_size: 20, total: MOCK_MATERIALS.length, items: MOCK_MATERIALS });
+    return jsonResponse({
+      page: 1,
+      page_size: 20,
+      total: MOCK_MATERIALS.length,
+      items: MOCK_MATERIALS,
+    });
   }
 
   if (method === "POST" && path === "/api/v1/events") {

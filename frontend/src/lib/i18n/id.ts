@@ -22,6 +22,28 @@ export const id = {
     confirm: "Konfirmasi",
     close: "Tutup",
   },
+  auth: {
+    login: "Masuk",
+    register: "Daftar",
+    logout: "Keluar",
+    logoutFailed:
+      "Kamu sudah keluar dari aplikasi. Server tidak dapat mengonfirmasi pencabutan sesi.",
+    email: "Email",
+    password: "Kata sandi",
+    passwordHint: "Gunakan 10–128 karakter.",
+    checking: "Memeriksa sesi…",
+    expired: "Sesi kamu telah berakhir. Silakan masuk kembali.",
+    home: "Beranda",
+    account: "Akun",
+    admin: "Administrasi",
+    navigation: "Navigasi utama",
+    accessDenied: "Akses ditolak",
+    skipNavigation: "Lewati ke konten utama",
+    deleteAccount: "Hapus akun",
+    deleteConfirm:
+      "Hapus akun beserta profil, transkrip, sesi konsultasi, dan roadmap secara permanen?",
+    deleteFailed: "Akun belum dapat dihapus. Silakan coba lagi.",
+  },
   errors: {
     network: "Tidak dapat terhubung ke server. Periksa koneksi internet kamu lalu coba lagi.",
     unauthorized: "Sesi kamu telah berakhir atau kredensial salah. Silakan masuk kembali.",

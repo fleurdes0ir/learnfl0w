@@ -43,13 +43,15 @@ let inflightRefresh: Promise<string | null> | null = null;
 
 export function configureAuthTransport(transport: AuthTransport): void {
   authTransport = transport;
+  inflightRefresh = null;
 }
 
 export async function runSingleFlightRefresh(): Promise<string | null> {
   if (!inflightRefresh) {
-    inflightRefresh = authTransport.refreshSession().finally(() => {
-      inflightRefresh = null;
+    const refresh = authTransport.refreshSession().finally(() => {
+      if (inflightRefresh === refresh) inflightRefresh = null;
     });
+    inflightRefresh = refresh;
   }
   return inflightRefresh;
 }
@@ -133,6 +135,7 @@ export interface RequestOptions {
   query?: QueryParams;
   body?: unknown;
   auth?: boolean;
+  retryAuth?: boolean;
   headers?: Record<string, string>;
   signal?: AbortSignal;
 }
@@ -190,16 +193,28 @@ async function executeFetch(
   }
 }
 
-export async function authorizedFetch(path: string, options: RequestOptions = {}): Promise<Response> {
-  const shouldAttemptRefresh = options.auth !== false;
-  let response = await executeFetch(path, options);
+export async function authorizedFetch(
+  path: string,
+  options: RequestOptions = {},
+): Promise<Response> {
+  const transport = authTransport;
+  const originalToken = transport.getAccessToken();
+  let response = await executeFetch(path, options, originalToken);
 
-  if (response.status === 401 && shouldAttemptRefresh) {
-    const refreshedToken = await runSingleFlightRefresh();
-    if (refreshedToken) {
+  if (
+    response.status === 401 &&
+    options.auth !== false &&
+    options.retryAuth !== false &&
+    transport === authTransport
+  ) {
+    const currentToken = transport.getAccessToken();
+    const refreshedToken =
+      currentToken !== originalToken ? currentToken : await runSingleFlightRefresh();
+    if (refreshedToken && transport === authTransport) {
       response = await executeFetch(path, options, refreshedToken);
-    } else {
-      authTransport.onAuthFailure();
+    }
+    if (response.status === 401 && transport === authTransport) {
+      transport.onAuthFailure();
     }
   }
 
@@ -247,6 +262,7 @@ export const apiClient = {
     apiRequest("/api/v1/auth/logout", {
       method: "POST",
       body: { refresh_token: refreshToken },
+      retryAuth: false,
     }),
   getMe: (): Promise<User> => apiRequest("/api/v1/me"),
   deleteMe: (): Promise<void> => apiRequest("/api/v1/me", { method: "DELETE" }),
