@@ -114,7 +114,7 @@ jobs:
         run: |
           URL=$(gcloud run services describe "$BACKEND_SERVICE" --region "$REGION" --format='value(status.url)')
           for i in $(seq 1 18); do
-            if curl -fsS "$URL/healthz" > /dev/null; then echo "healthz ok"; curl -fsS "$URL/healthz/llm" || true; exit 0; fi
+            if curl -fsS "$URL/health" > /dev/null; then echo "health ok"; curl -fsS "$URL/healthz/llm" || true; exit 0; fi
             echo "attempt $i failed; retrying"; sleep 10
           done
           echo "smoke test failed"; exit 1
