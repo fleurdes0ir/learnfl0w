@@ -18,7 +18,7 @@ check() {
   return 1
 }
 
-check backend  "$BACKEND_URL/healthz"
+check backend  "$BACKEND_URL/health"
 check frontend "$FRONTEND_URL/api/health"
 if [ "${SKIP_LANGFLOW:-0}" != "1" ]; then
   check langflow "$LANGFLOW_URL/health_check"
