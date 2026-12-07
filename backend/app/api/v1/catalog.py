@@ -7,7 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import RequireAdmin
-from app.db.session import get_session
+from app.db.session import get_session, get_sessionmaker
 from app.schemas.catalog import (
     CareerPathResponse,
     CatalogItemPage,
@@ -132,8 +132,9 @@ async def list_materials(
     }
 
 
-@router.get("/admin/catalog/{item_type}", dependencies=[Depends(RequireAdmin)])
+@router.get("/admin/catalog/{item_type}")
 async def admin_list_catalog(
+    _admin: RequireAdmin,
     item_type: str,
     status: Annotated[str | None, Query()] = None,
     page: Annotated[int, Query(ge=1)] = 1,
@@ -163,8 +164,9 @@ async def admin_list_catalog(
     )
 
 
-@router.post("/admin/catalog/{item_type}", dependencies=[Depends(RequireAdmin)])
+@router.post("/admin/catalog/{item_type}")
 async def admin_create_catalog_item(
+    _admin: RequireAdmin,
     item_type: str,
     data: CertificationInput | MaterialInput,
     db: AsyncSession = Depends(get_session),
@@ -186,8 +188,9 @@ async def admin_create_catalog_item(
         raise HTTPException(status_code=400, detail="Invalid catalog type")
 
 
-@router.put("/admin/catalog/{item_type}/{item_id}", dependencies=[Depends(RequireAdmin)])
+@router.put("/admin/catalog/{item_type}/{item_id}")
 async def admin_update_catalog_item(
+    _admin: RequireAdmin,
     item_type: str,
     item_id: UUID,
     data: CertificationInput | MaterialInput,
@@ -210,8 +213,9 @@ async def admin_update_catalog_item(
     return {"id": str(item.id), "code": item.code, "status": item.status}
 
 
-@router.delete("/admin/catalog/{item_type}/{item_id}", dependencies=[Depends(RequireAdmin)])
+@router.delete("/admin/catalog/{item_type}/{item_id}")
 async def admin_deactivate_catalog_item(
+    _admin: RequireAdmin,
     item_type: str,
     item_id: UUID,
     db: AsyncSession = Depends(get_session),
@@ -223,16 +227,17 @@ async def admin_deactivate_catalog_item(
         raise HTTPException(status_code=404, detail="Item not found")
 
 
-@router.post("/admin/link-check", dependencies=[Depends(RequireAdmin)])
+@router.post("/admin/link-check")
 async def admin_run_link_check(
+    _admin: RequireAdmin,
     background_tasks: BackgroundTasks,
-    db: AsyncSession = Depends(get_session),
 ) -> dict[str, str]:
     """Admin: run link checker job (async background task)."""
 
     async def run_checker() -> None:
-        checker = LinkChecker(db, timeout=10.0, max_concurrent=5, verify_days=90)
-        await checker.run()
+        async with get_sessionmaker()() as bg_session:
+            checker = LinkChecker(bg_session, timeout=10.0, max_concurrent=5, verify_days=90)
+            await checker.run()
 
     background_tasks.add_task(run_checker)
     return {"status": "accepted", "message": "Link check started in background"}

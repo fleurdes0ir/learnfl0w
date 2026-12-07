@@ -1,5 +1,6 @@
 """Conversation endpoints (SPEC-005)."""
 
+import json
 from collections.abc import AsyncIterator
 from typing import Annotated
 from uuid import UUID
@@ -23,7 +24,7 @@ from app.services.conversation import ConversationService
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
 
-def _to_response(conv: Conversation) -> ConversationResponse:
+def _to_response(conv: Conversation, message_count: int | None = None) -> ConversationResponse:
     return ConversationResponse(
         id=conv.id,
         status=conv.status,
@@ -31,7 +32,7 @@ def _to_response(conv: Conversation) -> ConversationResponse:
         slots=conv.slots,
         started_at=conv.started_at,
         ended_at=conv.ended_at,
-        message_count=len(conv.messages),
+        message_count=message_count if message_count is not None else len(conv.messages),
     )
 
 
@@ -67,7 +68,7 @@ async def create_session(
     service = ConversationService(session, None, user.id)  # langflow=None for now
     conv = await service.create_session()
     await session.commit()
-    return _to_response(conv)
+    return _to_response(conv, message_count=0)
 
 
 @router.get("", response_model=list[ConversationResponse])
@@ -142,9 +143,9 @@ async def post_message_stream(
                 yield f"data: {event_data}\n\n"
             await session.commit()
         except ValueError as e:
-            yield f"data: {{'error': '{str(e)}'}}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'data': str(e)})}\n\n"
         except Exception:
-            yield "data: {'error': 'Internal error'}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'data': 'Internal error'})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 

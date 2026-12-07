@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.ai.dialog.state import Action, ActionKind, Intent, Stage, missing_slots, next_step
 from app.ai.guardrails import check_daily_sessions, detect_prompt_injection, filter_urls
@@ -40,6 +41,7 @@ class ConversationService:
         """List user's conversations, most recent first."""
         stmt = (
             select(Conversation)
+            .options(selectinload(Conversation.messages))
             .where(Conversation.user_id == self._user_id)
             .order_by(Conversation.started_at.desc())
         )
@@ -50,8 +52,10 @@ class ConversationService:
 
     async def get_session(self, conv_id: uuid.UUID) -> Conversation | None:
         """Get a conversation by ID, checking ownership."""
-        stmt = select(Conversation).where(
-            Conversation.id == conv_id, Conversation.user_id == self._user_id
+        stmt = (
+            select(Conversation)
+            .options(selectinload(Conversation.messages))
+            .where(Conversation.id == conv_id, Conversation.user_id == self._user_id)
         )
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
