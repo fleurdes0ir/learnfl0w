@@ -3,15 +3,17 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PORT=8080
+    PORT=8080 \
+    SEED_DIR=/app/data/seed
 
 WORKDIR /app
 
-COPY pyproject.toml README.md ./
-COPY app ./app
-COPY scripts ./scripts
-COPY migrations ./migrations
-COPY alembic.ini ./
+COPY backend/pyproject.toml backend/README.md ./
+COPY backend/app ./app
+COPY backend/scripts ./scripts
+COPY backend/migrations ./migrations
+COPY backend/alembic.ini ./
+COPY data/seed ./data/seed
 
 RUN pip install .
 

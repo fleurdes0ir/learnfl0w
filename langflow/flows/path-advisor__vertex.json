@@ -1,0 +1,63 @@
+{
+  "name": "path-advisor__vertex",
+  "description": "Career path ranking advisor over closed candidate_paths (Vertex AI variant, SPEC-006).",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input",
+            "template": {
+              "input_value": { "value": "" }
+            }
+          }
+        }
+      },
+      {
+        "id": "Prompt-1",
+        "data": {
+          "type": "Prompt",
+          "node": {
+            "display_name": "Path Advisor Prompt",
+            "template": {
+              "template": {
+                "value": "Pilih 1 sampai 3 jalur karir paling cocok dari candidate_paths pada input JSON berdasarkan slots mahasiswa. Kembalikan HANYA JSON valid: {\"paths\": [{\"code\": \"CP-XX\", \"reason\": \"alasan singkat dalam bahasa Indonesia\"}]}. Kode wajib berasal dari candidate_paths.\n\nInput:\n{input}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "VertexAIModel-1",
+        "data": {
+          "type": "VertexAIModel",
+          "node": {
+            "display_name": "Vertex AI",
+            "template": {
+              "model_name": { "value": "gemini-2.5-flash" },
+              "project": { "value": "${VERTEX_PROJECT}", "load_from_db": true },
+              "location": { "value": "${VERTEX_LOCATION}", "load_from_db": true },
+              "temperature": { "value": 0.2 }
+            }
+          }
+        }
+      },
+      {
+        "id": "ChatOutput-1",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "source": "ChatInput-1", "target": "Prompt-1" },
+      { "source": "Prompt-1", "target": "VertexAIModel-1" },
+      { "source": "VertexAIModel-1", "target": "ChatOutput-1" }
+    ]
+  }
+}

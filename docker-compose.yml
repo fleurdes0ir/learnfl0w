@@ -52,7 +52,9 @@ services:
       start_period: 60s
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-learnfl0w}:${POSTGRES_PASSWORD:-learnfl0w}@db:5432/${POSTGRES_DB:-learnfl0w}

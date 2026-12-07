@@ -8,15 +8,17 @@ Langflow version (see langflow/README.md, SPEC-011 T-3).
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 import httpx
 
 from app.ai.langflow.circuit import CircuitBreaker
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 
 IdTokenProvider = Callable[[], Awaitable[str]]
 
@@ -94,6 +96,10 @@ class LangflowClient:
                 seen.append(variant)
         return seen
 
+    async def auth_headers(self) -> dict[str, str]:
+        """Return auth headers for outbound Langflow requests."""
+        return await self._headers()
+
     async def _headers(self) -> dict[str, str]:
         headers = {"x-api-key": self._settings.langflow_api_key}
         if self._id_token_provider is not None:
@@ -110,7 +116,9 @@ class LangflowClient:
         except KeyError as exc:
             raise FlowOutputError(f"flow not found in Langflow: {name}") from exc
 
-    def _body(self, input_value: str, session_id: str, tweaks: dict[str, Any] | None) -> dict[str, Any]:
+    def _body(
+        self, input_value: str, session_id: str, tweaks: dict[str, Any] | None
+    ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "input_value": input_value,
             "input_type": "chat",
@@ -127,7 +135,7 @@ class LangflowClient:
         input_value: str,
         session_id: str,
         *,
-        timeout: float | None = None,
+        timeout: float | None = None,  # noqa: ASYNC109
         tweaks: dict[str, Any] | None = None,
     ) -> RunResult:
         """Run a non-stream flow, falling back to the other variant when needed."""
@@ -178,3 +186,26 @@ class LangflowClient:
                 if started:
                     raise LangflowUnavailableError("stream interrupted") from None
         raise LangflowUnavailableError(f"no variant of flow '{flow}' is available")
+
+
+def _make_gcp_id_token_provider(audience: str) -> IdTokenProvider:
+    """Fetch a Google Cloud Run OIDC ID token for private service-to-service calls."""
+    from google.auth.transport.requests import Request
+    from google.oauth2 import id_token
+
+    async def _provider() -> str:
+        return str(await asyncio.to_thread(id_token.fetch_id_token, Request(), audience))
+
+    return _provider
+
+
+@lru_cache
+def get_langflow_client() -> LangflowClient:
+    """Return shared LangflowClient instance so circuit breakers persist across requests."""
+    settings = get_settings()
+    provider = (
+        _make_gcp_id_token_provider(settings.langflow_base_url)
+        if settings.langflow_use_id_token
+        else None
+    )
+    return LangflowClient(settings, id_token_provider=provider)

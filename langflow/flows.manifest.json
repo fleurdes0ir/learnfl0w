@@ -3,9 +3,9 @@
   "naming": "<flow>__<variant>.json, variant = router | vertex",
   "variants": ["router", "vertex"],
   "flows": [
-    { "name": "slot-extractor",   "mode": "non-stream", "spec": "SPEC-005", "status": "planned" },
-    { "name": "consultant-reply", "mode": "stream",     "spec": "SPEC-005", "status": "planned" },
-    { "name": "path-advisor",     "mode": "non-stream", "spec": "SPEC-006", "status": "planned" },
-    { "name": "roadmap-builder",  "mode": "non-stream", "spec": "SPEC-006", "status": "planned" }
+    { "name": "slot-extractor",   "mode": "non-stream", "spec": "SPEC-005", "status": "exported" },
+    { "name": "consultant-reply", "mode": "stream",     "spec": "SPEC-005", "status": "exported" },
+    { "name": "path-advisor",     "mode": "non-stream", "spec": "SPEC-006", "status": "exported" },
+    { "name": "roadmap-builder",  "mode": "non-stream", "spec": "SPEC-006", "status": "exported" }
   ]
 }

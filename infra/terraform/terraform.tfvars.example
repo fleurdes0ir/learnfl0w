@@ -1,0 +1,10 @@
+project_id         = "learnfl0w-cloud"
+region             = "asia-southeast2"
+github_repo        = "OWNER/REPO"
+db_tier            = "db-f1-micro" # Upgrade to "db-g1-small" if 2 DBs need more RAM during pilot/demo
+min_instances      = 0             # Set to 1 during demo week only
+llm_provider       = "vertex"
+enable_cloud_run   = false         # Set true after pushing initial images & adding Secret Manager versions
+cors_origins       = ""            # Fill with FRONTEND_URL after Phase 2 deploy
+billing_account_id = ""            # Optional: 012345-ABCDEF-678910 for 50/80/100% budget alerts
+budget_amount_usd  = 150

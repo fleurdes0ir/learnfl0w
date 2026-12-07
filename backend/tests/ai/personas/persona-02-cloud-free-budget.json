@@ -1,0 +1,21 @@
+{
+  "id": "persona-02",
+  "description": "Semester 6, suka infrastruktur dan container, budget gratis, target Cloud Engineer",
+  "profile": {
+    "semester": 6,
+    "interests": ["cloud", "devops", "docker"],
+    "current_skills": ["Linux", "Docker"],
+    "hours_per_week": 12,
+    "internship_target": "Semester 7",
+    "budget_pref": "free"
+  },
+  "transcript": [
+    { "course_code": "MK-SO", "grade": "A" },
+    { "course_code": "MK-JARKOM", "grade": "AB" }
+  ],
+  "expected": {
+    "candidate_paths_include": ["CP-05"],
+    "must_not_recommend_as_new": ["MK-SO", "MK-JARKOM"],
+    "budget": "free"
+  }
+}

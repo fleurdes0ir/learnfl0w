@@ -1,0 +1,63 @@
+{
+  "name": "slot-extractor__vertex",
+  "description": "Stateless slot and intent extractor (Vertex AI variant, SPEC-005).",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input",
+            "template": {
+              "input_value": { "value": "" }
+            }
+          }
+        }
+      },
+      {
+        "id": "Prompt-1",
+        "data": {
+          "type": "Prompt",
+          "node": {
+            "display_name": "Slot Extractor Prompt",
+            "template": {
+              "template": {
+                "value": "Kamu adalah ekstraktor slot konsultasi karir IT. Baca JSON input (message, current_slots, stage, valid_path_codes). Kembalikan HANYA JSON valid tanpa blok kode: {\"slots_update\": {...}, \"intent\": \"provide_info|confirm_summary|correct_summary|choose_path|ask_question|off_topic\", \"chosen_path\": null atau kode dari valid_path_codes}. Hanya sertakan slot yang berubah dari: interests, current_skills, work_style, hours_per_week, internship_target, budget_pref.\n\nInput:\n{input}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "VertexAIModel-1",
+        "data": {
+          "type": "VertexAIModel",
+          "node": {
+            "display_name": "Vertex AI",
+            "template": {
+              "model_name": { "value": "gemini-2.5-flash" },
+              "project": { "value": "${VERTEX_PROJECT}", "load_from_db": true },
+              "location": { "value": "${VERTEX_LOCATION}", "load_from_db": true },
+              "temperature": { "value": 0.1 }
+            }
+          }
+        }
+      },
+      {
+        "id": "ChatOutput-1",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "source": "ChatInput-1", "target": "Prompt-1" },
+      { "source": "Prompt-1", "target": "VertexAIModel-1" },
+      { "source": "VertexAIModel-1", "target": "ChatOutput-1" }
+    ]
+  }
+}

@@ -44,6 +44,8 @@ Pengembangan dan staging berjalan **di lokal** (Docker Compose). Resource GCP di
 
 ## 4. Persiapan Awal (28 sampai 29 Nov)
 
+> **Catatan IaC:** Seluruh resource di bawah (APIs, Artifact Registry, Cloud SQL, 5 Service Account, Workload Identity Federation, container Secret Manager, Cloud Run v2, dan Cloud Scheduler) sudah didefinisikan dalam Terraform di [`infra/terraform/`](../../infra/terraform/) (state GCS remote, LLM default `vertex`). Lihat panduan cepat di [`infra/README.md`](../../infra/README.md). Perintah `gcloud` di bawah tetap disimpan sebagai referensi manual.
+
 ```bash
 export PROJECT_ID=learnfl0w-cloud REGION=asia-southeast2
 

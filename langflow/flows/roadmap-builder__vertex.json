@@ -1,0 +1,63 @@
+{
+  "name": "roadmap-builder__vertex",
+  "description": "Structured DAG roadmap builder over closed catalog candidates (Vertex AI variant, SPEC-006).",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input",
+            "template": {
+              "input_value": { "value": "" }
+            }
+          }
+        }
+      },
+      {
+        "id": "Prompt-1",
+        "data": {
+          "type": "Prompt",
+          "node": {
+            "display_name": "Roadmap Builder Prompt",
+            "template": {
+              "template": {
+                "value": "Susun roadmap belajar karir IT dalam format JSON valid skema v1.0 (tanpa blok kode, tanpa URL mentah, tanpa klaim gaji/lowongan/kelulusan). Gunakan HANYA ref_id dari candidates pada input. Semua matkul di completed_courses wajib berstatus completed. Graf nodes/edges harus DAG terhubung tanpa siklus atau node yatim. Perbaiki semua item di feedback_errors jika tidak kosong.\n\nInput:\n{input}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "VertexAIModel-1",
+        "data": {
+          "type": "VertexAIModel",
+          "node": {
+            "display_name": "Vertex AI",
+            "template": {
+              "model_name": { "value": "gemini-2.5-flash" },
+              "project": { "value": "${VERTEX_PROJECT}", "load_from_db": true },
+              "location": { "value": "${VERTEX_LOCATION}", "load_from_db": true },
+              "temperature": { "value": 0.1 }
+            }
+          }
+        }
+      },
+      {
+        "id": "ChatOutput-1",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Chat Output"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "source": "ChatInput-1", "target": "Prompt-1" },
+      { "source": "Prompt-1", "target": "VertexAIModel-1" },
+      { "source": "VertexAIModel-1", "target": "ChatOutput-1" }
+    ]
+  }
+}

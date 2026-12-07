@@ -1,1 +1,16 @@
 code,title,provider,format,level,cost_type,url,language,duration_minutes,topic_tags,career_path_codes,last_verified_at,status
+MAT-01,FastAPI Official Tutorial - User Guide,FastAPI,article,beginner,free,https://fastapi.tiangolo.com/tutorial/,en,240,python;api;backend,CP-01,2026-12-01,active
+MAT-02,PostgreSQL Tutorial & Indexing Basics,PostgreSQL Global Development Group,article,intermediate,free,https://www.postgresql.org/docs/current/tutorial.html,en,180,sql;database;backend,CP-01;CP-03;CP-11,2026-12-01,active
+MAT-03,React Official Learn Documentation,React Team,article,beginner,free,https://react.dev/learn,en,300,react;frontend;javascript,CP-02,2026-12-01,active
+MAT-04,MDN Web Docs - TypeScript & Web APIs,Mozilla,article,beginner,free,https://developer.mozilla.org/en-US/docs/Web,en,240,html;css;web,CP-02;CP-09,2026-12-01,active
+MAT-05,Kaggle Learn - Pandas and Data Visualization,Kaggle,lab,beginner,free,https://www.kaggle.com/learn,en,360,python;pandas;analytics,CP-03;CP-04,2026-12-01,active
+MAT-06,Google Machine Learning Crash Course,Google,course,intermediate,free,https://developers.google.com/machine-learning/crash-course,en,900,ml;ai;python,CP-04,2026-12-01,active
+MAT-07,Docker Get Started Guide,Docker,lab,beginner,free,https://docs.docker.com/get-started/,en,180,docker;containers;devops,CP-05;CP-01,2026-12-01,active
+MAT-08,Kubernetes Basics Interactive Tutorial,CNCF / Kubernetes,article,intermediate,free,https://kubernetes.io/docs/tutorials/kubernetes-basics/,en,240,kubernetes;cloud;devops,CP-05,2026-12-01,active
+MAT-09,Cisco Networking Academy - Networking Basics,Cisco,course,beginner,free,https://www.netacad.com/courses/networking-basics,en,600,network;tcpip;routing,CP-06,2026-12-01,active
+MAT-10,OWASP Top 10 Web Application Security Risks,OWASP,article,intermediate,free,https://owasp.org/www-project-top-ten/,en,150,security;owasp;appsec,CP-07;CP-01;CP-11,2026-12-01,active
+MAT-11,PortSwigger Web Security Academy,PortSwigger,lab,intermediate,free,https://portswigger.net/web-security,en,480,security;pentest;labs,CP-07,2026-12-01,active
+MAT-12,ESP-IDF & Arduino Getting Started Docs,Espressif / Arduino,article,beginner,free,https://docs.arduino.cc/learn/,en,240,iot;embedded;c,CP-08,2026-12-01,active
+MAT-13,Figma Learn Design Basics,Figma,course,beginner,free,https://help.figma.com/hc/en-us/categories/360002051613-Get-started,en,180,ui;ux;figma,CP-09;CP-02,2026-12-01,active
+MAT-14,Playwright Official Documentation & Testing Guide,Microsoft,article,intermediate,free,https://playwright.dev/docs/intro,en,210,qa;testing;automation,CP-10;CP-02,2026-12-01,active
+MAT-15,Bank Indonesia & PCI Security Standards Overview,PCI SSC,article,intermediate,free,https://www.pcisecuritystandards.org/standards/,en,120,fintech;compliance;security,CP-11;CP-07,2026-12-01,active
