@@ -63,9 +63,7 @@ class ConversationService:
 
     async def _load_valid_path_codes(self) -> list[str]:
         stmt = (
-            select(CareerPath.code)
-            .where(CareerPath.is_active.is_(True))
-            .order_by(CareerPath.code)
+            select(CareerPath.code).where(CareerPath.is_active.is_(True)).order_by(CareerPath.code)
         )
         result = await self._db.execute(stmt)
         return list(result.scalars().all())
