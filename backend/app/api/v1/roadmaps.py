@@ -76,3 +76,15 @@ async def update_roadmap_progress(
     )
     if not ok:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Roadmap or node not found")
+
+
+@router.delete("/{roadmap_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_roadmap(
+    roadmap_id: UUID,
+    user: CurrentUser,
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> None:
+    """Delete a roadmap owned by the current user."""
+    ok = await RoadmapService(session).delete_roadmap(user.id, roadmap_id)
+    if not ok:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Roadmap not found")

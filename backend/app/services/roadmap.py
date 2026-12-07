@@ -430,3 +430,12 @@ class RoadmapService:
             )
         await self._db.commit()
         return True
+
+    async def delete_roadmap(self, user_id: uuid.UUID, roadmap_id: uuid.UUID) -> bool:
+        stmt = select(Roadmap).where(Roadmap.id == roadmap_id, Roadmap.user_id == user_id)
+        roadmap = (await self._db.execute(stmt)).scalar_one_or_none()
+        if not roadmap:
+            return False
+        await self._db.delete(roadmap)
+        await self._db.commit()
+        return True
