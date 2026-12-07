@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.langflow.client import get_langflow_client
 from app.auth.dependencies import CurrentUser
 from app.db.session import get_session
 from app.schemas.roadmap import (
@@ -37,7 +38,7 @@ async def generate_roadmap(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> RoadmapDetail:
     """Generate and persist a roadmap (falls back to template if Langflow is unavailable)."""
-    service = RoadmapService(session)
+    service = RoadmapService(session, langflow=get_langflow_client())
     try:
         roadmap = await service.generate_roadmap(
             user.id, body.career_path_code, conversation_id=body.conversation_id
