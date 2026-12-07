@@ -3,11 +3,13 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CareerPathResponse(BaseModel):
     """Career path response."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     code: str
@@ -39,6 +41,8 @@ class CertificationInput(CertificationBase):
 class CertificationResponse(CertificationBase):
     """Certification response."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     status: str
     last_verified_at: date | None = None
@@ -69,6 +73,8 @@ class MaterialInput(MaterialBase):
 
 class MaterialResponse(MaterialBase):
     """Material response."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     status: str

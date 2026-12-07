@@ -59,5 +59,4 @@ class Message(Base):
     conversation: Mapped["Conversation"] = relationship("Conversation", back_populates="messages")
 
     def __repr__(self) -> str:
-        preview = self.content[:50] if len(self.content) > 50 else self.content
-        return f"<Message {self.role} conv={self.conversation_id} '{preview}'>"
+        return f"<Message {self.id} role={self.role} conv={self.conversation_id}>"

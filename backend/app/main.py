@@ -11,6 +11,8 @@ from app.core.config import get_settings
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    if settings.app_env != "local" and settings.jwt_secret.startswith("change-me"):
+        raise RuntimeError("JWT_SECRET must be changed outside local environment")
     app = FastAPI(title="IT Career Compass API", version="0.1.0")
     app.add_middleware(
         CORSMiddleware,
