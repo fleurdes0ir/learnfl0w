@@ -35,9 +35,7 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.CheckConstraint("semester BETWEEN 1 AND 8", name="student_profiles_semester_check"),
-        sa.CheckConstraint(
-            "hours_per_week BETWEEN 1 AND 80", name="student_profiles_hours_check"
-        ),
+        sa.CheckConstraint("hours_per_week BETWEEN 1 AND 80", name="student_profiles_hours_check"),
         sa.CheckConstraint(
             "budget_pref IN ('free', 'paid_ok')", name="student_profiles_budget_check"
         ),

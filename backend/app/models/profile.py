@@ -40,9 +40,7 @@ class TranscriptEntry(Base):
     """Student course grade entry (manual or imported from CSV)."""
 
     __tablename__ = "transcript_entries"
-    __table_args__ = (
-        UniqueConstraint("user_id", "course_id", name="uq_transcript_user_course"),
-    )
+    __table_args__ = (UniqueConstraint("user_id", "course_id", name="uq_transcript_user_course"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(
