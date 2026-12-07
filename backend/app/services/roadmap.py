@@ -54,9 +54,9 @@ def build_template_roadmap(
     sorted_courses = sorted(courses, key=lambda c: c.semester)
     sorted_certs = sorted(
         certifications,
-        key=lambda c: (0 if c.cost_type in ("free", "freemium") else 1)
-        if budget_pref == "free"
-        else 0,
+        key=lambda c: (
+            (0 if c.cost_type in ("free", "freemium") else 1) if budget_pref == "free" else 0
+        ),
     )
 
     buckets: list[tuple[str, list[RoadmapNode]]] = []
@@ -354,8 +354,10 @@ class RoadmapService:
         )
         total = (await self._db.execute(count_stmt)).scalar() or 0
         rows = (
-            await self._db.execute(base_stmt.offset((page - 1) * page_size).limit(page_size))
-        ).scalars().all()
+            (await self._db.execute(base_stmt.offset((page - 1) * page_size).limit(page_size)))
+            .scalars()
+            .all()
+        )
         return RoadmapPage(
             items=[
                 RoadmapSummary(
