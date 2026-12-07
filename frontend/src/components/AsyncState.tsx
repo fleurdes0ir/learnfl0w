@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { AlertIcon } from "@/components/Icons";
 import { ApiError } from "@/lib/api/client";
 import { id } from "@/lib/i18n/id";
 
@@ -62,7 +63,8 @@ export function AsyncState({
 }: AsyncStateProps) {
   if (loading) {
     return (
-      <div className="state-card" role="status" aria-live="polite">
+      <div className="state-card state-card--loading" role="status" aria-live="polite">
+        <span className="spinner" aria-hidden="true" />
         <p className="state-card__body">{loadingText}</p>
       </div>
     );
@@ -72,10 +74,13 @@ export function AsyncState({
     const resolved = resolveErrorMessage(error);
     return (
       <div className="state-card state-card--error" role="alert">
-        <h2 className="state-card__title">{resolved.title}</h2>
+        <div className="state-card__header">
+          <AlertIcon size={18} />
+          <h2 className="state-card__title">{resolved.title}</h2>
+        </div>
         <p className="state-card__body">{resolved.detail}</p>
         {resolved.fieldErrors.length > 0 && (
-          <ul>
+          <ul className="state-card__list">
             {resolved.fieldErrors.map((item, idx) => (
               <li key={`${item.field ?? "field"}-${idx}`}>
                 {item.field ? `${item.field}: ` : ""}
@@ -97,9 +102,9 @@ export function AsyncState({
 
   if (isEmpty) {
     return (
-      <div className="state-card" role="status">
+      <div className="state-card state-card--empty" role="status">
         <h2 className="state-card__title">{emptyTitle}</h2>
-        <p className="state-card__body">{emptyDescription}</p>
+        {emptyDescription && <p className="state-card__body">{emptyDescription}</p>}
         {emptyAction && <div className="state-card__actions">{emptyAction}</div>}
       </div>
     );

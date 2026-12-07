@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FeedbackForm } from "@/features/feedback/FeedbackForm";
-import { DeleteRoadmap } from "./DeleteRoadmap";
 import { AsyncState } from "@/components/AsyncState";
+import { ArrowRightIcon, SparklesIcon } from "@/components/Icons";
 import { useAuth } from "@/features/auth/auth-store";
 import { conversationApi } from "@/features/chat/conversation-api";
+import { FeedbackForm } from "@/features/feedback/FeedbackForm";
 import { apiClient } from "@/lib/api/client";
 import type { RoadmapDetail } from "@/lib/api/types";
-import { id } from "@/lib/i18n/id";
 import { useResource } from "@/lib/api/use-resource";
+import { id } from "@/lib/i18n/id";
+import { DeleteRoadmap } from "./DeleteRoadmap";
 import { layoutRoadmap } from "./layout";
-import { roadmapProgress } from "./progress";
 import { NodeDetails } from "./NodeDetails";
+import { roadmapProgress } from "./progress";
 import { RoadmapCanvas } from "./RoadmapCanvas";
 
 const copy = id.roadmap;
@@ -32,16 +33,29 @@ function RoadmapHistory() {
 
   return (
     <div className="page-stack">
-      <h1>{copy.title}</h1>
+      <div className="page-intro">
+        <div>
+          <h1>{copy.title}</h1>
+          <p>{id.aiLabel}</p>
+        </div>
+        {items.length > 0 && (
+          <Link className="btn btn--primary" href="/chat">
+            <SparklesIcon size={16} />
+            <span>{id.dashboard.start}</span>
+          </Link>
+        )}
+      </div>
+
       {generating.map((session) => (
         <section className="panel" key={session.id}>
           <p role="status">{id.chat.generating}</p>
-          <Link className="btn" href={`/chat/${encodeURIComponent(session.id)}`}>
+          <Link className="btn btn--sm" href={`/chat/${encodeURIComponent(session.id)}`}>
             {id.dashboard.consultation}
           </Link>
         </section>
       ))}
       {!!consultations.error && <p>{copy.generationError}</p>}
+
       <AsyncState
         loading={history.loading}
         error={history.error}
@@ -59,20 +73,42 @@ function RoadmapHistory() {
           {items.map(
             (roadmap) =>
               roadmap.id && (
-                <li className="panel" key={roadmap.id}>
-                  <h2>
-                    <Link href={`/roadmaps/${encodeURIComponent(roadmap.id)}`}>
-                      {names.get(roadmap.career_path_code) ??
-                        roadmap.career_path_code ??
-                        copy.title}
+                <li className="panel roadmap-history-card" key={roadmap.id}>
+                  <div style={{ display: "grid", gap: "0.5rem" }}>
+                    <div className="account-actions">
+                      {roadmap.career_path_code && (
+                        <span className="pill pill--neutral mono">{roadmap.career_path_code}</span>
+                      )}
+                      {roadmap.source === "template" ? (
+                        <span className="pill pill--warning">{copy.template}</span>
+                      ) : (
+                        <span className="pill pill--primary">
+                          <SparklesIcon size={12} />
+                          <span>{id.dashboard.aiBadge}</span>
+                        </span>
+                      )}
+                    </div>
+                    <h2>
+                      <Link href={`/roadmaps/${encodeURIComponent(roadmap.id)}`}>
+                        {names.get(roadmap.career_path_code) ??
+                          roadmap.career_path_code ??
+                          copy.title}
+                      </Link>
+                    </h2>
+                    <p style={{ margin: 0, fontSize: "0.8125rem" }}>
+                      {roadmap.version != null && copy.version(roadmap.version)}
+                      {roadmap.created_at && ` · ${dateFormat.format(new Date(roadmap.created_at))}`}
+                    </p>
+                  </div>
+                  <div className="dash-card__footer">
+                    <Link
+                      className="dash-link"
+                      href={`/roadmaps/${encodeURIComponent(roadmap.id)}`}
+                    >
+                      <span>{id.dashboard.openRoadmap}</span>
+                      <ArrowRightIcon size={15} />
                     </Link>
-                  </h2>
-                  <p>
-                    {roadmap.version != null && copy.version(roadmap.version)}
-                    {roadmap.source === "template" && ` · ${copy.template}`}
-                    {roadmap.created_at && ` · ${dateFormat.format(new Date(roadmap.created_at))}`}
-                  </p>
-                  {roadmap.source === "ai" && <small>{id.aiLabel}</small>}
+                  </div>
                 </li>
               ),
           )}
@@ -109,9 +145,13 @@ function RoadmapHistory() {
 
 function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
   const roadmap = detail.content;
+  const paths = useResource(apiClient.listCareerPaths);
+  const pathName = paths.data?.find((cp) => cp.code === roadmap.career_path_code)?.name;
+
   useEffect(() => {
     void apiClient.createEvent({ event_type: "roadmap_view" }).catch(() => undefined);
   }, [detail.id]);
+
   const [selected, setSelected] = useState<string>();
   const [savedIds, setSavedIds] = useState(detail.completed_node_ids ?? []);
   const [pending, setPending] = useState(false);
@@ -120,6 +160,7 @@ function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
   const origin = useRef<HTMLButtonElement>(null);
   const graph = useMemo(() => layoutRoadmap(roadmap), [roadmap]);
   const { complete, total } = roadmapProgress(roadmap.nodes, savedIds);
+  const progressPct = total > 0 ? Math.round((complete.size / total) * 100) : 0;
   const selection = graph.nodes.find(({ id }) => id === selected);
   const nodes = graph.nodes.map((node) => ({
     ...node,
@@ -155,25 +196,42 @@ function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
   return (
     <div className="page-stack">
       <header className="panel roadmap-header">
-        <div>
-          <Link href="/roadmaps">{copy.title}</Link>
-          <h1>{roadmap.career_path_code}</h1>
-          <p>{roadmap.summary}</p>
-          {detail.source === "template" ? (
-            <p>
-              <strong>{copy.template}</strong> · {copy.templateBody}
-            </p>
-          ) : (
-            <p>{id.aiLabel}</p>
-          )}
+        <div className="roadmap-header__main">
+          <Link href="/roadmaps" className="dash-link">
+            ← {copy.title}
+          </Link>
+          <div className="roadmap-header__title-row">
+            <h1>{pathName ?? roadmap.career_path_code}</h1>
+            <span className="pill pill--neutral mono">{roadmap.career_path_code}</span>
+            {detail.source === "template" ? (
+              <span className="pill pill--warning">{copy.template}</span>
+            ) : (
+              <span className="pill pill--primary">
+                <SparklesIcon size={12} />
+                <span>{id.dashboard.aiBadge}</span>
+              </span>
+            )}
+          </div>
+          <p style={{ margin: 0 }}>{roadmap.summary}</p>
+          <p style={{ margin: 0, fontSize: "0.75rem" }}>
+            {detail.source === "template" ? copy.templateBody : id.aiLabel}
+          </p>
         </div>
+
         {total > 0 && (
-          <div>
+          <div className="roadmap-header__progress">
+            <div className="roadmap-header__progress-text tabular-nums">
+              <span>{id.dashboard.progress}</span>
+              <span className="mono">{progressPct}%</span>
+            </div>
             <progress max={total} value={complete.size} aria-label={id.dashboard.progress} />
-            <p>{id.dashboard.nodes(complete.size, total)}</p>
+            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+              {id.dashboard.nodes(complete.size, total)}
+            </span>
           </div>
         )}
       </header>
+
       <AsyncState loading={false} error={error}>
         {null}
       </AsyncState>
@@ -182,9 +240,27 @@ function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
           {copy.saved}
         </p>
       )}
+
       {roadmap.nodes.length > 0 ? (
         <>
-          <p>{copy.keys}</p>
+          <div className="roadmap-toolbar">
+            <div className="roadmap-legend">
+              <span className="roadmap-legend__item">
+                <span className="roadmap-legend__dot" style={{ background: "var(--teal-accent)" }} />
+                {copy.legendDone}
+              </span>
+              <span className="roadmap-legend__item">
+                <span className="roadmap-legend__dot" style={{ background: "var(--primary)" }} />
+                {copy.legendActive}
+              </span>
+              <span className="roadmap-legend__item">
+                <span className="roadmap-legend__dot" style={{ background: "#94a3b8" }} />
+                {copy.legendTodo}
+              </span>
+            </div>
+            <span>{copy.keys}</span>
+          </div>
+
           <div className="roadmap-workspace">
             <RoadmapCanvas nodes={nodes} edges={graph.edges} />
             {selection ? (
@@ -201,8 +277,9 @@ function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
                 }}
               />
             ) : (
-              <aside className="panel">
-                <p>{copy.select}</p>
+              <aside className="panel roadmap-details">
+                <h2 style={{ fontSize: "0.9375rem" }}>{copy.details}</h2>
+                <p style={{ margin: 0, fontSize: "0.875rem" }}>{copy.select}</p>
               </aside>
             )}
           </div>
@@ -212,6 +289,7 @@ function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
           {null}
         </AsyncState>
       )}
+
       <FeedbackForm target="roadmap" targetId={detail.id} />
       <DeleteRoadmap roadmapId={detail.id} />
     </div>
