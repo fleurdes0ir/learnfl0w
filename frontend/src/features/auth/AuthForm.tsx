@@ -16,9 +16,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
+  const destination =
+    session.status === "authenticated" ? (session.user.role === "admin" ? "/admin" : "/") : null;
   useEffect(() => {
-    if (session.status === "authenticated") router.replace("/");
-  }, [router, session.status]);
+    if (destination) router.replace(destination);
+  }, [router, destination]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

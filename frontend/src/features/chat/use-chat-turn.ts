@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, apiClient } from "@/lib/api/client";
 import type { ConversationDetail } from "@/lib/api/conversation-contract";
 import { id } from "@/lib/i18n/id";
 import { conversationApi } from "./conversation-api";
@@ -50,7 +50,10 @@ export function useChatTurn(initial: ConversationDetail, onChange: () => void) {
           message.content === value.content,
       );
     setRetryable(Boolean(value && !stored && latest.status === "active"));
-    if (stored && value?.roadmapId) setRoadmapId(value.roadmapId);
+    if (stored && value?.roadmapId) {
+      setRoadmapId(value.roadmapId);
+      void apiClient.createEvent({ event_type: "session_complete" }).catch(() => undefined);
+    }
     if (stored || latest.status !== "active") attempt.current = null;
     onChange();
     return { stored, latest };

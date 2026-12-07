@@ -708,3 +708,42 @@ progress {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.catalog-paths {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.panel textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.5rem;
+}
+
+.admin-metrics {
+  margin: 0.5rem 0 0;
+}
+
+.admin-metrics div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.35rem;
+}
+
+.admin-metrics dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.admin-metrics meter {
+  grid-column: 1 / -1;
+  width: 100%;
+}

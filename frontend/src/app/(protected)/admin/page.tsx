@@ -1,5 +1,5 @@
-import { id } from "@/lib/i18n/id";
+import { AdminDashboard } from "@/features/admin/AdminDashboard";
 
 export default function AdminPage() {
-  return <h1>{id.auth.admin}</h1>;
+  return <AdminDashboard />;
 }

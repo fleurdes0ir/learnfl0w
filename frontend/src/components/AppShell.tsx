@@ -15,10 +15,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user } = session;
   const links: { href: string; label: string }[] = [
     { href: "/", label: id.auth.home },
+    { href: "/catalog", label: id.catalog.title },
     { href: "/account", label: id.auth.account },
   ];
   if (user.role === "admin") {
-    links.push({ href: "/admin", label: id.auth.admin });
+    links.splice(0, 1, { href: "/admin", label: id.auth.admin });
   } else {
     links.splice(
       1,
