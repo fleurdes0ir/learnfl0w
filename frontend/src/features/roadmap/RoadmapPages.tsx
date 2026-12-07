@@ -127,8 +127,8 @@ function RoadmapViewer({ detail }: { detail: RoadmapDetail }) {
       ...node.data,
       complete: complete.has(node.id),
       selected: node.id === selected,
-      onOpen: (button: HTMLButtonElement) => {
-        origin.current = button;
+      onOpen: (button?: HTMLButtonElement | null) => {
+        origin.current = button ?? null;
         setSelected(node.id);
       },
     },

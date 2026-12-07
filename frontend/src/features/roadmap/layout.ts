@@ -10,7 +10,7 @@ export type FlowNode = Node<{
   entry: LayoutItem;
   complete?: boolean;
   selected?: boolean;
-  onOpen?: (element: HTMLButtonElement) => void;
+  onOpen?: (element?: HTMLButtonElement | null) => void;
 }>;
 const nodeWidth = 232;
 const columnGap = 76;

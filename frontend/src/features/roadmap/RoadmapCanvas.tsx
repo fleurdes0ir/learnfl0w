@@ -23,14 +23,19 @@ const RoadmapCard = memo(function RoadmapCard({ data }: NodeProps<FlowNode>) {
   const item = "item" in entry ? entry.item : undefined;
   const status = complete ? "completed" : item?.status;
   return (
-    <div className={`roadmap-node roadmap-node--${entry.kind}`}>
+    <div
+      className={`roadmap-node roadmap-node--${entry.kind}${status === "completed" ? " roadmap-node--completed" : ""}`}
+    >
       <Handle id="left" type="target" position={Position.Left} />
       {item && <Handle id="top" type="target" position={Position.Top} />}
       <button
         type="button"
         className="nodrag nopan"
         aria-pressed={selected}
-        onClick={(event) => onOpen?.(event.currentTarget)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpen?.(event.currentTarget);
+        }}
       >
         <small>{copy.types[entry.kind]}</small>
         <strong>{entry.kind === "stage" ? entry.label : entry.item.label}</strong>
@@ -76,6 +81,7 @@ export function RoadmapCanvas({ nodes, edges }: { nodes: FlowNode[]; edges: Edge
         zoomOnScroll={false}
         panOnDrag
         zoomOnPinch
+        onNodeClick={(_event, node) => node.data.onOpen?.(null)}
         ariaLabelConfig={{
           "controls.ariaLabel": copy.canvas,
           "controls.zoomIn.ariaLabel": copy.zoomIn,

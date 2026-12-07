@@ -1,5 +1,5 @@
 :root {
-  --bg: #f8fafc;
+  --bg: #f4f6fb;
   --surface: #ffffff;
   --surface-muted: #f1f5f9;
   --text: #0f172a;
@@ -21,6 +21,9 @@
   --success-bg: #f0fdf4;
   --success-border: #bbf7d0;
   --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
   --focus-ring: 2px solid var(--primary);
 }
 
@@ -154,6 +157,12 @@ button:disabled {
   color: var(--text);
   font-weight: 500;
   text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-muted);
+  border-color: #cbd5e1;
 }
 
 .btn--primary {
@@ -164,11 +173,14 @@ button:disabled {
 
 .btn--primary:hover:not(:disabled) {
   background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .auth-card {
   width: min(100% - 2rem, 28rem);
   margin: clamp(1rem, 8vw, 5rem) auto;
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
 }
 
 .auth-card fieldset {
@@ -187,6 +199,12 @@ button:disabled {
   border-radius: var(--radius);
   color: var(--text);
   background: var(--surface);
+}
+
+.auth-card input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
 .auth-card button {
@@ -228,6 +246,7 @@ button:disabled {
   border-radius: var(--radius);
   color: var(--text-muted);
   text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .app-header nav a:hover,
@@ -258,9 +277,11 @@ button:disabled {
 
 .brand-mark {
   padding: 0.5rem;
-  border-radius: var(--radius);
-  background: var(--primary);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--teal));
   color: var(--primary-fg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .app-content {
@@ -304,8 +325,9 @@ button:disabled {
   min-width: 0;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .profile-status {
@@ -317,7 +339,8 @@ button:disabled {
 }
 
 .consultation {
-  background: var(--primary-soft);
+  background: linear-gradient(135deg, var(--primary-soft) 0%, #f0fdfa 100%);
+  border-color: #c7d2fe;
 }
 
 .dashboard-grid,
@@ -387,6 +410,9 @@ p.success-note {
 
 progress {
   width: 100%;
+  height: 0.6rem;
+  border-radius: 999px;
+  overflow: hidden;
   accent-color: var(--teal);
 }
 
@@ -558,11 +584,13 @@ progress {
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .chat-bubble--user {
   justify-self: end;
   background: var(--primary-soft);
+  border-color: #c7d2fe;
 }
 
 .chat-bubble p {
@@ -614,11 +642,20 @@ progress {
   gap: 1rem;
 }
 
+.roadmap-list .panel {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.roadmap-list .panel:hover {
+  border-color: #c7d2fe;
+  box-shadow: var(--shadow-md);
+}
+
 .roadmap-header,
 .roadmap-detail-header {
   display: flex;
   justify-content: space-between;
-  align-items: start;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 1rem;
 }
@@ -634,12 +671,13 @@ progress {
   width: 100%;
   height: clamp(24rem, 64vh, 42rem);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
   overflow: hidden;
 }
 
 .roadmap-node > button {
+  pointer-events: auto;
   display: grid;
   align-content: start;
   gap: 0.15rem;
@@ -651,6 +689,12 @@ progress {
   border-radius: var(--radius);
   text-align: left;
   overflow-wrap: anywhere;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.roadmap-node > button:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .roadmap-node strong {
@@ -681,8 +725,13 @@ progress {
   border-color: var(--warning);
 }
 
+.roadmap-node--completed > button {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
 .roadmap-node > button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 2px var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft), inset 0 0 0 2px var(--primary);
 }
 
 .roadmap-recommended .react-flow__edge-path {
