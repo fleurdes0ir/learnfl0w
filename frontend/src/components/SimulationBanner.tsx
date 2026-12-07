@@ -10,8 +10,11 @@ export function SimulationBanner() {
 
   return (
     <aside className="simulation-banner" role="status" aria-live="polite">
-      <span className="simulation-banner__badge">{id.simulation.badge}</span>
-      <span>{id.simulation.description}</span>
+      <span className="simulation-banner__badge">
+        <span className="simulation-banner__dot" aria-hidden="true" />
+        {id.simulation.badge}
+      </span>
+      <span className="simulation-banner__text">{id.simulation.description}</span>
     </aside>
   );
 }

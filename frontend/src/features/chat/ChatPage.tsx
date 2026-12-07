@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { AsyncState } from "@/components/AsyncState";
+import { PlusIcon, SparklesIcon } from "@/components/Icons";
 import { useAuth } from "@/features/auth/auth-store";
-import { loadProfile, isProfileComplete } from "@/features/profile/profile-api";
+import { isProfileComplete, loadProfile } from "@/features/profile/profile-api";
 import { apiClient } from "@/lib/api/client";
 import { useResource } from "@/lib/api/use-resource";
 import { id } from "@/lib/i18n/id";
@@ -59,10 +60,13 @@ function ChatWorkspace({ sessionId }: { sessionId?: string }) {
   return (
     <div className="chat-workspace">
       <aside className="panel chat-history" aria-label={copy.history}>
-        <h2>{copy.history}</h2>
         <button className="btn btn--primary" disabled={creating} onClick={() => void create()}>
-          {creating ? copy.creating : copy.new}
+          <PlusIcon size={16} />
+          <span>{creating ? copy.creating : copy.new}</span>
         </button>
+        <div className="chat-history__head">
+          <h2>{copy.history}</h2>
+        </div>
         <AsyncState loading={false} error={error}>
           {null}
         </AsyncState>
@@ -82,7 +86,7 @@ function ChatWorkspace({ sessionId }: { sessionId?: string }) {
                     href={`/chat/${encodeURIComponent(item.id)}`}
                     aria-current={sessionId === item.id ? "page" : undefined}
                   >
-                    {copy.session(dateFormat.format(new Date(item.started_at)))}
+                    <span>{copy.session(dateFormat.format(new Date(item.started_at)))}</span>
                     <small>{copy.status[item.status]}</small>
                   </Link>
                 </li>
@@ -102,8 +106,16 @@ function ChatWorkspace({ sessionId }: { sessionId?: string }) {
           }}
         />
       ) : (
-        <section className="panel">
+        <section className="panel chat-empty-pane">
+          <div className="chat-empty-pane__icon" aria-hidden="true">
+            <SparklesIcon size={22} />
+          </div>
+          <h1>{id.dashboard.consultation}</h1>
           <p>{copy.pick}</p>
+          <button className="btn btn--primary" disabled={creating} onClick={() => void create()}>
+            <PlusIcon size={16} />
+            <span>{creating ? copy.creating : copy.new}</span>
+          </button>
         </section>
       )}
     </div>
@@ -114,12 +126,12 @@ function StudentChat({ sessionId }: { sessionId?: string }) {
   const profile = useResource(loadProfile);
   return (
     <div className="page-stack">
-      <h1>{id.dashboard.consultation}</h1>
       <AsyncState loading={profile.loading} error={profile.error} onRetry={profile.retry}>
         {isProfileComplete(profile.data) ? (
           <ChatWorkspace sessionId={sessionId} />
         ) : (
           <section className="panel">
+            <h1>{id.dashboard.consultation}</h1>
             <p>{copy.consent}</p>
             <Link className="btn btn--primary" href="/onboarding">
               {id.profile.onboarding}

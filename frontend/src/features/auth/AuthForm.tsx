@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AlertIcon, CompassIcon, EyeIcon, EyeOffIcon } from "@/components/Icons";
 import { ApiError, fallbackMessageForStatus } from "@/lib/api/client";
 import { id } from "@/lib/i18n/id";
 import { auth, useAuth } from "./auth-store";
@@ -14,6 +15,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const session = useAuth();
   const submitting = useRef(false);
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const destination =
@@ -53,50 +55,105 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   if (session.status === "authenticated") {
     return (
-      <main className="auth-card">
-        <p role="status">{id.auth.checking}</p>
-      </main>
+      <div className="auth-page">
+        <main className="auth-card">
+          <p role="status">{id.auth.checking}</p>
+        </main>
+      </div>
     );
   }
+
   return (
-    <main className="auth-card state-card">
-      <p>{id.appName}</p>
-      <h1>{title}</h1>
-      {error ? (
-        <p role="alert" className="auth-error">
-          {error}
+    <div className="auth-page">
+      <main className="auth-card">
+        <div className="auth-brand">
+          <span className="brand-mark" aria-hidden="true">
+            <CompassIcon size={16} />
+          </span>
+          <div className="auth-brand__text">
+            <span className="auth-brand__name">LearnFlow</span>
+            <span className="auth-brand__sub">{id.appName}</span>
+          </div>
+        </div>
+
+        <div className="auth-heading">
+          <h1>{title}</h1>
+          <p>{registering ? id.auth.registerSubtitle : id.auth.loginSubtitle}</p>
+        </div>
+
+        {error ? (
+          <p role="alert" className="auth-alert">
+            <AlertIcon size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
+            <span>{error}</span>
+          </p>
+        ) : (
+          session.status === "anonymous" &&
+          session.expired && (
+            <p role="status" className="auth-status">
+              {id.auth.expired}
+            </p>
+          )
+        )}
+
+        {session.status === "anonymous" && session.logoutFailed && (
+          <p role="alert" className="auth-alert">
+            <AlertIcon size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
+            <span>{id.auth.logoutFailed}</span>
+          </p>
+        )}
+
+        <form onSubmit={submit}>
+          <fieldset disabled={pending || session.status === "resolving"}>
+            <div className="auth-field">
+              <label htmlFor="email">{id.auth.email}</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder={id.auth.emailPlaceholder}
+                required
+              />
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="password">{id.auth.password}</label>
+              <div className="auth-input-wrap">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={registering ? "new-password" : "current-password"}
+                  placeholder={id.auth.passwordPlaceholder}
+                  minLength={registering ? 10 : undefined}
+                  maxLength={registering ? 128 : undefined}
+                  required
+                />
+                <button
+                  type="button"
+                  className="icon-btn auth-input-toggle"
+                  aria-label={showPassword ? id.auth.hidePassword : id.auth.showPassword}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  {showPassword ? <EyeOffIcon size={17} /> : <EyeIcon size={17} />}
+                </button>
+              </div>
+              {registering && <small>{id.auth.passwordHint}</small>}
+            </div>
+
+            <button className="btn btn--primary auth-submit" type="submit">
+              {pending ? id.common.loading : title}
+            </button>
+          </fieldset>
+        </form>
+
+        <p className="auth-footer">
+          {registering ? id.auth.hasAccount : id.auth.noAccount}{" "}
+          <Link href={registering ? "/login" : "/register"}>
+            {registering ? id.auth.login : id.auth.register}
+          </Link>
         </p>
-      ) : (
-        session.status === "anonymous" && session.expired && <p role="status">{id.auth.expired}</p>
-      )}
-      {session.status === "anonymous" && session.logoutFailed && (
-        <p role="alert" className="auth-error">
-          {id.auth.logoutFailed}
-        </p>
-      )}
-      <form onSubmit={submit}>
-        <fieldset disabled={pending || session.status === "resolving"}>
-          <label htmlFor="email">{id.auth.email}</label>
-          <input id="email" name="email" type="email" autoComplete="email" required />
-          <label htmlFor="password">{id.auth.password}</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={registering ? "new-password" : "current-password"}
-            minLength={registering ? 10 : undefined}
-            maxLength={registering ? 128 : undefined}
-            required
-          />
-          {registering && <small>{id.auth.passwordHint}</small>}
-          <button className="btn btn--primary" type="submit">
-            {pending ? id.common.loading : title}
-          </button>
-        </fieldset>
-      </form>
-      <Link href={registering ? "/login" : "/register"}>
-        {registering ? id.auth.login : id.auth.register}
-      </Link>
-    </main>
+      </main>
+    </div>
   );
 }

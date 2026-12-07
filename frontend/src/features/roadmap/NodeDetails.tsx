@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { AsyncState } from "@/components/AsyncState";
-import type { Roadmap, RoadmapNode } from "@/lib/api/types";
-import { id } from "@/lib/i18n/id";
-import { useResource } from "@/lib/api/use-resource";
+import { CheckCircleIcon, CloseIcon } from "@/components/Icons";
 import { loadReference } from "@/features/catalog/catalog-reference";
 import { ReferenceDetails } from "@/features/catalog/ReferenceDetails";
+import type { Roadmap, RoadmapNode } from "@/lib/api/types";
+import { useResource } from "@/lib/api/use-resource";
+import { id } from "@/lib/i18n/id";
 import type { LayoutItem } from "./layout";
 
 const copy = id.roadmap;
@@ -32,18 +33,20 @@ function NodeLinks({
 }) {
   if (!items.length) return null;
   return (
-    <>
-      <h3>{title}</h3>
+    <div style={{ display: "grid", gap: "0.375rem" }}>
+      <h3 style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase" }}>
+        {title}
+      </h3>
       <ul className="roadmap-node-links">
         {items.map((item) => (
           <li key={item.id}>
-            <button className="btn" onClick={() => onSelect(item.id)}>
+            <button type="button" className="btn btn--sm" onClick={() => onSelect(item.id)}>
               {item.label}
             </button>
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
@@ -98,48 +101,81 @@ export function NodeDetails({
       }}
     >
       <header className="roadmap-detail-header">
-        <div>
-          <small>
+        <div style={{ minWidth: 0 }}>
+          <span className="pill pill--primary">
             {copy.types[entry.kind]}
             {stage ? ` · ${stage.title}` : ""}
-          </small>
+          </span>
           <h2 ref={heading} tabIndex={-1}>
             {entry.kind === "stage" ? entry.label : entry.item.label}
           </h2>
         </div>
-        <button className="btn" onClick={onClose}>
-          {id.common.close}
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={id.common.close}
+          title={id.common.close}
+          onClick={onClose}
+        >
+          <CloseIcon size={18} />
         </button>
       </header>
+
       {entry.kind === "stage" && (
         <>
           {entry.stage && (
-            <p>
-              {copy.duration} · {copy.weeks(entry.stage.estimated_weeks)}
+            <p style={{ margin: 0, fontSize: "0.875rem" }}>
+              {copy.duration}: <strong>{copy.weeks(entry.stage.estimated_weeks)}</strong>
             </p>
           )}
           <NodeLinks title={copy.items} items={entry.members} onSelect={onSelect} />
         </>
       )}
+
       {node && (
         <>
-          {status && (
-            <p>
-              <strong>{copy.status[status]}</strong>
-              {node.grade ? ` · ${copy.grade} ${node.grade}` : ""}
-            </p>
-          )}
-          {node.cost_type && (
-            <p>
-              {copy.budget} · {copy.cost[node.cost_type]}
-            </p>
-          )}
+          <div className="account-actions">
+            {status && (
+              <span
+                className={`pill ${
+                  status === "completed"
+                    ? "pill--success"
+                    : status === "in_progress"
+                      ? "pill--primary"
+                      : "pill--neutral"
+                }`}
+              >
+                {copy.status[status]}
+                {node.grade ? ` · ${copy.grade} ${node.grade}` : ""}
+              </span>
+            )}
+            {node.cost_type && (
+              <span className="pill pill--neutral">
+                {copy.budget}: {copy.cost[node.cost_type]}
+              </span>
+            )}
+            {node.ref_id && <span className="pill pill--neutral mono">{node.ref_id}</span>}
+          </div>
+
           {node.reason && (
-            <>
+            <div className="roadmap-reason-box">
               <h3>{copy.reason}</h3>
               <p>{node.reason}</p>
-            </>
+            </div>
           )}
+
+          {manageable && (
+            <button
+              type="button"
+              className={`btn ${complete ? "" : "btn--primary"}`}
+              disabled={pending}
+              onClick={() => onProgress(node.id, !complete)}
+            >
+              <CheckCircleIcon size={16} />
+              <span>{pending ? id.common.saving : complete ? copy.incomplete : copy.complete}</span>
+            </button>
+          )}
+
           <NodeLinks
             title={copy.prerequisites}
             items={roadmap.nodes.filter(({ id }) => prerequisites.has(id))}
@@ -150,15 +186,6 @@ export function NodeDetails({
             items={roadmap.nodes.filter(({ id }) => recommendations.has(id))}
             onSelect={onSelect}
           />
-          {manageable && (
-            <button
-              className="btn btn--primary"
-              disabled={pending}
-              onClick={() => onProgress(node.id, !complete)}
-            >
-              {pending ? id.common.saving : complete ? copy.incomplete : copy.complete}
-            </button>
-          )}
           <CatalogDetails key={node.id} node={node} />
         </>
       )}
