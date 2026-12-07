@@ -9,6 +9,7 @@ from app.models.catalog import (
     LearningMaterial,
 )
 from app.models.conversation import Conversation, Message
+from app.models.profile import StudentProfile, TranscriptEntry
 from app.models.user import RefreshToken, User
 
 __all__ = [
@@ -22,4 +23,6 @@ __all__ = [
     "LearningMaterial",
     "Conversation",
     "Message",
+    "StudentProfile",
+    "TranscriptEntry",
 ]
