@@ -12,13 +12,11 @@ from sqlalchemy.orm import selectinload
 
 from app.ai.dialog.state import Action, ActionKind, Intent, Stage, missing_slots, next_step
 from app.ai.guardrails import check_daily_sessions, detect_prompt_injection, filter_urls
+from app.core.config import get_settings
 from app.models.conversation import Conversation, Message
 
 if TYPE_CHECKING:
     from app.ai.langflow.client import LangflowClient
-
-MAX_TURNS_PER_SESSION = 25
-MAX_SESSIONS_PER_DAY = 5
 
 
 class ConversationService:
@@ -31,7 +29,8 @@ class ConversationService:
 
     async def create_session(self) -> Conversation:
         """Create a new conversation session for the user."""
-        await check_daily_sessions(self._db, self._user_id, MAX_SESSIONS_PER_DAY)
+        settings = get_settings()
+        await check_daily_sessions(self._db, self._user_id, settings.daily_session_limit)
         conv = Conversation(user_id=self._user_id, status="active", state="collecting", slots={})
         self._db.add(conv)
         await self._db.flush()
@@ -77,7 +76,7 @@ class ConversationService:
             Message.conversation_id == conv.id, Message.role == "user"
         )
         turns = (await self._db.execute(stmt)).scalar() or 0
-        if turns >= MAX_TURNS_PER_SESSION:
+        if turns >= get_settings().max_turns_per_session:
             raise ValueError("Maximum turns reached for this session")
 
         # Save user message
@@ -156,12 +155,6 @@ class ConversationService:
 
         return "Terima kasih atas informasinya!"
 
-    async def end_session(self, conv: Conversation) -> None:
-        """Mark conversation as completed."""
-        conv.status = "completed"
-        conv.ended_at = func.now()
-        await self._db.flush()
-
     async def post_message_stream(self, conv: Conversation, content: str) -> AsyncIterator[str]:
         """Stream response events (token, slots, etc). Yield JSON-encoded events."""
         import json
@@ -182,7 +175,7 @@ class ConversationService:
             Message.conversation_id == conv.id, Message.role == "user"
         )
         turns = (await self._db.execute(stmt)).scalar() or 0
-        if turns >= MAX_TURNS_PER_SESSION:
+        if turns >= get_settings().max_turns_per_session:
             raise ValueError("Maximum turns reached for this session")
 
         # Save user message

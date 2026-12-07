@@ -6,6 +6,7 @@ from collections import deque
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.utils import create_access_token, create_refresh_token, hash_password, verify_password
@@ -49,42 +50,37 @@ class AuthService:
 
     async def register(self, email: str, password: str) -> tuple[User, str, str]:
         """Register new user and return (user, access_token, refresh_token)."""
-        from datetime import timedelta
+        email_key = email.lower()
 
         # Check if email exists
-        result = await self.session.execute(select(User).where(User.email == email.lower()))
+        result = await self.session.execute(select(User).where(User.email == email_key))
         if result.scalar_one_or_none():
             raise ValueError("Email already registered")
 
-        # Determine role from ADMIN_EMAILS
-        role = "student"
-        if email.lower() in [
-            e.strip().lower() for e in self.settings.admin_emails.split(",") if e.strip()
-        ]:
-            role = "admin"
+        role = "admin" if email_key in self.settings.admin_email_set else "student"
 
-        # Create user
         user = User(
-            email=email.lower(),
+            email=email_key,
             password_hash=hash_password(password),
             role=role,
         )
-        self.session.add(user)
-        await self.session.commit()
-        await self.session.refresh(user)
+        try:
+            self.session.add(user)
+            await self.session.flush()
 
-        # Create tokens
-        access_token = create_access_token(str(user.id), user.role)
-        refresh_token, token_hash = create_refresh_token(str(user.id))
+            access_token = create_access_token(str(user.id), user.role)
+            refresh_token, token_hash = create_refresh_token(str(user.id))
 
-        # Store refresh token
-        rt = RefreshToken(
-            user_id=user.id,
-            token_hash=token_hash,
-            expires_at=datetime.now(UTC) + timedelta(days=self.settings.refresh_ttl_days),
-        )
-        self.session.add(rt)
-        await self.session.commit()
+            rt = RefreshToken(
+                user_id=user.id,
+                token_hash=token_hash,
+                expires_at=datetime.now(UTC) + timedelta(days=self.settings.refresh_ttl_days),
+            )
+            self.session.add(rt)
+            await self.session.commit()
+        except IntegrityError:
+            await self.session.rollback()
+            raise ValueError("Email already registered") from None
 
         return user, access_token, refresh_token
 

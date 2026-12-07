@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # Request/Response models
@@ -17,17 +17,18 @@ class MessageCreate(BaseModel):
 
 
 class MessageResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     role: Literal["user", "assistant", "tool", "system"]
     content: str
     tool_calls: dict[str, object] | None = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 class ConversationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     status: Literal["active", "completed", "abandoned"]
     state: Literal["collecting", "summarizing", "choosing_path", "generating", "done"]
@@ -35,9 +36,6 @@ class ConversationResponse(BaseModel):
     started_at: datetime
     ended_at: datetime | None = None
     message_count: int = 0
-
-    class Config:
-        from_attributes = True
 
 
 class ConversationDetail(ConversationResponse):

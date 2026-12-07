@@ -1,6 +1,6 @@
 """Pydantic schemas for catalog endpoints."""
 
-from datetime import date, datetime
+from datetime import date
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -87,21 +87,3 @@ class CatalogItemPage(BaseModel):
     page: int
     page_size: int
     total: int
-
-
-class LinkReportInput(BaseModel):
-    """Link report input."""
-
-    entity_type: str = Field(..., pattern="^(certification|material)$")
-    entity_id: UUID
-
-
-class LinkReportResponse(BaseModel):
-    """Link report response."""
-
-    id: UUID
-    entity_type: str
-    entity_id: UUID
-    entity_name: str
-    status: str
-    created_at: datetime
