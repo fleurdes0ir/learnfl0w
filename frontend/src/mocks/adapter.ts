@@ -120,22 +120,44 @@ function requireMockAuth(headers?: Record<string, string>): MockAccount | Respon
   return activeSession.account;
 }
 
-function parseCsvMock(account: MockAccount, text: string, dryRun: boolean): TranscriptImportResult {
+function csvFields(line: string) {
+  return (line.match(/(?<=^|,)(?:"(?:[^"]|"")*"|[^,]*)/g) ?? []).map((field) =>
+    field
+      .trim()
+      .replace(/^"(.*)"$/, "$1")
+      .replaceAll('""', '"'),
+  );
+}
+
+function parseCsvMock(
+  account: MockAccount,
+  text: string,
+  dryRun: boolean,
+): TranscriptImportResult | Response {
   const lines = text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+    .replace(/^\uFEFF/, "")
+    .trimEnd()
+    .split(/\r?\n/);
+  const headers = csvFields(lines[0] ?? "").map((field) => field.toLowerCase());
+  if (!headers.includes("nama_matkul") || !headers.includes("nilai")) {
+    return problemResponse(
+      422,
+      "Validation error",
+      "CSV wajib memuat kolom nama_matkul dan nilai.",
+    );
+  }
   const valid: TranscriptEntryInput[] = [];
   const invalid: NonNullable<TranscriptImportResult["invalid"]> = [];
+  const seen = new Set<string>();
 
-  lines.forEach((raw, index) => {
-    if (index === 0 && raw.toLowerCase().startsWith("nama_matkul")) {
-      return;
-    }
-    const parts = raw.split(",").map((part) => part.trim());
-    const name = parts[0] ?? "";
-    const grade = (parts[1] ?? "").toUpperCase() as Grade;
-    const semesterNum = parts[2] ? Number(parts[2]) : undefined;
+  lines.slice(1).forEach((raw, index) => {
+    if (!raw.trim()) return;
+    const parts = csvFields(raw);
+    const line = index + 2;
+    const name = parts[headers.indexOf("nama_matkul")] ?? "";
+    const grade = (parts[headers.indexOf("nilai")] ?? "").toUpperCase() as Grade;
+    const semester = parts[headers.indexOf("semester")];
+    const semesterNum = semester ? Number(semester) : undefined;
 
     const matchedCourse = MOCK_COURSES.find(
       (course) =>
@@ -145,7 +167,7 @@ function parseCsvMock(account: MockAccount, text: string, dryRun: boolean): Tran
 
     if (!matchedCourse) {
       invalid.push({
-        line: index + 1,
+        line,
         raw,
         reason: "Mata kuliah tidak ditemukan di katalog.",
         suggestions: MOCK_COURSES.slice(0, 2).map((course) => course.name),
@@ -154,29 +176,40 @@ function parseCsvMock(account: MockAccount, text: string, dryRun: boolean): Tran
     }
     if (!VALID_GRADES.has(grade)) {
       invalid.push({
-        line: index + 1,
+        line,
         raw,
         reason: "Nilai harus berupa A, AB, B, BC, C, D, atau E.",
       });
       return;
     }
-    valid.push({
-      course_id: matchedCourse.id,
-      grade_letter: grade,
-      semester_taken: Number.isFinite(semesterNum) ? semesterNum : matchedCourse.semester,
-    });
+    if (
+      semesterNum !== undefined &&
+      (!/^\d+$/.test(semester ?? "") || semesterNum < 1 || semesterNum > 8)
+    ) {
+      invalid.push({ line, raw, reason: "Semester harus bilangan bulat antara 1 dan 8." });
+      return;
+    }
+    if (seen.has(matchedCourse.id)) {
+      invalid.push({ line, raw, reason: "Mata kuliah tercantum lebih dari sekali." });
+      return;
+    }
+    seen.add(matchedCourse.id);
+    valid.push({ course_id: matchedCourse.id, grade_letter: grade, semester_taken: semesterNum });
   });
 
   if (!dryRun && valid.length > 0) {
-    account.transcript = valid.map((entry, idx) => {
-      const course = MOCK_COURSES.find((c) => c.id === entry.course_id);
-      return {
-        ...entry,
-        id: `csv-${idx + 1}`,
-        course_name: course?.name,
-        source: "csv",
-      };
-    });
+    account.transcript = [
+      ...account.transcript.filter((entry) => !seen.has(entry.course_id)),
+      ...valid.map((entry, idx): TranscriptEntry => {
+        const course = MOCK_COURSES.find((c) => c.id === entry.course_id);
+        return {
+          ...entry,
+          id: `csv-${idx + 1}`,
+          course_name: course?.name,
+          source: "csv",
+        };
+      }),
+    ];
   }
 
   return {
@@ -267,7 +300,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
     return new Response(null, { status: 204 });
   }
 
-  if (path === "/api/v1/me") {
+  if (path === "/api/v1/auth/me") {
     if (method === "GET") {
       return jsonResponse({ ...account.user, has_profile: Boolean(account.profile) });
     }
@@ -296,7 +329,7 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
       account.profile = {
         ...input,
         work_style: account.profile?.work_style ?? null,
-        consent_at: new Date().toISOString(),
+        consent_at: account.profile?.consent_at ?? new Date().toISOString(),
       };
       return jsonResponse(account.profile);
     }
@@ -333,10 +366,14 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
     if (options.body instanceof FormData) {
       const file = options.body.get("file");
       if (file instanceof File) {
+        if (file.size > 1024 * 1024) {
+          return problemResponse(422, "Validation error", "Ukuran berkas melebihi 1 MiB.");
+        }
         csvText = await file.text();
       }
     }
-    return jsonResponse(parseCsvMock(account, csvText, dryRun));
+    const result = parseCsvMock(account, csvText, dryRun);
+    return result instanceof Response ? result : jsonResponse(result);
   }
 
   if (path === "/api/v1/sessions") {
@@ -396,11 +433,14 @@ export async function handleMockRequest(options: MockRequestOptions): Promise<Re
   }
 
   if (method === "GET" && path === "/api/v1/roadmaps") {
+    const page = Number(options.query?.page ?? 1);
+    const pageSize = Number(options.query?.page_size ?? 20);
+    const start = (page - 1) * pageSize;
     return jsonResponse({
-      page: 1,
-      page_size: 20,
+      page,
+      page_size: pageSize,
       total: account.roadmaps.length,
-      items: account.roadmaps.map((rm) => ({
+      items: account.roadmaps.slice(start, start + pageSize).map((rm) => ({
         id: rm.id,
         career_path_code: rm.content.career_path_code,
         version: rm.version,

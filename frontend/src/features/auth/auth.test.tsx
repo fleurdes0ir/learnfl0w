@@ -167,7 +167,7 @@ describe("authentication", () => {
     await waitFor(() =>
       expect(fetcher).toHaveBeenNthCalledWith(
         2,
-        expect.stringMatching(/\/api\/v1\/me$/),
+        expect.stringMatching(/\/api\/v1\/auth\/me$/),
         expect.objectContaining({
           headers: { Authorization: "Bearer access" },
         }),
@@ -247,7 +247,7 @@ describe("authentication", () => {
     expect(screen.getByText(MOCK_STUDENT_USER.email)).toBeVisible();
     expect(fetcher).toHaveBeenNthCalledWith(
       3,
-      expect.stringMatching(/\/api\/v1\/me$/),
+      expect.stringMatching(/\/api\/v1\/auth\/me$/),
       expect.objectContaining({ method: "DELETE" }),
     );
   });

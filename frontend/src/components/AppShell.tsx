@@ -17,7 +17,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     { href: "/", label: id.auth.home },
     { href: "/account", label: id.auth.account },
   ];
-  if (user.role === "admin") links.push({ href: "/admin", label: id.auth.admin });
+  if (user.role === "admin") {
+    links.push({ href: "/admin", label: id.auth.admin });
+  } else {
+    links.splice(
+      1,
+      0,
+      { href: "/profile", label: id.profile.title },
+      { href: "/#konsultasi", label: id.dashboard.consultation },
+    );
+  }
 
   async function logout() {
     setPending(true);
@@ -30,24 +39,31 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main-content">
         {id.auth.skipNavigation}
       </a>
-      <header className="app-header">
-        <Link href="/" className="app-brand">
-          {id.appName}
-        </Link>
-        <nav aria-label={id.auth.navigation}>
-          {links.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <button className="btn" disabled={pending} onClick={logout}>
-          {pending ? id.common.loading : id.auth.logout}
-        </button>
-      </header>
-      <main className="app-content" id="main-content" tabIndex={-1}>
-        {children}
-      </main>
+      <div className="app-shell">
+        <header className="app-header">
+          <Link href="/" className="app-brand">
+            <span className="brand-mark" aria-hidden="true">
+              LF
+            </span>
+            <span>
+              LearnFlow<small>{id.appName}</small>
+            </span>
+          </Link>
+          <nav aria-label={id.auth.navigation}>
+            {links.map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <button className="btn" disabled={pending} onClick={logout}>
+            {pending ? id.common.loading : id.auth.logout}
+          </button>
+        </header>
+        <main className="app-content" id="main-content" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
     </>
   );
 }

@@ -264,8 +264,8 @@ export const apiClient = {
       body: { refresh_token: refreshToken },
       retryAuth: false,
     }),
-  getMe: (): Promise<User> => apiRequest("/api/v1/me"),
-  deleteMe: (): Promise<void> => apiRequest("/api/v1/me", { method: "DELETE" }),
+  getMe: (): Promise<User> => apiRequest("/api/v1/auth/me"),
+  deleteMe: (): Promise<void> => apiRequest("/api/v1/auth/me", { method: "DELETE" }),
 
   getProfile: (): Promise<Profile> => apiRequest("/api/v1/profile"),
   putProfile: (data: ProfileInput): Promise<Profile> =>

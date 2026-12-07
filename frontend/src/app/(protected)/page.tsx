@@ -1,10 +1,5 @@
-import { id } from "@/lib/i18n/id";
+import { Dashboard } from "@/features/dashboard/Dashboard";
 
 export default function HomePage() {
-  return (
-    <>
-      <h1>{id.appName}</h1>
-      <p>{id.tagline}</p>
-    </>
-  );
+  return <Dashboard />;
 }
