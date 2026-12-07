@@ -2,7 +2,6 @@
 
 import re
 
-
 _PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(?i)(ignore|forget|disregard).*(?:previous|prior|above|instruction)"),
     re.compile(r"(?i)(you are now|pretend|act as).*(?:different|new|evil|hacker)"),
