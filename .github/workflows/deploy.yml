@@ -1,12 +1,9 @@
 name: deploy
 
-# Deployment cloud ditempatkan DI AKHIR (jendela 2026-11-28 sampai 2026-12-03).
-# Sebelum itu workflow ini tidak berjalan otomatis. Jalankan manual (workflow_dispatch)
-# dari cabang `main`, atau dengan menandai `main` dengan tag `v*`.
+# Cadangan deploy manual (workflow_dispatch) dari cabang `main`.
+# Alur CI -> CD otomatis terpadu sekarang berjalan lewat `.github/workflows/ci.yml` (`ci-cd`).
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 
 concurrency:
   group: deploy-cloud
