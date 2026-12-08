@@ -124,8 +124,8 @@ Langflow didefinisikan lewat [`infra/cloud-run/langflow.service.yaml`](../../inf
 
 ## 7. Alur CI/CD
 
-- **CI** (`ci.yml`, `branch-policy.yml`): setiap PR ke `dev` dan `main`; juga push ke keduanya. Berjalan sejak awal.
-- **CD** (`deploy.yml`): hanya dari `main`, dipicu manual (`workflow_dispatch`) atau tag `v*`, pada jendela deployment. Urutan: autentikasi WIF -> build dan push image (backend, Langflow, frontend) -> deploy Langflow -> deploy backend -> smoke test (rollback otomatis bila gagal) -> deploy frontend.
+- **CI/CD terpadu** (`ci.yml` / `ci-cd`, `branch-policy.yml`): pada PR/push ke `dev`, hanya menjalankan pemeriksaan CI; pada push/merge ke `main` atau tag `v*`, menjalankan CI lalu otomatis lanjut deploy ke Cloud Run (auth WIF -> build dan push image -> deploy Langflow -> job migrasi DB -> deploy backend -> smoke test dengan rollback otomatis -> deploy frontend).
+- **Deploy cadangan** (`deploy.yml`): workflow terpisah hanya untuk pemicu manual (`workflow_dispatch`) dari `main` bila perlu re-deploy tanpa menunggu rangkaian CI.
 
 ## 8. Deploy Pertama (Urutan Khusus)
 
