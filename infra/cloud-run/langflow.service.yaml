@@ -1,5 +1,5 @@
 # Template layanan Langflow (privat) untuk `gcloud run services replace`.
-# Variabel ${...} diisi oleh envsubst pada deploy.yml. Diukur dan divalidasi pada jendela deployment (M5).
+# Variabel ${...} diisi oleh envsubst pada ci.yml. Diukur dan divalidasi pada jendela deployment (M5).
 # Akses: tanpa invoker publik; hanya sa-backend (roles/run.invoker) yang diberi izin.
 apiVersion: serving.knative.dev/v1
 kind: Service
