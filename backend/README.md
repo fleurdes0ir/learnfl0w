@@ -16,7 +16,7 @@ app/
 ├── schemas/           # model Pydantic (I/O)
 ├── services/          # logika bisnis
 ├── auth/              # hash password, JWT, RBAC
-└── ai/                # dialog/ (dialog manager), langflow/ (klien + circuit breaker), guardrails/, tools/, embeddings/, schemas/
+└── ai/                # dialog/ (dialog manager), langflow/ (klien + circuit breaker), guardrails/, schemas/
 migrations/            # Alembic
 scripts/               # seed dan skrip bantu
 tests/                 # pytest (tests/ai: dialog, circuit breaker, klien Langflow, evaluasi)

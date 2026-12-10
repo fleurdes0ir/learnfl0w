@@ -6,7 +6,6 @@ Konfigurasi deployment dan infrastruktur. Panduan lengkap: [docs/architecture/de
 |---|---|
 | `terraform/` | Terraform IaC untuk GCP serverless (APIs, Artifact Registry, Cloud SQL, IAM/WIF, Secret Manager containers, Cloud Run v2, Scheduler, Billing Budget) |
 | `cloud-run/` | Manifest atau skrip deploy tambahan (mis. `service.yaml`, Cloud Run Job) |
-| `tailscale/` | Konfigurasi sidecar Tailscale untuk menjangkau 9router (opsional; jalur cloud default pakai Vertex AI) |
 
 Aturan: tidak ada rahasia di folder ini. Nilai rahasia berasal dari Secret Manager.
 
@@ -31,7 +30,7 @@ Aturan: tidak ada rahasia di folder ini. Nilai rahasia berasal dari Secret Manag
 4. **Isi nilai secret & push image pertama:**
    - Ambil password DB dari `terraform output -raw db_password`, lalu isi seluruh secret lewat `gcloud secrets versions add <nama-secret> --data-file=-`.
    - Aktifkan ekstensi `vector` pada database `learnfl0w`: `CREATE EXTENSION IF NOT EXISTS vector;`.
-   - Build & push image awal (`backend`, `frontend`, `langflow`) ke Artifact Registry (atau jalankan `deploy.yml`).
+   - Build & push image awal (`backend`, `frontend`, `langflow`) ke Artifact Registry (atau jalankan workflow `ci.yml` dari `main`).
 5. **Fase 2 (deploy Cloud Run services, Cloud Run Job, dan Scheduler):**
    - Set `enable_cloud_run = true` di `terraform.tfvars` lalu jalankan `terraform apply -var-file=terraform.tfvars`.
    - Ambil `FRONTEND_URL`, isi `cors_origins` di `terraform.tfvars`, dan `terraform apply` sekali lagi.

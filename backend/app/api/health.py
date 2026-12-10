@@ -1,5 +1,7 @@
 """Health endpoints (public)."""
 
+import logging
+
 import httpx
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
@@ -11,6 +13,7 @@ from app.core.config import Settings, get_settings
 from app.db.session import get_engine
 
 router = APIRouter(tags=["Health"])
+logger = logging.getLogger(__name__)
 
 
 async def check_database() -> bool:
@@ -33,7 +36,8 @@ async def check_langflow_health(settings: Settings) -> dict[str, object]:
             response.raise_for_status()
             return {"status": "ok", "details": response.json()}
     except Exception as e:
-        return {"status": "error", "details": str(e)}
+        logger.warning("Langflow health check failed: %s", e)
+        return {"status": "error", "details": "langflow unreachable"}
 
 
 @router.get("/health")
