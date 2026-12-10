@@ -1,6 +1,6 @@
 # Desain AI
 
-> **Status:** Draft | **Pemilik:** Anaya | **Diperbarui:** 2026-11-03
+> **Status:** Aktif | **Pemilik:** Anaya | **Diperbarui:** 2026-12-11
 > Rujukan: [PRD bagian 8](../product/PRD.md), [ADR-0010](../adr/0010-langflow-dan-fastapi-untuk-lapisan-ai.md), [ADR-0008](../adr/0008-roadmap-structured-output-dan-templat-fallback.md). Kontrak flow: [langflow-flows.md](../api/langflow-flows.md).
 
 ## 1. Prinsip

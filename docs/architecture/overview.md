@@ -1,6 +1,6 @@
 # Gambaran Arsitektur
 
-> **Status:** Draft | **Pemilik:** Anaya | **Diperbarui:** 2026-11-03
+> **Status:** Aktif | **Pemilik:** Anaya | **Diperbarui:** 2026-12-11
 > Rujukan rinci: [PRD bagian 5](../product/PRD.md) dan [ADR](../adr/README.md).
 
 ## 1. Tujuan dan Batasan

@@ -1,6 +1,7 @@
 """Conversation endpoints (SPEC-005)."""
 
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Annotated
 from uuid import UUID
@@ -23,6 +24,7 @@ from app.schemas.conversation import (
 from app.services.conversation import ConversationService
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
+logger = logging.getLogger(__name__)
 
 
 def _to_response(conv: Conversation, message_count: int | None = None) -> ConversationResponse:
@@ -150,8 +152,11 @@ async def post_message_stream(
                 yield f"data: {event_data}\n\n"
             await session.commit()
         except ValueError as e:
+            await session.rollback()
             yield f"data: {json.dumps({'type': 'error', 'data': str(e)})}\n\n"
         except Exception:
+            await session.rollback()
+            logger.exception("SSE stream failed for conversation %s", conversation_id)
             yield f"data: {json.dumps({'type': 'error', 'data': 'Internal error'})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")

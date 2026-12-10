@@ -97,21 +97,11 @@ Backend only: `cd backend && pytest -q`, `ruff check .`. Frontend only: `cd fron
 - Prompts live inside Langflow flows, exported as JSON to `langflow/flows/` (`<flow>__router.json`, `<flow>__vertex.json`). Changing a flow requires `make flows-check` and the AI eval suite (`backend/tests/ai/`).
 - The consultation stage and next action are decided by the dialog manager in code (`app/ai/dialog/`), not by the LLM. Roadmap candidates are a closed set prepared by FastAPI.
 
-## Skills
-
-Project skills live in `.opencode/skills/`. Load only what the task needs:
-
-- Before writing any code: `lean-coding`. On long or wide tasks: `context-efficiency`.
-- Endpoint: `fastapi-endpoint`, `api-contract-sync`. Schema change: `alembic-migration`. UI: `nextjs-feature`, `react-flow-roadmap`.
-- Flow or roadmap work: `langflow-flow`, `roadmap-validation`. Catalog data: `catalog-curation`.
-- Tests, bugs, restructuring: `write-tests`, `debug-fix`, `refactor-safe`. Risky changes: `security-review`.
-- Deploy or ops (only in the deployment window): `cloud-run-deploy`. Finishing a change: `ship-change`.
-
 ## Efficiency
 
 - Search before reading; read line ranges; never open lockfiles, generated files, or seed CSVs.
 - Filter command output; run the narrowest test while iterating and `make check` once at the end.
-- One task per session. At a natural breakpoint write `.opencode/handoff.md` and compact or start fresh.
+- One task per session; compact or start fresh at natural breakpoints.
 - Report diff summary and check results only; do not paste code back.
 
 ## Definition of done

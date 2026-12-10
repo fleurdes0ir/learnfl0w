@@ -39,6 +39,7 @@ Thumbs.db
 .opencode/handoff.md
 *.log
 tmp/
+temp/
 backup-*.sql
 
 # Terraform

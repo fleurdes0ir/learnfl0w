@@ -1,6 +1,6 @@
 # Indeks Dokumentasi
 
-> **Status:** Aktif | **Pemilik:** LearnFl0w | **Diperbarui:** 2026-10-31
+> **Status:** Aktif | **Pemilik:** LearnFl0w | **Diperbarui:** 2026-12-11
 
 Semua dokumentasi proyek berada di folder ini, dikelompokkan per topik. File komunitas (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`) tetap di root repositori.
 
@@ -13,8 +13,8 @@ Semua dokumentasi proyek berada di folder ini, dikelompokkan per topik. File kom
 | [`adr/`](adr/0000-template.md) | Architecture Decision Record: alasan keputusan teknis | Developer |
 | [`specs/`](specs/README.md) | Spec per fitur dengan acceptance criteria dan tugas | Developer, AI agent |
 | [`api/`](api/openapi.yaml) | Kontrak API (OpenAPI), JSON Schema roadmap, kontrak flow Langflow, API tool internal | Backend, Frontend, AI |
-| [`engineering/`](engineering/coding-standards.md) | Standar kode, strategi test, alur Git, setup OpenCode dan skills ([opencode-setup](engineering/opencode-setup.md)) | Developer, AI agent |
-| [`operations/`](operations/runbook.md) | Runbook, checklist demo | Tim deployment |
+| [`engineering/`](engineering/coding-standards.md) | Standar kode, strategi test, alur Git | Developer, AI agent |
+| [`operations/`](operations/runbook.md) | Runbook operasional | Tim deployment |
 
 ## Urutan Membaca (Anggota Baru)
 
@@ -30,7 +30,7 @@ Semua dokumentasi proyek berada di folder ini, dikelompokkan per topik. File kom
 - **Status:** `Draft`, `Aktif`, `Usang`. ADR memakai `Diusulkan`, `Diterima`, `Digantikan`.
 - **Diagram:** ditulis sebagai kode (Mermaid), bukan gambar.
 - **Tautan:** relatif terhadap file, bukan URL absolut.
-- **Bahasa:** `AGENTS.md`, `.opencode/`, dan `docs/engineering/` dalam bahasa Inggris (dibaca oleh agent dan terkait kode). Dokumen lain dalam bahasa Indonesia.
+- **Bahasa:** `AGENTS.md` dan `docs/engineering/` dalam bahasa Inggris (dibaca oleh agent dan terkait kode). Dokumen lain dalam bahasa Indonesia.
 - **Sumber kebenaran:**
   - perilaku produk: PRD dan spec,
   - kontrak HTTP: `api/openapi.yaml`,

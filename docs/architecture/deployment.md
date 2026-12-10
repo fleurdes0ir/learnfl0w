@@ -1,12 +1,12 @@
 # Deployment (GCP Serverless, Dilakukan di Akhir)
 
-> **Status:** Draft | **Pemilik:** Anaya | **Diperbarui:** 2026-11-03
+> **Status:** Aktif | **Pemilik:** Anaya | **Diperbarui:** 2026-12-11
 > Rujukan: [PRD 5, 14.6, dan 20](../product/PRD.md), [ADR-0002](../adr/0002-serverless-cloud-run.md), [ADR-0010](../adr/0010-langflow-dan-fastapi-untuk-lapisan-ai.md).
 > Perintah `gcloud` adalah acuan; verifikasi flag terhadap dokumentasi terbaru sebelum dijalankan.
 
 ## 1. Prinsip: Deployment di Akhir
 
-Pengembangan dan staging berjalan **di lokal** (Docker Compose). Resource GCP dibuat dan dideploy **sekali** pada jendela **28 Nov sampai 3 Des 2026** dari cabang `main`. Sebelum jendela itu, **jangan** membuat resource GCP atau menjalankan `deploy.yml`.
+Pengembangan dan staging berjalan **di lokal** (Docker Compose). Resource GCP dibuat dan dideploy **sekali** pada jendela **28 Nov sampai 3 Des 2026** dari cabang `main`. Sebelum jendela itu, **jangan** membuat resource GCP atau memicu deploy di `ci.yml`.
 
 | Tanggal | Kegiatan |
 |---|---|
@@ -125,7 +125,6 @@ Langflow didefinisikan lewat [`infra/cloud-run/langflow.service.yaml`](../../inf
 ## 7. Alur CI/CD
 
 - **CI/CD terpadu** (`ci.yml` / `ci-cd`, `branch-policy.yml`): pada PR/push ke `dev`, hanya menjalankan pemeriksaan CI; pada push/merge ke `main` atau tag `v*`, menjalankan CI lalu otomatis lanjut deploy ke Cloud Run (auth WIF -> build dan push image -> deploy Langflow -> job migrasi DB -> deploy backend -> smoke test dengan rollback otomatis -> deploy frontend).
-- **Deploy cadangan** (`deploy.yml`): workflow terpisah hanya untuk pemicu manual (`workflow_dispatch`) dari `main` bila perlu re-deploy tanpa menunggu rangkaian CI.
 
 ## 8. Deploy Pertama (Urutan Khusus)
 
@@ -141,7 +140,7 @@ Ada ketergantungan melingkar (backend butuh API key Langflow; frontend butuh URL
 
 - Sidecar Tailscale berjalan pada layanan **Langflow** (bukan backend) karena panggilan model berasal dari flow varian `router`.
 - Butuh CPU always allocated dan auth key ephemeral bertag dari Secret Manager.
-- **Status: divalidasi pada jendela deployment (30 Nov sampai 1 Des).** Template sidecar ada (dikomentari) pada `langflow.service.yaml`; konfigurasi pendukung di `infra/tailscale/`.
+- **Status: divalidasi pada jendela deployment (30 Nov sampai 1 Des).** Template sidecar ada (dikomentari) pada `langflow.service.yaml`.
 - Bila tidak stabil: `LLM_PROVIDER=vertex` menjadi jalur utama ([ADR-0005](../adr/0005-llm-gateway-9router-dengan-fallback-vertex.md)).
 
 ## 10. Pemantauan dan Biaya

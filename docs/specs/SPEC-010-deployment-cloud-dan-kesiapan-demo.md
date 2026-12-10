@@ -28,13 +28,13 @@ Deployment ditempatkan **di akhir**. Spec ini mencakup pembuatan resource GCP, d
 | R-8 | Tailscale sidecar ke 9router divalidasi; bila gagal, `LLM_PROVIDER=vertex` menjadi jalur utama |
 | R-9 | Fallback teruji dengan mematikan jalur utama dan dengan mematikan Langflow (roadmap templat) |
 | R-10 | Pool DB kecil, retry dengan backoff; Cloud SQL backup harian dan ekspor sebelum demo |
-| R-11 | Runbook dan checklist demo selesai ([runbook](../operations/runbook.md), [demo-checklist](../operations/demo-checklist.md)) |
+| R-11 | Runbook operasional selesai ([runbook](../operations/runbook.md)) |
 | R-12 | Pilot minimal 5 mahasiswa di cloud; code freeze 4 Des; gladi demo penuh minimal 2 kali; rekaman cadangan |
 
 ## 4. Kontrak
 
 - Endpoint: `getHealth`, `getLlmHealth`.
-- Infra: [deployment.md](../architecture/deployment.md), `.github/workflows/deploy.yml`, `infra/cloud-run/langflow.service.yaml`.
+- Infra: [deployment.md](../architecture/deployment.md), `.github/workflows/ci.yml`, `infra/cloud-run/langflow.service.yaml`.
 
 ## 5. Acceptance Criteria
 
