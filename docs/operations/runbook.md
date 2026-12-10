@@ -1,6 +1,6 @@
 # Runbook
 
-> **Status:** Draft | **Pemilik:** Anaya | **Diperbarui:** 2026-10-31
+> **Status:** Aktif | **Pemilik:** Anaya | **Diperbarui:** 2026-12-11
 > Perintah memakai variabel `PROJECT_ID` dan `REGION` (lihat [deployment.md](../architecture/deployment.md)). Verifikasi flag terhadap dokumentasi `gcloud` terbaru.
 
 ## 1. Kontak dan Akses

@@ -1,12 +1,12 @@
 # Deployment (GCP Serverless, Dilakukan di Akhir)
 
-> **Status:** Draft | **Pemilik:** Anaya | **Diperbarui:** 2026-11-03
+> **Status:** Aktif | **Pemilik:** Anaya | **Diperbarui:** 2026-12-11
 > Rujukan: [PRD 5, 14.6, dan 20](../product/PRD.md), [ADR-0002](../adr/0002-serverless-cloud-run.md), [ADR-0010](../adr/0010-langflow-dan-fastapi-untuk-lapisan-ai.md).
 > Perintah `gcloud` adalah acuan; verifikasi flag terhadap dokumentasi terbaru sebelum dijalankan.
 
 ## 1. Prinsip: Deployment di Akhir
 
-Pengembangan dan staging berjalan **di lokal** (Docker Compose). Resource GCP dibuat dan dideploy **sekali** pada jendela **28 Nov sampai 3 Des 2026** dari cabang `main`. Sebelum jendela itu, **jangan** membuat resource GCP atau menjalankan `deploy.yml`.
+Pengembangan dan staging berjalan **di lokal** (Docker Compose). Resource GCP dibuat dan dideploy **sekali** pada jendela **28 Nov sampai 3 Des 2026** dari cabang `main`. Sebelum jendela itu, **jangan** membuat resource GCP atau memicu deploy di `ci.yml`.
 
 | Tanggal | Kegiatan |
 |---|---|

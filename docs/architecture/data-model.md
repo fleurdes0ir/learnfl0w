@@ -1,6 +1,6 @@
 # Model Data
 
-> **Status:** Draft | **Pemilik:** Anaya | **Diperbarui:** 2026-10-31
+> **Status:** Aktif | **Pemilik:** Anaya | **Diperbarui:** 2026-12-11
 > Sumber rinci: [PRD bagian 9](../product/PRD.md). Implementasi: model SQLAlchemy di `backend/app/models/` dan migrasi Alembic.
 
 ## 1. Diagram Relasi

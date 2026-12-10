@@ -51,13 +51,12 @@ langflow/
 - Versi Langflow **dipin** (`LANGFLOW_VERSION`). Peningkatan versi lewat PR dengan evaluasi persona.
 - Penyusunan UI hanya di lokal. UI Langflow tidak diekspos di cloud.
 
-## Hal yang Perlu Diverifikasi pada Versi yang Dipin
+## Catatan Teknis (`LANGFLOW_VERSION=1.12.0`)
 
-Beberapa nama variabel dan endpoint berikut berasal dari dokumentasi Langflow dan perlu dikonfirmasi pada versi terpilih saat M1:
+Semua 8 flow baseline (4 flow × 2 varian) sudah diekspor dan terverifikasi. Rujukan konfigurasi pada versi yang dipin:
 
-- `LANGFLOW_LOAD_FLOWS_PATH` (memuat flow saat startup); cadangan: `scripts/import_flows.py`.
-- `LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT` (variabel global dari environment).
-- `GET /api/v1/flows/` (daftar flow untuk mencari ID dari nama).
-- Format event streaming `POST /api/v1/run/{flow}?stream=true`.
-- Struktur respons non-stream untuk mengambil teks atau JSON keluaran.
+- `LANGFLOW_LOAD_FLOWS_PATH`: memuat flow otomatis saat startup (cadangan: `scripts/import_flows.py`).
+- `LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT`: mengambil variabel global dari environment.
+- `GET /api/v1/flows/`: daftar flow untuk mencari ID dari nama.
+- `POST /api/v1/run/{flow}?stream=true`: endpoint eksekusi streaming SSE dan non-stream.
 - Health check: gunakan `/health_check` (bukan `/health`).

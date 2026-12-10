@@ -1,6 +1,6 @@
 # Kontrak Flow Langflow
 
-> **Status:** Draft | **Pemilik:** Anaya | **Diperbarui:** 2026-11-03
+> **Status:** Aktif | **Pemilik:** Anaya | **Diperbarui:** 2026-12-11
 > Kontrak antara backend FastAPI (`backend/app/ai/langflow/`) dan flow di [`langflow/flows/`](../../langflow/README.md). Ubah dokumen ini lebih dulu sebelum mengubah flow atau klien.
 
 ## Konvensi

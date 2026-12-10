@@ -8,7 +8,7 @@ Dokumen ini berlaku untuk seluruh anggota tim dan juga untuk AI coding agent.
 2. **Perubahan kecil:** satu Pull Request mengerjakan satu tugas dalam spec.
 3. **Docs sebagai kode:** bila perilaku berubah, dokumen ikut diperbarui pada PR yang sama.
 4. **Hijau sebelum merge:** `make check` dan CI harus lolos.
-5. **Staging di lokal, deployment di akhir:** `dev` dijalankan sebagai staging lokal; deployment cloud hanya pada jendela akhir (28 Nov sampai 3 Des 2026).
+5. **Staging di lokal, deployment lewat CI/CD:** `dev` dijalankan sebagai staging lokal; deployment cloud berjalan otomatis lewat `.github/workflows/ci.yml` dari cabang `main`.
 
 ## Strategi Cabang
 
@@ -67,12 +67,11 @@ Scope yang dianjurkan: `auth`, `profile`, `chat`, `roadmap`, `catalog`, `admin`,
 
 Lihat [docs/engineering/coding-standards.md](docs/engineering/coding-standards.md) dan [docs/engineering/testing-strategy.md](docs/engineering/testing-strategy.md).
 
-## Bekerja dengan AI Agent (OpenCode)
+## Bekerja dengan AI Agent
 
 - Agent membaca `AGENTS.md`; jangan menyalin isi PRD ke sana.
-- Beri agent satu spec dan satu tugas per sesi. Skill proyek ada di `.opencode/skills/` (daftar dan panduan hemat token: [opencode-setup](docs/engineering/opencode-setup.md)).
-- Gunakan agent **Plan** untuk rencana, tinjau rencananya, baru jalankan **Build**.
-- Tinjau setiap diff seperti kode rekan tim. Pengirim PR bertanggung jawab atas isinya.
+- Beri agent satu spec dan satu tugas per sesi.
+- Rancang pendekatan terlebih dahulu sebelum implementasi, lalu tinjau setiap diff seperti kode rekan tim. Pengirim PR bertanggung jawab atas isinya.
 - Jangan menempelkan rahasia (API key, token, password) ke prompt.
 
 ## Melaporkan Masalah Keamanan

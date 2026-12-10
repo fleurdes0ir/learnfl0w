@@ -1,7 +1,7 @@
 # Coding Standards
 
-> **Status:** Active | **Owner:** LearnFl0w | **Updated:** 2026-10-31
-> Loaded into every OpenCode session via `opencode.json`. Keep it short and enforceable.
+> **Status:** Active | **Owner:** LearnFl0w | **Updated:** 2026-12-11
+> Keep it short and enforceable.
 
 ## General
 

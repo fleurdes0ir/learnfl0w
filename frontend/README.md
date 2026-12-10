@@ -19,7 +19,7 @@ tests/              # test tambahan (test unit berdampingan dengan kode: *.test.
 
 ```bash
 cd frontend
-npm install              # pertama kali; commit package-lock.json
+npm install
 npm run dev              # http://localhost:3000
 ```
 
