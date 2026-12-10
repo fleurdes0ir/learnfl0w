@@ -2,7 +2,7 @@
 
 ## Melaporkan Kerentanan
 
-Jangan membuka issue publik untuk masalah keamanan. Hubungi tim LearnFl0w secara langsung (kontak: **isi alamat email tim**) dengan menyertakan:
+Jangan membuka issue publik untuk masalah keamanan. Laporkan melalui **GitHub Security Advisories** (`Security > Advisories > Report a vulnerability`) atau hubungi langsung ke **fds.meister88@gmail.com** dengan menyertakan:
 
 - deskripsi masalah dan dampaknya,
 - langkah untuk mereproduksi,

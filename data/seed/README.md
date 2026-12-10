@@ -7,8 +7,8 @@ Data awal katalog yang dimuat oleh `make seed` (lihat [SPEC-004](../../docs/spec
 | `courses.csv` | 19 mata kuliah terkurasi (`is_mappable=true`) dan 11 non-pemetaan (`false`) | Siap; deskripsi perlu dicek terhadap silabus |
 | `course_career_map.csv` | Pemetaan matkul ke jalur karir dengan `relevance` 1 sampai 3 | Seed awal (disetujui), dapat diubah Admin |
 | `career_paths.json` | 11 jalur karir baku beserta `template_stages` | Draf templat; perlu dikurasi |
-| `certifications.csv` | Sertifikasi | **Kosong (hanya header)** |
-| `learning_materials.csv` | Materi belajar | **Kosong (hanya header)** |
+| `certifications.csv` | Sertifikasi | Siap (11 sertifikasi terkurasi) |
+| `learning_materials.csv` | Materi belajar | Siap (15 materi belajar terkurasi) |
 
 ## Aturan Pengisian Katalog
 
