@@ -64,7 +64,40 @@ TOTAL  2497  723  500  73  67%
 ```
 
 ## R2 Frontend (→ Tabel 4.3 "Frontend")
-_Belum ditulis._
+Lingkungan eksekusi: Node `v26.15.0`, npm `11.21.3` (host mise), direktori `frontend/`.
+
+| Pemeriksaan | Hasil | Catatan |
+|---|---|---|
+| `npm ci` | OK (20s) | 490 paket terpasang; `npm audit`: **8 vulnerabilities** (4 moderate, 1 high, 3 critical) |
+| `npm run lint` (`--max-warnings 0`) | OK (`ESLINT_OK`) | 0 galat, 0 peringatan |
+| `npm run typecheck` (`tsc --noEmit`) | OK (`TSC_OK`) | 0 galat |
+| `npm test` (`vitest run`) | **17 file / 49 tes lulus, 0 gagal** | Durasi `6.73s` |
+| `npm run build` (`next build`) | OK (`BUILD_OK`) | Next.js `15.5.29`, kompilasi `11.3s` |
+
+Ukuran bundle `next build` (rute utama + rujukan laporan):
+```text
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    3.11 kB         121 kB
+├ ○ /_not-found                            992 B         104 kB
+├ ○ /account                             1.46 kB         111 kB
+├ ○ /admin                               4.72 kB         118 kB
+├ ○ /admin/catalog                       5.32 kB         115 kB
+├ ○ /admin/dashboard                       126 B         103 kB
+├ ○ /admin/link-reports                  3.29 kB         113 kB
+├ ƒ /api/health                            126 B         103 kB
+├ ○ /catalog                             4.82 kB         115 kB
+├ ○ /chat                                  132 B         122 kB
+├ ƒ /chat/[sessionId]                      132 B         122 kB
+├ ○ /login                                 127 B         117 kB
+├ ○ /onboarding                            127 B         119 kB
+├ ○ /profile                               127 B         119 kB
+├ ○ /register                              127 B         117 kB
+├ ○ /roadmaps                              136 B         182 kB
+└ ƒ /roadmaps/[roadmapId]                  137 B         182 kB
++ First Load JS shared by all             103 kB
+```
+- `/chat`: **122 kB** First Load JS (132 B route size)
+- `/roadmaps/[roadmapId]`: **182 kB** First Load JS (137 B route size)
 
 ## R3 Validasi flow (→ Tabel 4.3 "Validasi flow Langflow")
 _Belum ditulis._
