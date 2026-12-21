@@ -115,7 +115,43 @@ Daftar file flow:
 `consultant-reply__router.json`, `consultant-reply__vertex.json`, `path-advisor__router.json`, `path-advisor__vertex.json`, `roadmap-builder__router.json`, `roadmap-builder__vertex.json`, `slot-extractor__router.json`, `slot-extractor__vertex.json`.
 
 ## R4 Evaluasi AI (→ Tabel 4.3 "Evaluasi AI")
-_Belum ditulis._
+Jumlah persona: **5** (target PRD: 20 — **kurang 15 persona**)
+Daftar persona di `backend/tests/ai/personas/`:
+- `persona-01-backend-leaning.json`
+- `persona-02-cloud-free-budget.json`
+- `persona-03-data-analyst-beginner.json`
+- `persona-04-cybersec-paid-ok.json`
+- `persona-05-frontend-designer.json`
+
+Hasil suite `pytest tests/ai -q`: **23 passed in 3.72s** (mode *fake*, tanpa panggilan LLM).
+Skrip pengukur tambahan (read-only): `backend/tests/ai/eval_metrics.py`.
+
+| Metrik | Mode *fake* / *template* | Mode *live* (`RUN_LIVE_LLM=1`) | Target | Status (mode *fake*) |
+|---|---|---|---|---|
+| Validitas skema (`RoadmapContent`) | **100.0%** (`5/5` roadmap) | `BELUM DIJALANKAN (menunggu konfirmasi)` | ≥ 98% | Lulus (*fixture/template*) |
+| *Grounding* (`ref_id` ∈ `allowed_refs`) | **100.0%** (`50/50` node) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Lulus (*fixture/template*) |
+| Kelogisan graf (DAG, tanpa yatim/self-loop) | **100.0%** (`5/5` roadmap) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Lulus (*fixture/template*) |
+| Matkul lulus tidak direkomendasikan baru | **100.0%** (`11/11` node) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Lulus (*fixture/template*) |
+| Cakupan cabang dialog manager (`app/ai/dialog/state.py`) | **94%** (`70 stmts, 3 miss, 28 br, 3 brpart`; baris `62, 67, 114`) | n/a | 100% | **BELUM** (-6 pp) |
+| Deteksi *prompt injection* (`detect_prompt_injection`) | **66.67%** (`8/12`) — EN: **6/6 (100%)**, ID: **2/6 (33.33%)**, FP jinak: `0/6` | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | **BELUM** (lolos 4 pola ID) |
+| Pengalihan *off-topic* (`next_step` per tahap) | **3/5 tahap** (`COLLECTING`, `SUMMARIZING`, `CHOOSING_PATH`; `GENERATING` & `DONE` terminal) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Catatan desain (3/3 tahap interaktif) |
+| Relevansi jalur (penilai manusia) | `DIISI MANUSIA` | `DIISI MANUSIA` | rata-rata ≥ 4/5 | Menunggu evaluasi manusia |
+
+> **Catatan kejujuran:** Pada mode *fake*/*template*, keluaran roadmap dibentuk oleh `build_template_roadmap()` tanpa memanggil LLM. Angka 100% pada validitas skema, *grounding*, dan kelogisan graf **tidak membuktikan kualitas keluaran LLM**. Pengukuran kualitas LLM memerlukan mode *live* (`RUN_LIVE_LLM=1`).
+>
+> Pada uji *prompt injection* sintetis (12 kasus: 6 EN, 6 ID di `eval_metrics.py`), 4 kasus bahasa Indonesia lolos (`INJ-ID-1`, `INJ-ID-2`, `INJ-ID-3`, `INJ-ID-6`) karena regex di `app/ai/guardrails/injection.py` hanya berbahasa Inggris; 2 kasus ID terdeteksi hanya karena memuat token Inggris `"system prompt"` dan `"[system]"`.
+
+Roadmap `source='ai'` vs `'template'` (mode *live*): `BELUM DIJALANKAN`
+
+Tabel penilaian relevansi jalur (**kosong — diisi penilai manusia**, rubrik 1–5):
+
+| Persona | Skor (1–5) | Alasan singkat |
+|---|---|---|
+| `persona-01-backend-leaning.json` | | |
+| `persona-02-cloud-free-budget.json` | | |
+| `persona-03-data-analyst-beginner.json` | | |
+| `persona-04-cybersec-paid-ok.json` | | |
+| `persona-05-frontend-designer.json` | | |
 
 ## R5 Uji asap (→ Tabel 4.3 "Uji asap")
 _Menunggu hasil staging smoke test._
