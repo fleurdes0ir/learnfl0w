@@ -29,7 +29,39 @@ Startup stack (`make up && make migrate && make seed`): **OK**
 - Catatan: image backend/frontend/langflow berhasil dibangun ulang tanpa galat.
 
 ## R1 Backend (→ Tabel 4.3 "Backend")
-_Belum ditulis._
+Lingkungan eksekusi: venv Python 3.12.16 (`/tmp/learnfl0w-backend-venv`, `uv pip install -e "./backend[dev]"`). Catatan: tes backend tidak terhubung ke DB PostgreSQL aktif (tidak ditemukan `DATABASE_URL` / `AsyncSession` / `create_async_engine` di `backend/tests/`).
+
+| Pemeriksaan | Hasil | Catatan |
+|---|---|---|
+| `ruff check .` | OK (0 galat) | Setelah `ruff format` pada skrip baru `tests/ai/eval_metrics.py` |
+| `ruff format --check .` | OK | `89 files already formatted` |
+| `mypy app` (`strict = true`) | OK (0 galat) | `Success: no issues found in 58 source files` |
+| `pytest -q --cov=app --cov-branch` | **70 lulus, 0 gagal, 0 skip** | Durasi `30.18s`, 1 deprecation warning (`starlette.testclient`) |
+| Coverage total (baris saja) | **71.05%** (`1774/2497`) | Target repo ≥ 70% — **LULUS** (+1.05 pp) |
+| Coverage total (baris + cabang) | **66.70%** (`225/500` cabang) | `percent_covered` pytest-cov dengan `--cov-branch` |
+
+Coverage modul kritis (target repo: 90%):
+
+| Modul | Line Coverage | Combined (line + branch) | Cabang | Status vs 90% |
+|---|---|---|---|---|
+| `app/ai/guardrails/__init__.py` | 100.00% (`5/5`) | 100.00% | `0/0` | Lulus |
+| `app/ai/guardrails/injection.py` | 100.00% (`4/4`) | 100.00% | `0/0` | Lulus |
+| `app/ai/guardrails/url_filter.py` | 100.00% (`3/3`) | 100.00% | `0/0` | Lulus |
+| `app/ai/guardrails/rate_limit.py` | 91.67% (`11/12`) | 85.71% | `1/2` | Lulus (line) / Belum (branch) |
+| `app/ai/guardrails/roadmap.py` | 90.28% (`65/72`) | 89.17% | `42/48` | Lulus (line) / Belum (branch) |
+| `app/auth/__init__.py` | 100.00% (`0/0`) | 100.00% | `0/0` | Lulus |
+| `app/auth/utils.py` | 94.44% (`34/36`) | 92.50% | `3/4` | Lulus |
+| `app/auth/dependencies.py` | **62.50%** (`20/32`) | **55.00%** | `2/8` | **BELUM** (-27.50 pp line) |
+| `app/services/roadmap.py` | **70.13%** (`108/154`) | **65.15%** | `21/44` | **BELUM** (-19.87 pp line) |
+
+Potongan keluaran:
+```text
+All checks passed!
+89 files already formatted
+Success: no issues found in 58 source files
+70 passed, 1 warning in 30.18s
+TOTAL  2497  723  500  73  67%
+```
 
 ## R2 Frontend (→ Tabel 4.3 "Frontend")
 _Belum ditulis._
