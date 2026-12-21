@@ -100,7 +100,19 @@ Route (app)                                 Size  First Load JS
 - `/roadmaps/[roadmapId]`: **182 kB** First Load JS (137 B route size)
 
 ## R3 Validasi flow (→ Tabel 4.3 "Validasi flow Langflow")
-_Belum ditulis._
+Perintah: `make flows-check` (`python3 langflow/scripts/validate_flows.py`).
+
+| Item | Hasil | Catatan |
+|---|---|---|
+| Status `make flows-check` | **LULUS** | `flows: 4/4 exported, 0 error(s), 0 warning(s)` |
+| Jumlah file di `langflow/flows/` | **8** | 4 flow × 2 varian (`router`, `vertex`) |
+| Validitas JSON & manifest | OK | Tidak ada file asing di luar manifest |
+| Pemeriksaan rahasia (regex) | OK (0 temuan) | Cek pola `sk-`, `AIza`, `PRIVATE KEY`, `Bearer`, `"api_key"/"password"/"secret"` |
+| Paritas varian `router` vs `vertex` | OK (0 peringatan) | Selisih jumlah tipe node ≤ 2 untuk seluruh flow |
+| Status `langflow/flows.manifest.json` | 4/4 `exported` | `slot-extractor` (non-stream), `consultant-reply` (stream), `path-advisor` (non-stream), `roadmap-builder` (non-stream) |
+
+Daftar file flow:
+`consultant-reply__router.json`, `consultant-reply__vertex.json`, `path-advisor__router.json`, `path-advisor__vertex.json`, `roadmap-builder__router.json`, `roadmap-builder__vertex.json`, `slot-extractor__router.json`, `slot-extractor__vertex.json`.
 
 ## R4 Evaluasi AI (→ Tabel 4.3 "Evaluasi AI")
 _Belum ditulis._
