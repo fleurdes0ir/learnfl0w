@@ -154,7 +154,36 @@ Tabel penilaian relevansi jalur (**kosong — diisi penilai manusia**, rubrik 1�
 | `persona-05-frontend-designer.json` | | |
 
 ## R5 Uji asap (→ Tabel 4.3 "Uji asap")
-_Menunggu hasil staging smoke test._
+### 5.1 Lokal (`make smoke`) & Staging (`make staging-up && make smoke`)
+Catatan: percobaan pertama `make staging-up` gagal karena konflik port `5432` dengan stack lokal yang masih berjalan; setelah `make down`, staging berjalan penuh dengan batas memori `docker-compose.staging.yml` (`langflow: 2g`, `backend: 1g`, `frontend: 512m`).
+
+| Endpoint / Pemeriksaan | Lokal | Staging | Catatan |
+|---|---|---|---|
+| `backend` (`/health`) | `ok` | `ok` | `scripts/smoke.sh` |
+| `frontend` (`/api/health`) | `ok` | `ok` | `scripts/smoke.sh` |
+| `langflow` (`/health_check`) | `ok` | `ok` | `chat: ok`, `db: ok` |
+| `/healthz` | HTTP `200` (`0.003997s`) | HTTP `200` (`0.003839s`) | Respon < 5 ms |
+| `/healthz/llm` | `api_key_configured: true`, `active_provider: "router"`, `router`/`vertex` `closed` | `api_key_configured: true`, `active_provider: "router"`, `router`/`vertex` `closed` | `status: "ok"` |
+
+Pemakaian memori aktual (`docker stats --no-stream`):
+
+| Layanan | Lokal (tanpa batas) | Staging (batas rancangan) | % dari batas | CPU (staging) |
+|---|---|---|---|---|
+| `frontend` | `39.34 MiB` | `39.06 MiB / 512 MiB` | **7.63%** | `0.00%` |
+| `backend` | `83.98 MiB` | `83.68 MiB / 1 GiB` | **8.17%** | `0.14%` |
+| `langflow` | `1.347 GiB` | `1.23 GiB / 2 GiB` | **61.48%** | `0.24%` |
+| `db` | `56.81 MiB` | `44.12 MiB / 14.94 GiB` | `0.29%` | `0.02%` |
+
+Seluruh layanan staging berada **di bawah** batas memori rancangan (`512 MiB` / `1 GiB` / `2 GiB`). Setelah pengujian, `make staging-down` dijalankan dan stack lokal dinyalakan kembali (`docker compose up -d`).
+
+### 5.2 Riwayat GitHub Actions (`ci.yml` / `ci-cd`)
+Hasil `gh run list --workflow ci.yml --branch main --limit 5`:
+- Job **`deploy` pernah berjalan dan `success` di cabang `main`**, dibuktikan pada 3 run terbaru:
+  - Run `48637326490` (`2026-12-10T20:13:06Z`, *Merge pull request #34 from fleurdes0ir/dev*): `changes`, `frontend`, `backend`, `flows`, **`deploy` = `success`** (`docker-build` = `skipped`).
+  - Run `48061892861` (`2026-12-08T12:39:30Z`, *fix(frontend): restore appName... (#30)*): `changes`, `frontend`, **`deploy` = `success`** (`backend`/`flows`/`docker-build` = `skipped`).
+  - Run `48047500704` (`2026-12-08T11:12:47Z`, *feat(frontend): refine LearnFlow...*): `changes`, `frontend`, **`deploy` = `success`** (`backend`/`flows`/`docker-build` = `skipped`).
+- Tag `v1.0.0` (`48647864553`, `2026-12-10T21:08:03Z`): `success`.
+- Satu run PR gagal terpantau pada `chore/repo-cleanup` (`48627059416`, `failure`), kemudian diperbaiki pada `48628086617` (`success`).
 
 ## R6 Ketahanan (→ Subbab 4.3)
 ### 6.1 Pemetaan klaim ↔ unit test
