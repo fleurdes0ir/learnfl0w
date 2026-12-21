@@ -157,7 +157,29 @@ Tabel penilaian relevansi jalur (**kosong — diisi penilai manusia**, rubrik 1�
 _Menunggu hasil staging smoke test._
 
 ## R6 Ketahanan (→ Subbab 4.3)
-_Belum ditulis._
+### 6.1 Pemetaan klaim ↔ unit test
+Perintah: `pytest tests/ai/test_circuit.py tests/ai/test_langflow_client.py -v` → **11 passed in 0.42s**.
+
+| Klaim laporan | Ada test? | Nama test / catatan |
+|---|---|---|
+| Breaker terbuka setelah 3 kegagalan beruntun | **YA** | `tests/ai/test_circuit.py::test_opens_after_consecutive_failures` (threshold=3), `test_success_resets_failure_count` |
+| Setelah 60 detik masuk `half_open`, sukses → `closed`, gagal → `open` lagi | **YA** | `tests/ai/test_circuit.py::test_half_open_after_reset_window_then_closes_on_success`, `test_failed_trial_reopens_for_another_window` (catatan: memakai `threshold=1, reset=60`) |
+| Peralihan `router` → `vertex` bila breaker `open` | **YA** | `tests/ai/test_langflow_client.py::test_open_circuit_skips_primary_variant` (memakai `threshold=2`), `test_falls_back_to_vertex_when_router_fails` |
+| Streaming: failover hanya sebelum byte pertama; putus di tengah → `LangflowUnavailableError("stream interrupted")` | **TIDAK ADA TEST** | Implementasi ada di `app/ai/langflow/client.py:165-188` (belum tercakup coverage) |
+| Timeout 30 dtk (flow biasa) dan 60 dtk (`roadmap-builder`) | **TIDAK ADA TEST** | Temuan di `R9`: `RoadmapService.generate_roadmap()` dan `AiService.run_flow()` tidak meneruskan `timeout=settings.langflow_roadmap_timeout_seconds`, sehingga `roadmap-builder` tetap memakai default 30 dtk |
+
+### 6.2 Skenario A — jalur utama mati (integrasi lokal)
+`BELUM DIJALANKAN (Fase 2 — menunggu konfirmasi pengguna; mengganggu layanan lokal & membutuhkan Vertex AI aktif)`
+
+### 6.3 Skenario B — Langflow mati total (integrasi lokal)
+`BELUM DIJALANKAN (Fase 2 — menunggu konfirmasi pengguna; mematikan container langflow sementara)`
+
+### 6.4 Skenario C — validasi roadmap gagal 2× → *template fallback*
+- **Status unit test:** **TIDAK ADA TEST** untuk kasus keluaran LLM tidak valid 2× + verifikasi pengiriman `feedback_errors` pada percobaan ulang.
+- Test terdekat yang ada: `tests/test_roadmap_guardrails.py::test_generate_roadmap_falls_back_to_template_when_langflow_down` hanya memaksa `LangflowUnavailableError("down")` 2× dan memverifikasi `langflow.calls == 2`, 2 baris `AiRun`, `roadmap.source == "template"`, `roadmap.version == 1`.
+- Inspeksi kode `app/services/roadmap.py:274-312` mengonfirmasi bahwa loop 2 percobaan memang mengisi `feedback_errors` dari galat validasi/exception lalu mengirimkannya di payload percobaan kedua, namun jalur ini belum dibuktikan dengan unit test.
+
+**Kesimpulan sementara (Fase 1, tingkat unit saja):** Transisi state *circuit breaker* (3 kegagalan → `open`, 60 dtk → `half_open`, sukses → `closed` / gagal → `open`) dan peralihan non-stream `router` → `vertex` terbukti oleh 11 unit test lulus. Failover streaming, pembedaan timeout 30 dtk vs 60 dtk, serta *retry* dengan `feedback_errors` saat keluaran roadmap tidak valid 2× belum memiliki unit test. Bukti tingkat integrasi lokal (Skenario A dan B) menunggu konfirmasi Fase 2.
 
 ## R7 Biaya (→ Tabel 4.5)
 `BELUM DIJALANKAN (Fase 3 — menunggu selesainya Fase 1 & konfirmasi Fase 2)`
