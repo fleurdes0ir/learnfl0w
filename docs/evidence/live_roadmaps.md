@@ -18,13 +18,13 @@ Diisi terpisah oleh **2 penilai manusia** (bukan AI). Jangan mengisi kolom skor 
 | `persona-test-08` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-08` | Organisasi dan Arsitektur Komputer; Komunikasi Data; Internet of Things; Materi Pendukung IoT Lanjutan; Sertifikasi Kompetensi Terkait | | | |
 | `persona-test-09` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-09` | Mata Kuliah Multimedia; Mata Kuliah Desain Grafis; Materi Dasar Penunjang; Materi Lanjutan Spesifik; Sertifikasi Kompetensi | | | |
 | `persona-test-10` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-10` | Algoritma dan Pemrograman Dasar; Pemrograman Berorientasi Objek; Rekayasa Perangkat Lunak; Eksplorasi Materi Teknis Tambahan; Sertifikasi Kompetensi Industri | | | |
-| `persona-test-11` | uji | | | | | | |
-| `persona-test-12` | uji | | | | | | |
-| `persona-test-13` | uji | | | | | | |
-| `persona-test-14` | uji | | | | | | |
-| `persona-test-15` | uji | | | | | | |
-| `persona-01` | dev | | | | | | |
-| `persona-02` | dev | | | | | | |
-| `persona-03` | dev | | | | | | |
-| `persona-04` | dev | | | | | | |
-| `persona-05` | dev | | | | | | |
+| `persona-test-11` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-11` | Mata Kuliah Big Data; Mata Kuliah Financial Technology; Materi Penunjang 02; Sertifikasi Industri 03; Mata Kuliah E-Commerce (+5 lainnya) | | | |
+| `persona-test-12` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-01` | Algoritma dan Pemrograman; Pengantar Logika Informatika; Matematika Diskrit; Pemrograman Berorientasi Objek; Rekayasa Perangkat Lunak (+4 lainnya) | | | |
+| `persona-test-13` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-05` | Sistem Operasi; Jaringan Komputer; Materi Tambahan Jaringan Lanjut; Cloud Computing; Keamanan Siber (+1 lainnya) | | | |
+| `persona-test-14` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-03` | Statistika Dasar; Aljabar Linear; Materi Analisis Data Dasar; Data Mining; Basis Data (+2 lainnya) | | | |
+| `persona-test-15` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-07` | Keamanan Siber Lanjutan; Jaringan Komputer; Sistem Operasi; Komunikasi Data; Materi Analisis Kerentanan (+3 lainnya) | | | |
+| `persona-01` | dev | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-01` | Algoritma dan Pemrograman; Matematika Diskrit; Pengenalan Dasar Perangkat Lunak; Pemrograman Berorientasi Objek; Basis Data (+8 lainnya) | | | |
+| `persona-02` | dev | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-05` | Sistem Operasi; Jaringan Komputer; Organisasi dan Arsitektur Komputer; Praktik Administrasi Linux; Komputasi Awan (+3 lainnya) | | | |
+| `persona-03` | dev | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-03` | Mata Kuliah Aljabar Linear; Mata Kuliah Statistika; Mata Kuliah Basis Data; Materi Pengantar Data Mining; Materi Studi Kasus Industri (+1 lainnya) | | | |
+| `persona-04` | dev | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-07` | Jaringan Komputer; Sistem Operasi; Materi Pendukung Jaringan; Keamanan Siber; Sertifikasi Profesional | | | |
+| `persona-05` | dev | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-02` | Dasar Pemrograman; Multimedia dan Desain; Materi Logika Algoritma Dasar; Algoritma dan Struktur Data; Materi Pengembangan Lanjut | | | |

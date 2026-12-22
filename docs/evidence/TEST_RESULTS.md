@@ -825,5 +825,60 @@ Detail kegagalan baseline per persona:
 | **Total** | `aistudio` | `f` | **`80/80` sukses** | **`80`** | — | **`27553`** | **`11895`** |
 
 - **Catatan `persona-test-06`:** mencapai batas `turns=25` sebelum `choosing_path -> done`, lalu `POST /roadmaps` eksplisit tetap menghasilkan **`source=ai`** (`9` node, valid).
-- **D6 Baseline Batch 2 (`persona-test-06` s.d. `10`):** **`TIDAK SELESAI`** — gagal 2× berturut-turut dengan `HTTP 503 Service Unavailable` dari Google AI Studio (`gemini-3.5-flash-lite`, jeda `6.0s` dan `8.0s`).
-- **Sisa belum dijalankan:** `persona-test-11` s.d. `15` (5 persona uji), `persona-01` s.d. `05` (5 persona dev), D6 baseline untuk `06–15` + dev, dan skor relevansi 2 manusia (D5).
+- **D6 Baseline Batch 2 (`persona-test-06` s.d. `10`):** **`TIDAK SELESAI`** pada percobaan awal (gagal 2× `HTTP 503 Service Unavailable`); **telah selesai penuh (`15/15`)** pada bagian Rekap Final di bawah setelah retry backoff 503.
+- **Rekap Final Bagian D** tersedia di bagian berikut.
+
+---
+
+## Bagian D (Final) — Rekap Lengkap 20 Persona (`15` Uji + `5` Dev) & Baseline D6 (`15/15` Uji)
+- **Status:** **Selesai (seluruh eksekusi otomatis D1–D4 & D6 lengkap, 0 kredit GCP)**; **D5** (skor relevansi 1–5 oleh **2 manusia**) sengaja dibiarkan kosong di `docs/evidence/live_roadmaps.md`.
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Commit Versi Beku Kode:** **`2ddb677`** (`fix/remove-9router`)
+- **Penyedia / Model:** **`Gemini via Google AI Studio`** / **`gemini-3.5-flash-lite`** (free tier)
+- **Berkas bukti mentah:** `docs/evidence/raw/eval_live_test_5.json`, `eval_live_test_6_10.json`, `eval_live_test_11_15.json`, `eval_live_dev_5.json`, `eval_baseline_test_5.json`, `eval_baseline_test_6_15.json`, `eval_injection_live.json`.
+
+### Himpunan Uji Beku (`n=15`, `persona-test-01` s.d. `15`) — Sistem Penuh vs Baseline (D6)
+| Metrik | Baseline Tanpa RAG/Validasi (`eval_baseline.py`) | Sistem Penuh (`eval_live.py`, `2ddb677`) |
+|---|---|---|
+| Persona (`n`) | `15` | `15` |
+| `source=ai` / `source=template` | N/A | **`13/15` AI (`86.67%`) / `2/15` template** |
+| Skema JSON valid (`RoadmapContent`) | **`0/15` (`0%`)** | **`15/15` (`100%`)** |
+| Grounding katalog `data/seed/` valid | **`0/15` (`0%`)** | **`15/15` (`100%`)** |
+| Gagal parse JSON / skema invalid | `4` gagal parse JSON, `11` parseable tapi skema invalid | `0` |
+| Entitas halusinasi (`ref_id` tak ada di katalog) | **`54/66` node (`81.82%`)** pada 11 JSON yang berhasil di-parse | **`0`** |
+| Latensi `POST /roadmaps` (p50 / p95) | — | **`4279.52 ms` / `32326.38 ms`** |
+| HTTP `429` / Galat HTTP | `0` / `0` | `0` / `0` |
+| Total `ai_runs` sukses (`tokens_in` / `tokens_out`) | — | **`153/153` sukses** (`57723` / `38700`) |
+
+> Rincian `ai_runs` Batch 3 (`11–15`): `35/35` sukses (`consultant-reply`: `10`, `roadmap-builder`: `10`, `slot-extractor`: `15`), `tokens_in=14022`, `tokens_out=12686`.
+
+### Himpunan Dev (`n=5`, `persona-01` s.d. `05` — Dilaporkan Terpisah)
+| Metrik | Nilai | Catatan |
+|---|---|---|
+| Persona (`n`) | `5` | Himpunan dev (`backend/tests/ai/personas/`) |
+| `source=ai` / `source=template` | **`5/5` AI / `0` template** | Seluruhnya lolos validasi AI |
+| Validitas skema / Grounding | **`5/5` / `5/5`** | `0` halusinasi |
+| Latensi `POST /roadmaps` (p50 / p95) | **`11140.6 ms` / `30811.55 ms`** | `n=5` |
+| HTTP `429` / Galat | **`0` / `0`** | Akun sintetis dibersihkan |
+| `ai_runs` sukses (`tokens_in` / `tokens_out`) | **`35/35` sukses** (`13669` / `13195`) | `consultant-reply`: `10`, `roadmap-builder`: `10`, `slot-extractor`: `15` |
+
+### Daftar Halusinasi `ref_id` Baseline per Persona (`n=15` Uji)
+- `persona-test-01`, `02`, `04`, `10`: gagal parse JSON (`4/15`).
+- `persona-test-03`: `3/4` halusinasi (`MAT-ETL`, `CERT-TABLEAU`, `MAT-PORTFOLIO`).
+- `persona-test-05`: `8/8` halusinasi (`MAT-LINUX-ADV`, `CRS-BASH-AUTO`, `MAT-AWS-FREE`, dst.).
+- `persona-test-06`: `5/6` halusinasi (`MAT-LINUX-ADV`, `CCNA-INTRO`, `MAT-WIRESHARK`, dst.).
+- `persona-test-07`: `6/6` halusinasi (`MAT-LINUX-ADV`, `CRS-NET-SEC`, `MAT-SIEM-ELK`, dst.).
+- `persona-test-08`: `6/9` halusinasi (`MAT-CPP-ADV`, `MAT-ESP32-SENSORS`, `MAT-HTTP-WEBSOCKET`, dst.).
+- `persona-test-09`: `4/6` halusinasi (`MAT-UXR`, `MAT-ADV-FIG`, `MAT-MULT`, dst.).
+- `persona-test-11`: `4/5` halusinasi (`MAT-BIZ-PROCESS`, `EXT-API-PAYMENT`, `CERT-SQL-ADV`, dst.).
+- `persona-test-12`: `5/6` halusinasi (`MAT-OOP-PYTHON`, `MAT-FASTAPI`, `MAT-GIT`, dst.).
+- `persona-test-13`: `4/5` halusinasi (`MAT-TF-ADV`, `CERT-CKA`, `MAT-OBSERVABILITY`, dst.).
+- `persona-test-14`: `4/6` halusinasi (`MAT-SQL-ADV`, `MAT-PYTHON-DATA`, `MAT-VIZ-TOOL`, dst.).
+- `persona-test-15`: `5/5` halusinasi (`PTW-101`, `MAT-LINUX-ADV`, `TCM-PNPT`, dst.).
+- **Catatan kejujuran:** `total_hallucinated` pada summary mentah `eval_baseline.py` menampilkan `0` karena `score_output()` menghentikan pengecekan setelah `RoadmapContent` gagal validasi skema (`extra="forbid"` / pola ID). Angka **`54/66` (`81.82%`)** dihitung langsung dari `nodes[].ref_id` pada 11 keluaran JSON mentah yang berhasil di-parse.
+
+### Status Sisa Proyek (Setelah Bagian D & E Selesai)
+- **D5 (manusia):** `20/20` baris sudah terisi judul node di `docs/evidence/live_roadmaps.md`; **skor 1–5 menunggu 2 penilai manusia**.
+- **F2–F3 (embedding Vertex AI):** `TIDAK DIJALANKAN` (butuh kredit GCP + keputusan dimensi model `Vector(768)`).
+- **G (Cloud Run/Cloud SQL publik, Billing, backup):** `TIDAK DIJALANKAN` (butuh persetujuan tindakan GCP per langkah).
+- **H (`docs/evidence/revisi_laporan.md`):** siap disusun setelah D5/F/G selesai.

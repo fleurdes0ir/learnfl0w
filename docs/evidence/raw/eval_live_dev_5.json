@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "provider": "Gemini via Google AI Studio",
+    "model_id": "gemini-3.5-flash-lite",
+    "commit": "2ddb677",
+    "timestamp": "2026-12-22T14:31:15.199127+00:00",
+    "personas_source": "backend/tests/ai/personas",
+    "limit": 5
+  },
+  "summary": {
+    "n": 5,
+    "p50_ms": 11140.6,
+    "p95_ms": 30811.55,
+    "source_ai": 5,
+    "source_template": 0,
+    "schema_valid": 5,
+    "grounding_ok": 5,
+    "http_429_count": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "persona_id": "persona-01",
+      "career_path_code": "CP-01",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 30811.55,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Algoritma dan Pemrograman",
+        "Matematika Diskrit",
+        "Pengenalan Dasar Perangkat Lunak",
+        "Pemrograman Berorientasi Objek",
+        "Basis Data",
+        "Rekayasa Perangkat Lunak",
+        "Praktik Manajemen Kode Sumber",
+        "Komputasi Awan",
+        "Teknologi Finansial",
+        "Studi Kasus Arsitektur Sistem",
+        "Persiapan Wawancara Teknis",
+        "Sertifikasi Kompetensi Dasar IT",
+        "Sertifikasi Profesional Lanjutan"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-02",
+      "career_path_code": "CP-05",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 22072.11,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Sistem Operasi",
+        "Jaringan Komputer",
+        "Organisasi dan Arsitektur Komputer",
+        "Praktik Administrasi Linux",
+        "Komputasi Awan",
+        "Keamanan Siber Dasar",
+        "Troubleshooting Jaringan Lanjut",
+        "Sertifikasi Fondasi Jaringan"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-03",
+      "career_path_code": "CP-03",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 10992.67,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Mata Kuliah Aljabar Linear",
+        "Mata Kuliah Statistika",
+        "Mata Kuliah Basis Data",
+        "Materi Pengantar Data Mining",
+        "Materi Studi Kasus Industri",
+        "Sertifikasi Kompetensi Bidang Data"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-04",
+      "career_path_code": "CP-07",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 11140.6,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Jaringan Komputer",
+        "Sistem Operasi",
+        "Materi Pendukung Jaringan",
+        "Keamanan Siber",
+        "Sertifikasi Profesional"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-05",
+      "career_path_code": "CP-02",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 10213.07,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Dasar Pemrograman",
+        "Multimedia dan Desain",
+        "Materi Logika Algoritma Dasar",
+        "Algoritma dan Struktur Data",
+        "Materi Pengembangan Lanjut"
+      ],
+      "error": null
+    }
+  ]
+}

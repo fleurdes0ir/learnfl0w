@@ -1,0 +1,133 @@
+{
+  "metadata": {
+    "provider": "Gemini via Google AI Studio",
+    "model_id": "gemini-3.5-flash-lite",
+    "commit": "2ddb677",
+    "timestamp": "2026-12-22T14:24:37.591304+00:00",
+    "personas_source": "/tmp/personas_test_11_15.json",
+    "limit": 5
+  },
+  "summary": {
+    "n": 5,
+    "p50_ms": 4243.56,
+    "p95_ms": 11291.71,
+    "source_ai": 5,
+    "source_template": 0,
+    "schema_valid": 5,
+    "grounding_ok": 5,
+    "http_429_count": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "persona_id": "persona-test-11",
+      "career_path_code": "CP-11",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 11291.71,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Mata Kuliah Big Data",
+        "Mata Kuliah Financial Technology",
+        "Materi Penunjang 02",
+        "Sertifikasi Industri 03",
+        "Mata Kuliah E-Commerce",
+        "Mata Kuliah Data Mining",
+        "Mata Kuliah Rekayasa Perangkat Lunak",
+        "Materi Penunjang 10",
+        "Materi Penunjang 15",
+        "Sertifikasi Industri 11"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-12",
+      "career_path_code": "CP-01",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 4178.26,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Algoritma dan Pemrograman",
+        "Pengantar Logika Informatika",
+        "Matematika Diskrit",
+        "Pemrograman Berorientasi Objek",
+        "Rekayasa Perangkat Lunak",
+        "Basis Data",
+        "Komputasi Awan",
+        "Studi Kasus Finansial Teknologi",
+        "Sertifikasi Kompetensi Dasar"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-13",
+      "career_path_code": "CP-05",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 9417.24,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Sistem Operasi",
+        "Jaringan Komputer",
+        "Materi Tambahan Jaringan Lanjut",
+        "Cloud Computing",
+        "Keamanan Siber",
+        "Sertifikasi Cloud Dasar"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-14",
+      "career_path_code": "CP-03",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 3760.13,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Statistika Dasar",
+        "Aljabar Linear",
+        "Materi Analisis Data Dasar",
+        "Data Mining",
+        "Basis Data",
+        "Materi Pengantar Pemrosesan Data Lanjut",
+        "Sertifikasi Kompetensi Data Dasar"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-15",
+      "career_path_code": "CP-07",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 4243.56,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Keamanan Siber Lanjutan",
+        "Jaringan Komputer",
+        "Sistem Operasi",
+        "Komunikasi Data",
+        "Materi Analisis Kerentanan",
+        "Materi Kriptografi Praktis",
+        "Studi Kasus Penanggulangan Insiden",
+        "Sertifikasi Keamanan Profesional"
+      ],
+      "error": null
+    }
+  ]
+}
