@@ -5,7 +5,12 @@ from collections.abc import AsyncIterator
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.langflow.client import LangflowClient, LangflowUnavailableError, RunResult
+from app.ai.langflow.client import (
+    LangflowClient,
+    LangflowUnavailableError,
+    RunResult,
+    StreamMeta,
+)
 from app.models.ai import AiRun
 
 
@@ -27,6 +32,8 @@ class AiService:
     ) -> RunResult:
         """Call a non-stream flow and log the result."""
         start = time.monotonic()
+        result: RunResult | None = None
+        status = "failure"
         try:
             result = await self.client.run(
                 flow, input_value, session_id, timeout=timeout, tweaks=tweaks
@@ -37,13 +44,16 @@ class AiService:
             raise
         finally:
             latency_ms = int((time.monotonic() - start) * 1000)
+            tokens_in, tokens_out = result.tokens if result is not None else (None, None)
             log_entry = AiRun(
                 conversation_id=conversation_id,
                 flow_name=flow,
-                variant=result.variant if status == "success" else "unknown",
+                variant=result.variant if result is not None else "unknown",
                 status=status,
                 latency_ms=latency_ms,
-                fallback_used=result.fallback_used if status == "success" else False,
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                fallback_used=result.fallback_used if result is not None else False,
             )
             self.session.add(log_entry)
             await self.session.flush()
@@ -58,26 +68,29 @@ class AiService:
         conversation_id: str | None = None,
         tweaks: dict[str, object] | None = None,
     ) -> AsyncIterator[str]:
-        """Stream a flow and log when complete."""
+        """Stream a flow and log variant, fallback, latency, and tokens when complete."""
         start = time.monotonic()
-        variant = "unknown"
+        meta = StreamMeta()
         status = "success"
         try:
-            async for chunk in self.client.stream(flow, input_value, session_id, tweaks=tweaks):
+            async for chunk in self.client.stream(
+                flow, input_value, session_id, tweaks=tweaks, meta=meta
+            ):
                 yield chunk
         except (LangflowUnavailableError, Exception):
             status = "failure"
             raise
         finally:
             latency_ms = int((time.monotonic() - start) * 1000)
-            # ponytail: variant tracked in SPEC-005; stream doesn't expose it yet
             log_entry = AiRun(
                 conversation_id=conversation_id,
                 flow_name=flow,
-                variant=variant,
+                variant=meta.variant,
                 status=status,
                 latency_ms=latency_ms,
-                fallback_used=False,
+                tokens_in=meta.tokens_in,
+                tokens_out=meta.tokens_out,
+                fallback_used=meta.fallback_used,
             )
             self.session.add(log_entry)
             await self.session.flush()

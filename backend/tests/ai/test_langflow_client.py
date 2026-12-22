@@ -8,9 +8,12 @@ from app.ai.langflow.client import (
     LangflowUnavailableError,
     extract_json,
     extract_text,
+    extract_tokens,
     flow_name,
 )
 from app.core.config import Settings
+from app.models.ai import AiRun
+from app.services.ai import AiService
 
 
 def run_payload(text: str) -> dict:
@@ -99,3 +102,91 @@ async def test_open_circuit_skips_primary_variant() -> None:
     calls.clear()
     await client.run("slot-extractor", "{}", "s")
     assert all(path.endswith("/a1") for path in calls)
+
+
+def test_extract_tokens_handles_common_shapes() -> None:
+    assert extract_tokens({"usage_metadata": {"input_tokens": 120, "output_tokens": 45}}) == (
+        120,
+        45,
+    )
+    assert extract_tokens(
+        {"outputs": [{"token_usage": {"prompt_tokens": 80, "completion_tokens": 20}}]}
+    ) == (80, 20)
+    assert extract_tokens({"outputs": []}) == (None, None)
+    assert extract_tokens({"usage_metadata": {"input_tokens": True, "output_tokens": 5}}) == (
+        None,
+        5,
+    )
+
+
+class _FakeAiSession:
+    def __init__(self) -> None:
+        self.added: list[object] = []
+
+    def add(self, obj: object) -> None:
+        self.added.append(obj)
+
+    async def flush(self) -> None:
+        return None
+
+
+async def test_ai_service_logs_variant_fallback_and_tokens_non_stream() -> None:
+    payload = {
+        "outputs": [
+            {
+                "outputs": [
+                    {
+                        "results": {"message": {"text": "{}"}},
+                        "metadata": {"usage_metadata": {"input_tokens": 150, "output_tokens": 60}},
+                    }
+                ]
+            }
+        ]
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/v1/flows/":
+            return httpx.Response(200, json=FLOWS)
+        if request.url.path.endswith("/v1"):
+            return httpx.Response(500)
+        return httpx.Response(200, json=payload)
+
+    session = _FakeAiSession()
+    await AiService(make_client(handler), session).run_flow("slot-extractor", "{}", "s1")  # type: ignore[arg-type]
+    run = session.added[0]
+    assert isinstance(run, AiRun)
+    assert run.variant == "aistudio"
+    assert run.fallback_used is True
+    assert run.status == "success"
+    assert run.tokens_in == 150
+    assert run.tokens_out == 60
+
+
+async def test_ai_service_logs_variant_fallback_and_tokens_stream() -> None:
+    sse_body = (
+        'data: {"event": "token", "data": {"chunk": "Halo"}}\n'
+        'data: {"event": "end", "usage_metadata": {"input_tokens": 90, "output_tokens": 30}}\n'
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/v1/flows/":
+            return httpx.Response(200, json=FLOWS)
+        if request.url.path.endswith("/v1"):
+            return httpx.Response(503)
+        return httpx.Response(200, text=sse_body)
+
+    session = _FakeAiSession()
+    chunks = [
+        c
+        async for c in AiService(make_client(handler), session).stream_flow(  # type: ignore[arg-type]
+            "slot-extractor", "{}", "s2"
+        )
+    ]
+    assert len(chunks) == 2
+    run = session.added[0]
+    assert isinstance(run, AiRun)
+    assert run.variant == "aistudio"
+    assert run.fallback_used is True
+    assert run.status == "success"
+    assert run.tokens_in == 90
+    assert run.tokens_out == 30
