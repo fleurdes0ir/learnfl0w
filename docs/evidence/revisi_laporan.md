@@ -75,7 +75,10 @@ Ganti klaim umum *"seluruh data tetap di Jakarta"* dengan pemisahan layanan beri
 **Himpunan Dev (`n=5`, `persona-01` s.d. `05` — dilaporkan terpisah sesuai C8/D2):**
 - `source=ai`: **`5/5`** (`0` template) | Skema valid: **`5/5`** | Grounding: **`5/5`** | Latensi p50 / p95: **`11140.6 ms` / `30811.55 ms`** | `ai_runs`: **`35/35` sukses** (`tokens_in=13669`, `tokens_out=13195`) | HTTP `429`: **`0`**.
 
-**D5 — Skor Relevansi Manusia:** `[MENUNGGU 2 PENILAI MANUSIA di docs/evidence/live_roadmaps.md — 20/20 baris judul node sudah terisi, kolom skor sengaja dikosongkan]`.
+**D5 — Skor Relevansi Manusia (`2026-12-22`, `docs/evidence/live_roadmaps.md`):**
+- **Himpunan Uji (`n=15`):** Rater 1 = **`4.00/5`**, Rater 2 = **`4.00/5`**, gabungan = **`4.00/5`**, *exact agreement* = **`15/15` (`100%`)**, Cohen's kappa = *undefined* (`0/0`, varians nol karena seluruh skor `4`).
+- **Himpunan Dev (`n=5`, terpisah):** Rater 1 = **`4.00/5`**, Rater 2 = **`4.00/5`**, gabungan = **`4.00/5`**, *exact agreement* = **`5/5` (`100%`)**.
+- *Catatan keterbatasan skor:* seluruh skor bernilai `4` sehingga Cohen's kappa tidak terdefinisi (`0/0`); perlu diungkapkan jujur kepada reviewer bersama catatan bahwa sebagian `label` `source=ai` bersifat generik akibat payload `roadmap.py:273-277`.
 
 ### Tabel 4.6 — Guardrails & Peringkat Fallback (D4 & C4)
 | Pengujian | Sebelum (Fase 1–2) | Sesudah (`2ddb677`) | Catatan |
@@ -125,13 +128,15 @@ Ganti klaim umum *"seluruh data tetap di Jakarta"* dengan pemisahan layanan beri
   2. Retrieval katalog belum memanfaatkan jarak vektor `pgvector` (`0` baris ter-embedding; masih filter metadata relasional).
   3. Evaluasi live memakai **`Gemini via Google AI Studio`** (`gemini-3.5-flash-lite`), bukan Vertex AI, karena `lfx-bundles` & ADC lokal belum dipasang; endpoint AI Studio tidak menjamin residensi data di Jakarta.
   4. `eval_live.py` memicu `roadmap-builder` dua kali (saat transisi `choosing_path -> done` di `/messages` dan panggilan eksplisit `POST /roadmaps`), dan `persona-test-06` mencapai batas `turns=25` sebelum `POST /roadmaps` sukses.
-- **Saran kerja lanjutan:** implementasikan classifier *prompt injection* berbasis LLM/ML, tambahkan embedding `Vector(768)` + pencarian *cosine distance* pgvector, aktifkan komponen `lfx-bundles` untuk verifikasi live Vertex AI, dan hindari panggilan ganda `generate_roadmap()` pada alur evaluasi.
+  5. Payload kandidat di `backend/app/services/roadmap.py:273-277` hanya mengirim daftar kode (`code`) tanpa judul (`name`/`title`), sehingga sebagian `label` node `source=ai` menjadi generik meski `ref_id`-nya valid.
+  6. Penilaian relevansi manusia D5 memiliki varians nol (seluruh `20` baris diberi skor `4` oleh kedua penilai), sehingga Cohen's kappa tidak terdefinisi (`0/0`).
+- **Saran kerja lanjutan:** implementasikan classifier *prompt injection* berbasis LLM/ML, tambahkan embedding `Vector(768)` + pencarian *cosine distance* pgvector, aktifkan komponen `lfx-bundles` untuk verifikasi live Vertex AI, kirim pasangan `{code, name}` pada payload `roadmap-builder` (atau timpa `label` dari DB pasca-validasi), dan hindari panggilan ganda `generate_roadmap()` pada alur evaluasi.
 
 ---
 
 ## H5 — Checklist Manual Penyusun Laporan
-- [ ] Isi skor relevansi `1–5` secara terpisah oleh **2 penilai manusia** di `docs/evidence/live_roadmaps.md` (D5).
+- [x] **D5 (skor relevansi 2 penilai manusia)** telah dicatat di `docs/evidence/live_roadmaps.md` dan Tabel 4.4 (`2026-12-22`).
 - [ ] Verifikasi tanggal akses **Referensi `[28]`** (Conventional Commits) secara mandiri.
 - [ ] Pasang logo kampus PNG pada sampul saat berkas tersedia.
 - [x] **Bagian G (Cloud Run publik, smoke test, backup DB, & CSV Billing)** telah dicatat di Tabel 4.5 & 4.9 (`2026-12-22`).
-- [ ] Perbarui bagian `[MENUNGGU ...]` di Tabel 4.4 (D5) dan Tabel 4.8 (F2–F3 bila dijalankan; jika tidak, tulis `TIDAK DIJALANKAN`).
+- [ ] Perbarui bagian `[MENUNGGU ...]` di Tabel 4.8 (F2–F3 bila dijalankan; jika tidak, tulis `TIDAK DIJALANKAN`).

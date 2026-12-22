@@ -878,9 +878,12 @@ Detail kegagalan baseline per persona:
 - **Catatan kejujuran:** `total_hallucinated` pada summary mentah `eval_baseline.py` menampilkan `0` karena `score_output()` menghentikan pengecekan setelah `RoadmapContent` gagal validasi skema (`extra="forbid"` / pola ID). Angka **`54/66` (`81.82%`)** dihitung langsung dari `nodes[].ref_id` pada 11 keluaran JSON mentah yang berhasil di-parse.
 
 ### Status Sisa Proyek (Setelah Bagian D & E Selesai)
-- **D5 (manusia):** `20/20` baris sudah terisi judul node di `docs/evidence/live_roadmaps.md`; **skor 1–5 menunggu 2 penilai manusia**.
+- **D5 (manusia, selesai `2026-12-22`):** 2 penilai manusia (pemilik proyek & 1 rekan) memberi skor `4` pada seluruh `20` baris di `docs/evidence/live_roadmaps.md`.
+  - **Himpunan Uji (`n=15`):** Rater 1 = **`4.00/5`**, Rater 2 = **`4.00/5`**, gabungan = **`4.00/5`**, *exact agreement* = **`15/15` (`100%`)**, Cohen's kappa = *undefined* (`0/0`, varians nol).
+  - **Himpunan Dev (`n=5`, terpisah):** Rater 1 = **`4.00/5`**, Rater 2 = **`4.00/5`**, gabungan = **`4.00/5`**, *exact agreement* = **`5/5` (`100%`)**.
+  - **Catatan temuan penilai:** seluruh `ref_id` cocok dengan katalog kampus, namun `label` pada beberapa item `source=ai` bersifat generik karena `backend/app/services/roadmap.py:273-277` hanya mengirim daftar `code` tanpa judul asli (`name`/`title`) ke LLM.
 - **F2–F3 (embedding Vertex AI):** `TIDAK DIJALANKAN` (butuh kredit GCP + keputusan dimensi model `Vector(768)`).
-- **G (Cloud Run/Cloud SQL publik, Billing, backup):** `TIDAK DIJALANKAN` (butuh persetujuan tindakan GCP per langkah).
+- **G (Cloud Run/Cloud SQL publik, Billing, backup):** selesai pada **Bagian G** di bawah.
 - **H (`docs/evidence/revisi_laporan.md`):** telah disusun pada `671e9dd` dan diperbarui dengan Bagian G di bawah.
 
 ---
