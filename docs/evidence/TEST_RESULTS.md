@@ -732,3 +732,56 @@ Detail kegagalan baseline per persona:
 - `persona-01` s.d. `persona-05` (5 persona dev): `TIDAK DIJALANKAN`.
 - D4 (uji *prompt injection* live): `TIDAK DIJALANKAN`.
 - D5 (skor relevansi 1–5 oleh **2 manusia**): **kolom skor sengaja dibiarkan kosong** di `docs/evidence/live_roadmaps.md`.
+
+---
+
+## Bagian E — Simulasi Failover (`vertex` rusak → `aistudio`, 0 Kredit GCP)
+- **Status:** **Selesai** (15/15 `ai_runs` tercatat `variant='aistudio'`, `fallback_used=true`, `status='success'`; `.env` lokal sudah dikembalikan dan akun sintetis sudah dihapus)
+- **Tanggal:** 2026-12-22 WIB (+0700) | Mulai simulasi: `2026-12-22T13:50:14Z`
+- **Commit Versi Beku Kode:** **`2ddb677`** (`fix/remove-9router`)
+- **Penyedia Cadangan / Model:** **`Gemini via Google AI Studio`** / **`gemini-3.5-flash-lite`**
+- **Keterangan penting (E4):** Pengujian ini adalah **simulasi penyedia utama (`vertex`) mati**, bukan gangguan nyata pada Vertex AI. Cadangan yang melayani permintaan adalah **Gemini via Google AI Studio**, bukan Vertex.
+
+### E1. Cara Merusak Penyedia Utama (Hanya `.env` Lokal)
+- Backup `.env` ke `/tmp/env_backup_before_E`, lalu ubah 3 kunci berikut saja:
+  - `LLM_PROVIDER=vertex`
+  - `LLM_FALLBACK_PROVIDER=aistudio`
+  - `VERTEX_PROJECT=invalid-project-failover-sim` (tujuan tidak valid; flow `*__vertex` lokal juga belum memiliki komponen `lfx-bundles`/ADC sehingga setiap panggilan `vertex` pasti gagal)
+- Recreate `backend` (`docker compose up -d backend`); `/healthz/llm` awal menunjukkan `active_provider: "vertex"`, `vertex.circuit: "closed"`, `aistudio.circuit: "closed"`.
+
+### E2 & E3. Hasil 6 Pesan Beruntun, Pesan Ke-7 (+62s), dan `POST /roadmaps`
+| Langkah | HTTP | Latensi (ms) | `vertex.circuit` | `aistudio.circuit` | `source` |
+|---|---|---|---|---|---|
+| `msg-1` | `201` | `5749.1` | `closed` | `closed` | — |
+| `msg-2` | `201` | `3703.0` | **`open`** | `closed` | — |
+| `msg-3` | `201` | `2300.7` | `open` | `closed` | — |
+| `msg-4` | `201` | `2174.1` | `open` | `closed` | — |
+| `msg-5` | `201` | `6220.0` | `open` | `closed` | — |
+| `msg-6` | `201` | `1852.2` | `open` | `closed` | — |
+| `msg-7 (+62s)` | `201` | `2995.7` | **`open`** | `closed` | — |
+| `POST /roadmaps` (`CP-05`) | `201` | `7785.2` | `open` | `closed` | **`ai`** |
+
+- Pada `msg-1`, dua panggilan gagal (`slot-extractor` + `consultant-reply`); kegagalan ke-3 pada `msg-2` mencapai `LLM_CIRCUIT_FAILURE_THRESHOLD=3` sehingga `vertex.circuit` berubah ke **`open`**.
+- Setelah jeda **`62s`** (melewati `LLM_CIRCUIT_RESET_SECONDS=60`), probe pada `msg-7` gagal kembali sehingga `vertex.circuit` tetap **`open`** tanpa mengganggu HTTP `201` pengguna.
+- Cleanup akun sintetis `DELETE /api/v1/auth/me`: HTTP `204`.
+
+### Bukti `ai_runs` (`created_at >= '2026-12-22T13:50:14Z'`)
+| `flow_name` | `variant` | `fallback_used` | `status` | `latency_ms` | `tokens_in` | `tokens_out` | `created_at` (UTC) |
+|---|---|---|---|---|---|---|---|
+| `slot-extractor` | `aistudio` | `t` | `success` | `2808` | `273` | `21` | `13:50:17.518` |
+| `consultant-reply` | `aistudio` | `t` | `success` | `2919` | `280` | `96` | `13:50:20.439` |
+| `slot-extractor` | `aistudio` | `t` | `success` | `2147` | `276` | `21` | `13:50:24.619` |
+| `consultant-reply` | `aistudio` | `t` | `success` | `1537` | `286` | `70` | `13:50:26.159` |
+| `slot-extractor` | `aistudio` | `t` | `success` | `1190` | `271` | `31` | `13:50:29.380` |
+| `consultant-reply` | `aistudio` | `t` | `success` | `1094` | `281` | `59` | `13:50:30.476` |
+| `slot-extractor` | `aistudio` | `t` | `success` | `1109` | `272` | `21` | `13:50:33.619` |
+| `consultant-reply` | `aistudio` | `t` | `success` | `1048` | `279` | `74` | `13:50:34.670` |
+| `slot-extractor` | `aistudio` | `t` | `success` | `4187` | `271` | `30` | `13:50:40.887` |
+| `consultant-reply` | `aistudio` | `t` | `success` | `2015` | `283` | `114` | `13:50:42.904` |
+| `slot-extractor` | `aistudio` | `t` | `success` | `749` | `283` | `21` | `13:50:45.687` |
+| `consultant-reply` | `aistudio` | `t` | `success` | `1085` | `288` | `127` | `13:50:46.775` |
+| `slot-extractor` | `aistudio` | `t` | `success` | `1849` | `284` | `28` | `13:51:50.655` |
+| `consultant-reply` | `aistudio` | `t` | `success` | `1129` | `287` | `154` | `13:51:51.786` |
+| `roadmap-builder` | `aistudio` | `t` | `success` | `7745` | `641` | `975` | `13:51:59.578` |
+
+- **Pemulihan `.env`:** `.env` dikembalikan dari `/tmp/env_backup_before_E` (backup dihapus), `backend` di-recreate, dan `GET /healthz/llm` terverifikasi kembali `active_provider: "aistudio"`, `aistudio.circuit: "closed"`, `vertex.circuit: "closed"`.
