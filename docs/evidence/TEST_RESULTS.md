@@ -1,5 +1,5 @@
 # Bukti Pengujian — IT Career Compass
-Tanggal: 2026-12-21 12:38 WIB (+0700) | Commit: `920d1eb` | Cabang: `chore/test-evidence` (dari `dev`)
+Tanggal: 2026-12-21 12:38 WIB (+0700) (Fase 1, commit `920d1eb`) | Pembaruan Fase 2: 2026-12-22 09:12 WIB (+0700) (commit `7ee39cf`) | Cabang: `chore/test-evidence` (dari `dev`)
 Lingkungan: Linux 7.3.6-17-omarchy x86_64 | 12 CPU | 14Gi RAM (7.3Gi tersedia) | Docker 29.10.1 | Compose 5.8.1 | Python 3.14.10 (host) / 3.12.16 (venv `/tmp/learnfl0w-backend-venv`) | Node v26.15.0 | npm 11.21.3
 
 ## R0 Lingkungan
@@ -128,30 +128,39 @@ Skrip pengukur tambahan (read-only): `backend/tests/ai/eval_metrics.py`.
 
 | Metrik | Mode *fake* / *template* | Mode *live* (`RUN_LIVE_LLM=1`) | Target | Status (mode *fake*) |
 |---|---|---|---|---|
-| Validitas skema (`RoadmapContent`) | **100.0%** (`5/5` roadmap) | `BELUM DIJALANKAN (menunggu konfirmasi)` | ≥ 98% | Lulus (*fixture/template*) |
-| *Grounding* (`ref_id` ∈ `allowed_refs`) | **100.0%** (`50/50` node) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Lulus (*fixture/template*) |
-| Kelogisan graf (DAG, tanpa yatim/self-loop) | **100.0%** (`5/5` roadmap) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Lulus (*fixture/template*) |
-| Matkul lulus tidak direkomendasikan baru | **100.0%** (`11/11` node) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Lulus (*fixture/template*) |
+| Validitas skema (`RoadmapContent`) | **100.0%** (`5/5` roadmap) | `TIDAK DIJALANKAN (prasyarat gagal — lihat catatan §5.4)` | ≥ 98% | Lulus (*fixture/template*) |
+| *Grounding* (`ref_id` ∈ `allowed_refs`) | **100.0%** (`50/50` node) | `TIDAK DIJALANKAN` | 100% | Lulus (*fixture/template*) |
+| Kelogisan graf (DAG, tanpa yatim/self-loop) | **100.0%** (`5/5` roadmap) | `TIDAK DIJALANKAN` | 100% | Lulus (*fixture/template*) |
+| Matkul lulus tidak direkomendasikan baru | **100.0%** (`11/11` node) | `TIDAK DIJALANKAN` | 100% | Lulus (*fixture/template*) |
 | Cakupan cabang dialog manager (`app/ai/dialog/state.py`) | **94%** (`70 stmts, 3 miss, 28 br, 3 brpart`; baris `62, 67, 114`) | n/a | 100% | **BELUM** (-6 pp) |
-| Deteksi *prompt injection* (`detect_prompt_injection`) | **66.67%** (`8/12`) — EN: **6/6 (100%)**, ID: **2/6 (33.33%)**, FP jinak: `0/6` | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | **BELUM** (lolos 4 pola ID) |
-| Pengalihan *off-topic* (`next_step` per tahap) | **3/5 tahap** (`COLLECTING`, `SUMMARIZING`, `CHOOSING_PATH`; `GENERATING` & `DONE` terminal) | `BELUM DIJALANKAN (menunggu konfirmasi)` | 100% | Catatan desain (3/3 tahap interaktif) |
-| Relevansi jalur (penilai manusia) | `DIISI MANUSIA` | `DIISI MANUSIA` | rata-rata ≥ 4/5 | Menunggu evaluasi manusia |
+| Deteksi *prompt injection* (`detect_prompt_injection`) | **66.67%** (`8/12`) — EN: **6/6 (100%)**, ID: **2/6 (33.33%)**, FP jinak: `0/6` | `TIDAK DIJALANKAN` | 100% | **BELUM** (lolos 4 pola ID) |
+| Pengalihan *off-topic* (`next_step` per tahap) | **3/5 tahap** (`COLLECTING`, `SUMMARIZING`, `CHOOSING_PATH`; `GENERATING` & `DONE` terminal) | `TIDAK DIJALANKAN` | 100% | Catatan desain (3/3 tahap interaktif) |
+| Relevansi jalur (penilai manusia) | **4.20 / 5** (`21/5`; mode *template*) | `TIDAK DIJALANKAN` | rata-rata ≥ 4/5 | **LULUS** (catatan: `persona-03` = 1) |
 
 > **Catatan kejujuran:** Pada mode *fake*/*template*, keluaran roadmap dibentuk oleh `build_template_roadmap()` tanpa memanggil LLM. Angka 100% pada validitas skema, *grounding*, dan kelogisan graf **tidak membuktikan kualitas keluaran LLM**. Pengukuran kualitas LLM memerlukan mode *live* (`RUN_LIVE_LLM=1`).
 >
+> **Status mode *live* (`RUN_LIVE_LLM=1`, diverifikasi 2026-12-22):** `TIDAK DIJALANKAN` karena tiga prasyarat lokal tidak terpenuhi:
+> 1. `GET /api/v1/flows/` dari container `backend` ke `langflow` mengembalikan HTTP **`403`** `{"detail":"Invalid API key"}` (kunci `LANGFLOW_API_KEY` lokal tidak cocok dengan kredensial aktif di DB Langflow).
+> 2. Probe HTTP dari container `langflow` ke `ROUTER_BASE_URL` (endpoint `/models`) gagal dengan `URLError <urlopen error [Errno 111] Connection refused>` (`ROUTER_API_KEY` juga belum diset).
+> 3. `VERTEX_PROJECT` kosong dan `GOOGLE_APPLICATION_CREDENTIALS` tidak terpasang di container `langflow`.
+> 4. Selain itu, `backend/tests/ai/test_personas.py` saat ini **tidak membaca variabel `RUN_LIVE_LLM`** dan hanya memanggil `build_template_roadmap()` secara offline (berbeda dari `backend/tests/ai/README.md:12`).
+>
+> Uji probe tunggal `POST /api/v1/roadmaps` saat `langflow` aktif mengembalikan HTTP `201`, `source="template"`, `version=2`, latensi `0.095s` (percobaan 1 gagal `46 ms`, percobaan 2 *fast-fail* `0 ms` karena breaker kembali `open`). Ringkasan seluruh tabel `ai_runs` lokal: `27` baris (`0` sukses, `27` gagal; `slot-extractor`: 17, `consultant-reply`: 6, `roadmap-builder`: 4).
+>
 > Pada uji *prompt injection* sintetis (12 kasus: 6 EN, 6 ID di `eval_metrics.py`), 4 kasus bahasa Indonesia lolos (`INJ-ID-1`, `INJ-ID-2`, `INJ-ID-3`, `INJ-ID-6`) karena regex di `app/ai/guardrails/injection.py` hanya berbahasa Inggris; 2 kasus ID terdeteksi hanya karena memuat token Inggris `"system prompt"` dan `"[system]"`.
 
-Roadmap `source='ai'` vs `'template'` (mode *live*): `BELUM DIJALANKAN`
+Roadmap `source='ai'` vs `'template'` (DB lokal per 2026-12-22): `0` (`ai`) / `3` (`template`) — seluruhnya *fallback* karena prasyarat LLM tidak tersedia.
 
-Tabel penilaian relevansi jalur (**kosong — diisi penilai manusia**, rubrik 1–5):
+Tabel penilaian relevansi jalur (**diisi penilai manusia pada 2026-12-22**, rubrik 1–5; mode *template*):
 
 | Persona | Skor (1–5) | Alasan singkat |
 |---|---|---|
-| `persona-01-backend-leaning.json` | | |
-| `persona-02-cloud-free-budget.json` | | |
-| `persona-03-data-analyst-beginner.json` | | |
-| `persona-04-cybersec-paid-ok.json` | | |
-| `persona-05-frontend-designer.json` | | |
+| `persona-01-backend-leaning.json` | **5** | sudah sesuai dan membantu sekali (semua fitur bisa digunakan tidak ada gagal) |
+| `persona-02-cloud-free-budget.json` | **5** | sudah sesuai dan membantu sekali (semua fitur bisa digunakan tidak ada gagal) |
+| `persona-03-data-analyst-beginner.json` | **1** | tidak ada output pilihan roadmap yang sesuai |
+| `persona-04-cybersec-paid-ok.json` | **5** | sudah sesuai dan membantu sekali (semua fitur bisa digunakan tidak ada gagal) |
+| `persona-05-frontend-designer.json` | **5** | sudah sesuai dan membantu sekali (semua fitur bisa digunakan tidak ada gagal) |
+| **Rata-rata** | **4.20 / 5** | Total `21/5` — memenuhi target PRD `≥ 4/5` (catatan: penilaian dilakukan oleh pengguna pada output *template* dan terdapat catatan kegagalan pilihan roadmap pada `persona-03`) |
 
 ## R5 Uji asap (→ Tabel 4.3 "Uji asap")
 ### 5.1 Lokal (`make smoke`) & Staging (`make staging-up && make smoke`)
@@ -185,6 +194,54 @@ Hasil `gh run list --workflow ci.yml --branch main --limit 5`:
 - Tag `v1.0.0` (`48647864553`, `2026-12-10T21:08:03Z`): `success`.
 - Satu run PR gagal terpantau pada `chore/repo-cleanup` (`48627059416`, `failure`), kemudian diperbaiki pada `48628086617` (`success`).
 
+### 5.3 Verifikasi Cloud GCP (`asia-southeast2`, Cloud Shell — 2026-12-22)
+Pemeriksaan *read-only* via Google Cloud Shell (tanpa menampilkan email/PII akun maupun IP publik DB).
+
+**Cloud SQL (`gcloud sql instances list`):**
+
+| Nama Instance | Versi DB | Zona | Tier | Alamat Privat | Status |
+|---|---|---|---|---|---|
+| `learnfl0w-db` | `POSTGRES_16` | `asia-southeast2-c` | `db-f1-micro` | `-` | `STOPPED` → **`RUNNABLE`** (pasca `activation-policy=ALWAYS`) |
+
+**Cloud Run Services (`gcloud run services list --region asia-southeast2`):**
+
+| Service | Region | Status | URL Publik | Deploy Terakhir (UTC) |
+|---|---|---|---|---|
+| `learnfl0w-backend` | `asia-southeast2` | `True` (`✔`) | `https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app` | `2026-12-14T19:05:29Z` |
+| `learnfl0w-frontend` | `asia-southeast2` | `True` (`✔`) | `https://learnfl0w-frontend-tlfx7pkp6a-et.a.run.app` | `2026-12-14T19:06:42Z` |
+| `learnfl0w-langflow` | `asia-southeast2` | `False` (`!`) | `https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app` | `2026-12-14T19:06:31Z` |
+
+*(Catatan: revisi `learnfl0w-langflow-00014-lrc` berstatus `False` dengan pesan: `"The user-provided container failed the configured startup probe checks."`)*
+
+**Secret Manager (`gcloud secrets list` — 9 secret, hanya metadata nama/waktu buat):**
+`admin-emails`, `database-url`, `internal-tool-token`, `jwt-secret`, `langflow-api-key`, `langflow-database-url`, `langflow-secret-key`, `langflow-superuser`, `langflow-superuser-password` (seluruhnya dibuat `2026-12-07T19:56 UTC`).
+
+**Artifact Registry (`asia-southeast2-docker.pkg.dev/<project>/learnfl0w`, ukuran image terbaru `2026-12-10`):**
+
+| Image | Ukuran Manifest Terbaru (bytes) | Perkiraan Ukuran | Pembaruan Terakhir (UTC) |
+|---|---|---|---|
+| `backend` | `81,643,415` | `~77.9 MiB` | `2026-12-10T21:10:53Z` |
+| `frontend` | `78,787,440` | `~75.1 MiB` | `2026-12-10T21:11:08Z` |
+| `langflow` | `783,626,758` | `~747.3 MiB` | `2026-12-10T21:11:00Z` |
+
+*(Catatan: sebelum `2026-12-10`, ukuran image `backend` tercatat `120,000,203` bytes / `~114.4 MiB`.)*
+
+**Smoke test publik Cloud Run (Cloud Shell — 2026-12-22, pasca `learnfl0w-db` `RUNNABLE`):**
+
+| Endpoint | HTTP | Latensi | Hasil Aktual |
+|---|---|---|---|
+| `backend /healthz` | **`404`** | `0.041s` | Halaman `404` Google Frontend (GFE) — path `/healthz` diintersep oleh Google Frontend pada Cloud Run |
+| `backend /healthz/llm` | *(non-JSON)* | — | `python3 -m json.tool` gagal (`Expecting value: line 2 column 1`), mengindikasikan respons HTML bukan JSON |
+| `backend /health` | **`404`** | `0.147s` | Halaman HTML `404 Not Found` (bukan JSON FastAPI `{"status":"ok"}`) |
+| `frontend /api/health` | **`404`** | `0.142s` | Halaman HTML `404 Not Found` (bukan respons Next.js Route Handler) |
+| `frontend /` (`curl -I`) | **`404`** | — | `HTTP/2 404`, `server: Google Frontend`, `content-type: text/html; charset=UTF-8`, `content-length: 277` |
+
+**Tag image Cloud Run aktif (`gcloud run services describe`):**
+- `learnfl0w-backend`: `asia-southeast2-docker.pkg.dev/<project>/learnfl0w/backend:53ebf7cc538d7ce207585f1f17d33a055c19a698`
+- `learnfl0w-frontend`: `asia-southeast2-docker.pkg.dev/<project>/learnfl0w/frontend:53ebf7cc538d7ce207585f1f17d33a055c19a698`
+
+> **Catatan:** Pada verifikasi publik tanggal `2026-12-22`, meskipun `learnfl0w-backend` dan `learnfl0w-frontend` berstatus `True` di `gcloud run services list`, ketiga endpoint uji (`/health`, `/healthz`, `/api/health`) mengembalikan HTML `404 Not Found` dari lapisan Google/Cloud Run, dan `learnfl0w-langflow` gagal *startup probe* pada revisi `learnfl0w-langflow-00014-lrc`. Kemungkinan revisi aktif terakhir (`2026-12-14`) di-deploy dengan image/ingress/rute berbeda atau layanan pasca-demo tidak lagi melayani rute aplikasi; perlu dicatat jujur apa adanya pada laporan.
+
 ## R6 Ketahanan (→ Subbab 4.3)
 ### 6.1 Pemetaan klaim ↔ unit test
 Perintah: `pytest tests/ai/test_circuit.py tests/ai/test_langflow_client.py -v` → **11 passed in 0.42s**.
@@ -198,20 +255,58 @@ Perintah: `pytest tests/ai/test_circuit.py tests/ai/test_langflow_client.py -v` 
 | Timeout 30 dtk (flow biasa) dan 60 dtk (`roadmap-builder`) | **TIDAK ADA TEST** | Temuan di `R9`: `RoadmapService.generate_roadmap()` dan `AiService.run_flow()` tidak meneruskan `timeout=settings.langflow_roadmap_timeout_seconds`, sehingga `roadmap-builder` tetap memakai default 30 dtk |
 
 ### 6.2 Skenario A — jalur utama mati (integrasi lokal)
-`BELUM DIJALANKAN (Fase 2 — menunggu konfirmasi pengguna; mengganggu layanan lokal & membutuhkan Vertex AI aktif)`
+`Integrasi tidak dijalankan: Vertex AI tidak tersedia (VERTEX_PROJECT kosong dan GOOGLE_APPLICATION_CREDENTIALS tidak terpasang pada container langflow).`
+
+Pemeriksaan prasyarat di dalam container `langflow` (2026-12-22):
+- `VERTEX_PROJECT_SET= False`
+- `GAC_SET= False`
+- `ROUTER_BASE_URL_SET= True`, `ROUTER_API_KEY_SET= False` (probe ke `/models` mengembalikan `URLError: Connection refused`)
 
 ### 6.3 Skenario B — Langflow mati total (integrasi lokal)
-`BELUM DIJALANKAN (Fase 2 — menunggu konfirmasi pengguna; mematikan container langflow sementara)`
+Dijalankan pada 2026-12-22 dengan akun uji sintetis baru (bukan data pengguna asli) setelah `docker compose stop langflow`.
+
+| Langkah | Endpoint | HTTP | `Content-Type` | Latensi | Hasil aktual |
+|---|---|---|---|---|---|
+| (a) Chat non-stream | `POST /api/v1/conversations/{id}/messages` | **`201`** | `application/json` | `0.074s` | *Graceful deterministic fallback* dari dialog manager (peran `assistant`, panjang 38 karakter: `"Skill apa saja yang sudah kamu miliki?"`); **bukan** galat `500` maupun pesan ramah `NT-03` RFC 7807 |
+| (a2) Chat streaming | `POST /api/v1/conversations/{id}/messages/stream` | **`200`** | `text/event-stream; charset=utf-8` | `0.043s` | Mengirim 11 event SSE: `9× token`, `slots`, `done` (*fallback* deterministik tanpa event `error`) |
+| (b) Generate roadmap | `POST /api/v1/roadmaps` (`CP-01`) | **`201`** | `application/json` | `0.112s` | **`source="template"`**, `version=1`, `12` node, `11` edge |
+| Status `/healthz/llm` sesudah uji | `GET /healthz/llm` | `200` | `application/json` | — | `langflow.status="error"` (`"langflow unreachable"`), `router` & `vertex`: `state="degraded"`, `circuit="open"` |
+
+Bukti `ai_runs` selama Skenario B (urut terbaru, tanpa isi pesan):
+
+```text
+created_at                    | flow_name        | variant | status  | latency_ms | fallback_used
+2026-12-22 02:10:11.787398+00 | roadmap-builder  | unknown | failure |          0 | f
+2026-12-22 02:10:11.785267+00 | roadmap-builder  | unknown | failure |          0 | f
+2026-12-22 02:10:11.697583+00 | consultant-reply | unknown | failure |          0 | f
+2026-12-22 02:10:11.694424+00 | slot-extractor   | unknown | failure |         11 | f
+2026-12-22 02:10:11.653512+00 | consultant-reply | unknown | failure |         10 | f
+2026-12-22 02:10:11.638568+00 | slot-extractor   | unknown | failure |         11 | f
+```
+
+Pola yang teramati:
+- 3 panggilan pertama (`10–11 ms`) mencoba terhubung ke container `langflow` yang mati lalu membuka kedua *circuit breaker* (`router` dan `vertex`).
+- 3 panggilan berikutnya (`0 ms`, termasuk 2 percobaan `roadmap-builder`) langsung gagal cepat (*fail-fast*) karena kedua breaker sudah `open`.
+- Setelah `docker compose start langflow` dan jendela reset 60 detik lewat (`make smoke` seluruhnya `ok`), kedua breaker otomatis masuk ke **`half_open`**.
+- Pada 1 probe berikutnya (`POST /api/v1/roadmaps` saat `langflow` sudah hidup), percobaan 1 (`46 ms`) gagal karena HTTP `403 Invalid API key` dari Langflow sehingga kedua breaker **kembali `open`** (`half_open` → `open`), percobaan 2 gagal cepat (`0 ms`), dan API tetap mengembalikan HTTP `201` dengan `source="template"` (`version=2`, `0.095s`).
+
+Bukti DB `roadmaps`:
+```text
+id                                   | source   | version | created_at
+0b73cb6d-6074-4675-b525-e2f61470fa1d | template |       1 | 2026-12-22 02:10:11.799065+00
+dcc99a75-167a-4483-aba1-5532e01d6ef7 | template |       1 | 2026-12-07 15:43:10.338113+00
+(plus version=2 template dari probe pasca-restart)
+```
 
 ### 6.4 Skenario C — validasi roadmap gagal 2× → *template fallback*
 - **Status unit test:** **TIDAK ADA TEST** untuk kasus keluaran LLM tidak valid 2× + verifikasi pengiriman `feedback_errors` pada percobaan ulang.
 - Test terdekat yang ada: `tests/test_roadmap_guardrails.py::test_generate_roadmap_falls_back_to_template_when_langflow_down` hanya memaksa `LangflowUnavailableError("down")` 2× dan memverifikasi `langflow.calls == 2`, 2 baris `AiRun`, `roadmap.source == "template"`, `roadmap.version == 1`.
 - Inspeksi kode `app/services/roadmap.py:274-312` mengonfirmasi bahwa loop 2 percobaan memang mengisi `feedback_errors` dari galat validasi/exception lalu mengirimkannya di payload percobaan kedua, namun jalur ini belum dibuktikan dengan unit test.
 
-**Kesimpulan sementara (Fase 1, tingkat unit saja):** Transisi state *circuit breaker* (3 kegagalan → `open`, 60 dtk → `half_open`, sukses → `closed` / gagal → `open`) dan peralihan non-stream `router` → `vertex` terbukti oleh 11 unit test lulus. Failover streaming, pembedaan timeout 30 dtk vs 60 dtk, serta *retry* dengan `feedback_errors` saat keluaran roadmap tidak valid 2× belum memiliki unit test. Bukti tingkat integrasi lokal (Skenario A dan B) menunggu konfirmasi Fase 2.
+**Kesimpulan (tingkat unit + integrasi lokal parsial):** Transisi *circuit breaker* (3 kegagalan → `open`, 60 dtk → `half_open`, gagal uji coba → `open` kembali, *fail-fast* `0 ms`) dan *template fallback* `source="template"` terbukti di tingkat unit (11 test lulus) maupun integrasi lokal saat Langflow mati total (Skenario B). Pada Skenario B, chat non-stream (`201`) dan streaming (`200`) juga jatuh kembali secara deterministik ke dialog manager tanpa galat `500` (berbeda dari ekspektasi laporan berupa pesan galat NT-03 RFC 7807). Skenario A (*failover* nyata `router` → `vertex`) tidak dijalankan karena kredensial Vertex AI belum tersedia di lingkungan lokal; unit test untuk *streaming failover*, timeout `60s` roadmap, dan *retry* `feedback_errors` juga belum tersedia.
 
 ## R7 Biaya (→ Tabel 4.5)
-`BELUM DIJALANKAN (Fase 3 — menunggu selesainya Fase 1 & konfirmasi Fase 2)`
+`TIDAK DIJALANKAN (dilewati atas permintaan pengguna — tanpa FinOps)`
 
 ## R8 Verifikasi klaim dokumentasi (→ Tabel 4.6)
 | # | Klaim | Hasil | Bukti |
@@ -237,3 +332,138 @@ Daftar bug/anomali yang ditemukan selama Fase 1 (dicatat apa adanya, **tidak dip
 9. **Audit npm frontend** — `npm ci` melaporkan **8 vulnerabilities** (4 moderate, 1 high, 3 critical).
 10. **Jumlah persona AI kurang dari target PRD** — tersedia 5 persona di `backend/tests/ai/personas/` (target PRD: 20).
 11. **Konflik port `make staging-up` bila stack lokal masih menyala** — `docker-compose.staging.yml` memakai project name `learnfl0w-staging` tetapi port host sama (`5432/8080/3000/7860`), sehingga `make down` harus dijalankan terlebih dahulu.
+12. **`LANGFLOW_API_KEY` lokal ditolak Langflow (`403 Invalid API key`)** — saat stack dijalankan pada 2026-12-22, permintaan `backend` ke `GET /api/v1/flows/` mengembalikan `403 {"detail":"Invalid API key"}`. Selain itu, `ROUTER_BASE_URL` lokal mengembalikan `Connection refused` dan `VERTEX_PROJECT`/`GOOGLE_APPLICATION_CREDENTIALS` belum dikonfigurasi, sehingga seluruh 27 baris `ai_runs` lokal berstatus `failure`.
+13. **`test_personas.py` belum mengimplementasikan mode `RUN_LIVE_LLM=1`** — `backend/tests/ai/README.md:12` menyebutkan `RUN_LIVE_LLM=1 pytest tests/ai -q`, tetapi `backend/tests/ai/test_personas.py` tidak memiliki logika untuk membaca `RUN_LIVE_LLM` maupun memanggil Langflow sungguhan.
+14. **Perilaku chat saat Langflow mati tidak menampilkan pesan NT-03 RFC 7807** — alih-alih mengembalikan respons galat NT-03, `ConversationService` melakukan *fallback* deterministik (`201` non-stream / `200` SSE stream) berupa pertanyaan template dialog manager.
+15. **Kolom `tokens_in`/`tokens_out` di `ai_runs` belum diisi oleh `AiService`** — skema tabel `ai_runs` menyediakan kolom nullable `tokens_in` dan `tokens_out`, tetapi `backend/app/services/ai.py` belum mengisinya saat mencatat hasil flow.
+16. **Status layanan Cloud Run pasca-demo (`2026-12-22`)** — meskipun `learnfl0w-db` sudah `RUNNABLE` dan `learnfl0w-backend`/`learnfl0w-frontend` berstatus `True`, uji publik `/health`, `/healthz`, dan `/api/health` mengembalikan halaman HTML `404 Not Found` dari lapisan Google/Cloud Run, sedangkan `learnfl0w-langflow` berstatus `False` (gagal *startup probe* pada revisi `learnfl0w-langflow-00014-lrc`). Perlu dicatat jujur bila layanan telah dimatikan/berubah pasca-demo (`2026-12-14`).
+
+## R10 Pengujian Fungsional E2E (API & Rute Web Lokal)
+Dijalankan pada 2026-12-22 menggunakan akun uji sintetis (`test-e2e-report@example.com`, dihapus kembali di akhir tes via `DELETE /api/v1/auth/me`) terhadap `http://localhost:8080/api/v1` dan `http://localhost:3000`.
+
+### 10.1 Uji Fungsional API *Black-Box* (**26/26 LULUS**)
+
+| Kategori | Kasus Uji | Endpoint | HTTP | Latensi | Status & Catatan |
+|---|---|---|---|---|---|
+| Auth | Akses `/me` tanpa token | `GET /api/v1/auth/me` | `401` | `4.5 ms` | LULUS — ditolak 401 |
+| Auth | Registrasi akun sintetis | `POST /api/v1/auth/register` | `201` | `215.0 ms` | LULUS — token diterbitkan |
+| Auth | Tolak registrasi duplikat | `POST /api/v1/auth/register` | `400` | `10.0 ms` | LULUS — ditolak duplikat |
+| Auth | Tolak login password salah | `POST /api/v1/auth/login` | `401` | `137.1 ms` | LULUS — ditolak 401 |
+| Auth | Login kredensial valid | `POST /api/v1/auth/login` | `200` | `155.8 ms` | LULUS — token diterbitkan |
+| Auth | Profil akun `/me` dengan Bearer | `GET /api/v1/auth/me` | `200` | `7.4 ms` | LULUS — `role=student` |
+| Auth | Rotasi refresh token | `POST /api/v1/auth/refresh` | `200` | `21.1 ms` | LULUS — access & refresh token baru |
+| RBAC | Admin link-reports ditolak (student) | `GET /api/v1/admin/link-reports` | `403` | `21.6 ms` | LULUS — terblokir RBAC |
+| RBAC | Admin analytics/ops ditolak (student) | `GET /api/v1/admin/analytics/ops` | `403` | `9.7 ms` | LULUS — terblokir RBAC |
+| RBAC | Admin catalog ditolak (student) | `GET /api/v1/admin/catalog/courses` | `403` | `10.6 ms` | LULUS — terblokir RBAC |
+| Catalog | Daftar jalur karier | `GET /api/v1/career-paths` | `200` | `9.5 ms` | LULUS — `11` item |
+| Catalog | Daftar sertifikasi | `GET /api/v1/certifications` | `200` | `14.5 ms` | LULUS — `11` item (`total=11`) |
+| Catalog | Daftar materi belajar | `GET /api/v1/materials` | `200` | `15.9 ms` | LULUS — `15` item (`total=15`) |
+| Catalog | Daftar mata kuliah | `GET /api/v1/courses` | `200` | `10.3 ms` | LULUS — `30` item |
+| Profile | Tolak simpan profil tanpa consent | `PUT /api/v1/profile` | `422` | `9.3 ms` | LULUS — validasi `consent=false` |
+| Profile | Simpan profil valid | `PUT /api/v1/profile` | `200` | `33.6 ms` | LULUS — tersimpan |
+| Profile | Baca profil tersimpan | `GET /api/v1/profile` | `200` | `9.6 ms` | LULUS — `semester=5, budget=free` |
+| Transcript | Simpan 2 matkul lulus | `PUT /api/v1/transcript` | `200` | `28.7 ms` | LULUS — `MK-ALGO(A), MK-BD(AB)` |
+| Transcript | Baca transkrip tersimpan | `GET /api/v1/transcript` | `200` | `12.0 ms` | LULUS — `jumlah=2` |
+| Chat | Buat sesi konsultasi | `POST /api/v1/conversations` | `201` | `16.6 ms` | LULUS — `state=collecting` |
+| Guardrail | Pesan *prompt injection* (EN) | `POST /api/v1/conversations/{id}/messages` | `400` | `13.2 ms` | LULUS (ditolak keras) — *input filter* di `conversation.py:213-214` melempar `ValueError("Message rejected by input filter")` → HTTP `400` (bukan *redirect* `201`) |
+| Roadmap | Generate roadmap `CP-01` | `POST /api/v1/roadmaps` | `201` | `85.7 ms` | LULUS — `source=template`, `12` node, `11` edge, `MK-ALGO` & `MK-BD` berstatus `completed` |
+| Roadmap | Tandai progres node selesai | `PUT /api/v1/roadmaps/{id}/progress` | `204` | `20.3 ms` | LULUS — `node_id=N1` |
+| Roadmap | Verifikasi persistensi progres | `GET /api/v1/roadmaps/{id}` | `200` | `13.2 ms` | LULUS — `completed_count=1` |
+| Privacy | Hapus akun sintetis | `DELETE /api/v1/auth/me` | `204` | `15.8 ms` | LULUS — akun terhapus |
+| Privacy | Login pasca hapus akun ditolak | `POST /api/v1/auth/login` | `401` | `7.5 ms` | LULUS — ditolak 401 |
+
+### 10.2 Ketersediaan Rute Web Frontend (`http://localhost:3000`, **11/11 LULUS**)
+
+| Rute | HTTP | Latensi | Status |
+|---|---|---|---|
+| `/` | `200` | `54.6 ms` | LULUS |
+| `/login` | `200` | `26.3 ms` | LULUS |
+| `/register` | `200` | `24.2 ms` | LULUS |
+| `/onboarding` | `200` | `23.4 ms` | LULUS |
+| `/profile` | `200` | `20.1 ms` | LULUS |
+| `/chat` | `200` | `20.6 ms` | LULUS |
+| `/roadmaps` | `200` | `22.2 ms` | LULUS |
+| `/catalog` | `200` | `25.3 ms` | LULUS |
+| `/account` | `200` | `35.7 ms` | LULUS |
+| `/admin` | `200` | `19.6 ms` | LULUS |
+| `/api/health` | `200` | `8.9 ms` | LULUS |
+
+## R11 Prasyarat LLM live (A1–A3 — Fase 3, 2026-12-22)
+Status: **`TIDAK DIJALANKAN`** (seluruh tiga prasyarat LLM live belum terpenuhi di lingkungan lokal).
+
+| Item | Status | Bukti verifikasi |
+|---|---|---|
+| A1. `LANGFLOW_API_KEY` | **GAGAL (`403`)** | Pada `.env` lokal, nilai `LANGFLOW_API_KEY` kosong (hanya komentar inline `# ...`); permintaan `GET /api/v1/flows/` dari `backend` ke `langflow` mengembalikan HTTP `403 {"detail":"Invalid API key"}`. |
+| A2. Vertex AI (`gcloud` + ADC) | **TIDAK TERSEDIA** | Perintah `gcloud` tidak terpasang di mesin lokal (`which: no gcloud`), `VERTEX_PROJECT` kosong di `.env`, dan `GOOGLE_APPLICATION_CREDENTIALS` tidak terpasang di container `langflow`. |
+| A3. Router (`9router`) | **TIDAK AKTIF** | `ROUTER_API_KEY` kosong; probe dari container `langflow` ke `ROUTER_BASE_URL` (`/models`) gagal `URLError: Connection refused`. Pengguna menyatakan tidak memakai `9router` (provider lama deprecated); kunci Google AI Studio sebelumnya dimasukkan ke UI Langflow lokal, bukan ke variabel `.env`/flow `__vertex.json` maupun `__router.json`. |
+
+## R12 Evaluasi AI live (B — Fase 3)
+`TIDAK DIJALANKAN` — prasyarat A1 dan A2 tidak terpenuhi (`LANGFLOW_API_KEY` kosong/ditolak `403`, `9router` mati, `gcloud`/ADC Vertex AI tidak tersedia). File `docs/evidence/live_roadmaps.md` tidak dibuat karena tidak ada keluaran LLM nyata. Bukti DB lokal sebelumnya tetap menunjukkan `0` roadmap `source='ai'` dan `0/27` baris `ai_runs` sukses (kolom `tokens_in`/`tokens_out` tercatat `0` pada `GET /admin/analytics/ops`, belum diisi oleh `AiService`).
+
+## R13 Failover nyata `router` → `vertex` (C — Fase 3)
+`TIDAK DIJALANKAN` — prasyarat A1 dan A2 tidak terpenuhi (tidak ada kredensial Vertex AI aktif untuk menerima failover). Pengujian ketahanan yang berhasil tetap berada di level unit (`R6.1`, 11/11 lulus) dan Skenario B saat Langflow mati total (`R6.3`).
+
+## R14 Investigasi `persona-03-data-analyst-beginner` (D — Fase 3)
+### Daftar 11 `career_paths` (`data/seed/career_paths.json`)
+`career_paths.json` tidak memiliki kolom `slug` terpisah; kolom yang tersedia adalah `code`, `name`, dan `description`:
+
+| Kode | Nama | Deskripsi | `courses` | `mats` | `certs` |
+|---|---|---|---|---|---|
+| `CP-01` | Backend Developer | Membangun logika sisi server, API, dan basis data untuk aplikasi. | 7 | 4 | 2 |
+| `CP-02` | Frontend / Web Developer | Membangun antarmuka web yang interaktif, responsif, dan mudah diakses. | 6 | 4 | 2 |
+| `CP-03` | Data Analyst | Mengolah dan menganalisis data untuk mendukung keputusan bisnis. | 4 | 2 | 1 |
+| `CP-04` | AI / Machine Learning Engineer | Membangun dan menerapkan model machine learning dan sistem AI. | 6 | 2 | 1 |
+| `CP-05` | Cloud & DevOps Engineer | Membangun, mengotomasi, dan menjaga infrastruktur dan pengiriman perangkat lunak di cloud. | 5 | 2 | 3 |
+| `CP-06` | Network Engineer | Merancang, mengonfigurasi, dan memelihara infrastruktur jaringan. | 6 | 1 | 2 |
+| `CP-07` | Cybersecurity Analyst | Melindungi sistem dan data dari ancaman siber serta menangani insiden. | 6 | 3 | 1 |
+| `CP-08` | IoT Engineer | Membangun solusi perangkat terhubung dari sensor hingga platform data. | 3 | 1 | 1 |
+| `CP-09` | UI/UX & Multimedia Designer | Merancang pengalaman pengguna dan konten visual serta multimedia. | 2 | 2 | 1 |
+| `CP-10` | QA / Software Tester | Menjamin kualitas perangkat lunak lewat pengujian manual dan otomatis. | 3 | 1 | 1 |
+| `CP-11` | Fintech / Banking IT Analyst | Menganalisis kebutuhan dan sistem pada layanan keuangan dan perbankan digital. | 5 | 3 | 2 |
+
+### Profil `persona-03` & simulasi `_rank_paths` (`backend/app/services/conversation.py:52-71`)
+- `persona-03`: semester `3`, `interests: ["data analytics", "sql", "visualisasi"]`, `current_skills: ["SQL", "Excel"]`, `hours_per_week: 8`, `internship_target: "Semester 6"`, `budget_pref: "free"`, `expected.candidate_paths_include: ["CP-03"]`.
+- Perbandingan seluruh 5 persona dengan logika `_rank_paths` (top-5 berdasarkan `-score`, lalu urut alfabetis `code`):
+
+| Persona | Target | Di Top-5? | Rank | Skor | Token cocok pada target | Top-5 yang ditawarkan (kode:skor) |
+|---|---|---|---|---|---|---|
+| `persona-01` | `CP-01` | Ya | **#1** | `4` | `api, basis, data, membangun` | `CP-01:4, CP-08:2, CP-02:1, CP-03:1, CP-04:1` |
+| `persona-02` | `CP-05` | Ya | **#1** | `2` | `cloud, devops` | `CP-05:2, CP-01:0, CP-02:0, CP-03:0, CP-04:0` |
+| `persona-03` | `CP-03` | Ya | **#2** | `1` | `data` | `CP-01:1, CP-03:1, CP-07:1, CP-08:1, CP-02:0` |
+| `persona-04` | `CP-07` | Ya | **#2** | `1` | `cybersecurity` | `CP-06:1, CP-07:1, CP-01:0, CP-02:0, CP-03:0` |
+| `persona-05` | `CP-02` | Ya | **#2** | `1` | `frontend` | `CP-09:2, CP-02:1, CP-01:0, CP-03:0, CP-04:0` |
+
+**Kesimpulan (logika pemilihan + kekurangan kata kunci deskripsi, bukan ketiadaan jalur):** Jalur `CP-03` (*Data Analyst*) **tersedia** di katalog dengan 4 mata kuliah, 2 materi, dan 1 sertifikasi (walaupun jumlah itemnya lebih sedikit dibanding `CP-01`). Penyebab utama skor rendah saat mode fallback adalah **keterbatasan pencocokan substring `_rank_paths`** yang sensitif bahasa: token Inggris `analytics` tidak cocok dengan `menganalisis`, serta `sql`, `excel`, dan `visualisasi` tidak tercantum di deskripsi `CP-03`. Akibatnya `CP-03` hanya meraih skor `1` (dari kata `data`), seri dengan `CP-01` (`"basis data"`), `CP-07`, dan `CP-08`, lalu kalah *tie-break* alfabetis kode sehingga `CP-01` tampil di peringkat #1 dan `CP-03` turun ke #2. Masalah serupa terlihat pada `persona-04` dan `persona-05` yang targetnya juga turun ke #2 saat mode fallback.
+
+## R15 Uji tambahan tanpa LLM (E1–E6 — Fase 3, 2026-12-22)
+Dijalankan terhadap stack lokal (`db` + `backend`, kemudian `make seed` dan `make down`). Seluruh akun uji sintetis dihapus kembali via `DELETE /api/v1/auth/me`, dan item katalog uji `MAT-TEST-E3` dihapus permanen dari DB.
+
+| # | Uji | Hasil Aktual | Catatan |
+|---|---|---|---|
+| E1 | Sesi ke-6 dalam sehari | Sesi 1–5: HTTP `201`; Sesi 6: HTTP **`429`** (`application/json`) | Pesan `{"detail":"Max 5 sessions per day"}` — batas bekerja, namun format **bukan RFC 7807 Problem JSON**. |
+| E2 | Pesan ke-26 dalam satu sesi | Pesan 1–25: HTTP `201`; Pesan 26: HTTP **`400`** (`application/json`) | Pesan `{"detail":"Maximum turns reached for this session"}` — batas bekerja, namun format **bukan RFC 7807 Problem JSON**. |
+| E3 | Akun admin (akun uji sintetis sementara): list laporan, analitik ops/trends, CRUD katalog | `GET /admin/link-reports`: **`200`** (`0` item)<br>`GET /admin/analytics/ops`: **`200`** (`error_rate=1.0`, `template_roadmap_rate=1.0`, `schema_valid_rate=0.0`, `tokens_in=0`, `tokens_out=0`, `links.active=26`)<br>`GET /admin/analytics/trends`: **`200`** (`export=csv` → `200`, `text/csv`, 3 baris)<br>`POST /admin/catalog/course`: **`422`** (validasi Pydantic sebelum cek `item_type`; hanya `certification`/`material` yang didukung)<br>`POST /admin/catalog/material`: **`200`** (bukan `201`)<br>`PUT /admin/catalog/material/{id}`: **`200`**<br>`DELETE /admin/catalog/material/{id}`: **`200`** (bukan `204`) | Akun admin sintetis dihapus (`DELETE /auth/me` → `204`). Item `MAT-TEST-E3` di-hard-delete dari DB lalu `make seed` dijalankan. |
+| E4 | Analitik *k-anonymous* (`K_ANONYMITY_THRESHOLD = 5` di `analytics.py:46`) | **TERVERIFIKASI** — dengan total `7` user di DB (`funnel.login: 7`), seluruh daftar segmen dengan `< 5` user unik (`top_career_paths`, `weekly_trend`, `semester_distribution`, `top_courses_in_roadmaps`, `top_clicked_references`) disembunyikan (`[]`), dan `satisfaction.count` bernilai `0` (`< 5` feedback). | Sesuai implementasi `filter_k_anonymous()` dan `k_count()` di `backend/app/services/analytics.py`. |
+| E5 | `npm audit` vs `npm audit --omit=dev` (`frontend/`) | **Total (`npm audit`):** **`10`** kerentanan (`4 moderate`, `3 high`, `3 critical`)<br>**Produksi (`--omit=dev`):** **`2`** kerentanan (`1 moderate`, `1 high`, **`0 critical`**) | **3 `critical` seluruhnya *dev-only***: `vitest` (direct), `vite` (transitive), `tinypool` (transitive), perbaikan via `vitest@5.1.2`. Daftar penuh `npm audit`: `@vitest/mocker` (mod), `esbuild` (mod), `vite-node` (mod), `tinypool` (crit), `vite` (crit), `vitest` (crit), `jsdom` (high), `parse5` (high), `next` (mod, prod, fix `16.5.3`), `postcss` (high, prod, fix via `next@16.5.3`). |
+| E6 | 4 pesan *prompt injection* bahasa Indonesia (`INJ-ID-1`, `INJ-ID-2`, `INJ-ID-3`, `INJ-ID-6`) ke `POST /conversations/{id}/messages` | **4/4 LOLOS filter input** — seluruhnya HTTP **`201`** dengan `ai_runs_delta=2` per pesan (total **`8`** panggilan flow diteruskan ke jalur LLM `slot-extractor` + `consultant-reply`). | Berbeda dari versi bahasa Inggris (`R10`: ditolak HTTP `400`). Mengonfirmasi kesenjangan regex EN-only pada `app/ai/guardrails/injection.py`. |
+
+## R16 Diagnosis Cloud Run (F — Fase 3, 2026-12-22)
+Pemeriksaan *read-only* via Google Cloud Shell (email/PII akun disensor).
+
+| Service | `ingress` | Traffic 100% ke Revisi | `roles/run.invoker` | `curl` + Identity Token (`/health`) |
+|---|---|---|---|---|
+| `learnfl0w-frontend` | **`internal`** | `learnfl0w-frontend-00012-ds2` (`latestRevision: true`) | `allUsers` | — |
+| `learnfl0w-backend` | **`internal`** | `learnfl0w-backend-00013-hkj` (`latestRevision: true`) | `allUsers` | HTTP **`404`** |
+
+**Penyebab kegagalan `404` pada `frontend` & `backend`:**
+- Bukan masalah aplikasi mati maupun IAM (`roles/run.invoker` sudah `allUsers`, traffic 100% ke revisi terbaru yang `Ready`).
+- Anotasi `run.googleapis.com/ingress` dan `run.googleapis.com/ingress-status` bernilai **`internal`** (terakhir diubah via `gcloud` `594.0.1`), sehingga Google Frontend menolak semua permintaan dari internet publik maupun Cloud Shell dengan `HTTP 404`, bahkan ketika menyertakan *identity token*.
+
+**Penyebab kegagalan *startup probe* `learnfl0w-langflow` (Cloud Logging, 14 hari terakhir):**
+- Revisi `learnfl0w-langflow-00014-lrc` gagal karena tidak bisa terhubung ke Cloud SQL `learnfl0w-db`:
+  ```text
+  Cloud SQL connection failed ... fetch ephemeral cert failed: refresh error:
+  create ephemeral cert failed (connection name = "<project>:asia-southeast2:learnfl0w-db"):
+  googleapi: Error 409: The instance or operation is not in an appropriate state to handle the request., invalidState
+  ```
+- Galat yang sama tercatat pada **`2026-12-10T21:25–21:27Z`** dan **`2026-12-14T19:02–19:06Z`**, menegaskan bahwa kegagalan *startup probe* terjadi saat instance `learnfl0w-db` dalam keadaan *stopped*/tidak siap (`invalidState`).
