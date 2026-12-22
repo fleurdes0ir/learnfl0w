@@ -7,6 +7,7 @@ Tanggal: 2026-12-21 12:38 WIB (+0700) (Fase 1, commit `920d1eb`) | Pembaruan Fas
 - **Prasyarat ADC lokal (B3):** `gcloud` CLI belum terpasang di mesin lokal dan `~/.config/gcloud/application_default_credentials.json` belum ada (`ADC terpasang: tidak`).
 - **Gap kode & *guardrails* (baseline sebelum Bagian C):** deteksi *prompt injection* `8/12` (EN `6/6`, ID `2/6`; 4/4 injeksi ID lolos ke jalur LLM pada E6), `persona-03` skor `1/5`, format galat `{"detail": ...}` (bukan RFC 7807/9457), `auth/dependencies.py` coverage baris `62.5%`, `services/roadmap.py` `70.13%`.
 - **Cloud Run (R16):** `learnfl0w-frontend` dan `learnfl0w-backend` ber-ingress `internal` (HTTP `404` dari luar); revisi `learnfl0w-langflow-00014-lrc` gagal *startup probe* karena Cloud SQL `learnfl0w-db` `invalidState` (berhenti).
+- **Retrieval vektor belum diimplementasikan (F4):** Seluruh 3 tabel katalog (`courses`, `certifications`, `learning_materials`) memiliki `0` baris ber-`embedding`, modul `backend/app/ai/embeddings/` belum ada, dan seluruh query *retrieval* hanya memakai filter metadata relasional (tanpa operator jarak vektor pgvector).
 Lingkungan: Linux 7.3.6-17-omarchy x86_64 | 12 CPU | 14Gi RAM (7.3Gi tersedia) | Docker 29.10.1 | Compose 5.8.1 | Python 3.14.10 (host) / 3.12.16 (venv `/tmp/learnfl0w-backend-venv`) | Node v26.15.0 | npm 11.21.3
 
 ## R0 Lingkungan
@@ -561,3 +562,99 @@ Pemeriksaan *read-only* via Google Cloud Shell (email/PII akun disensor).
 | **B3** ADC lokal | **TIDAK DIJALANKAN** | `gcloud` CLI belum terpasang di mesin lokal (`PATH` & `/opt`, `~`, `/usr/lib` kosong); `~/.config/gcloud/application_default_credentials.json` belum ada (`ADC terpasang: tidak`). |
 | **B4** Regenerasi `LANGFLOW_API_KEY` | **Selesai** | Key baru dibuat via `POST /api/v1/login` (`200`) → `POST /api/v1/api_key/` (`200`, `name: learnfl0w-backend-local`) → disimpan ke `.env` lokal (tidak dicetak/di-commit). Verifikasi: `GET /api/v1/flows/` → **`200`** (`8` flow proyek); container `backend` di-recreate; `GET http://localhost:8080/healthz/llm` → **`200`** (`langflow.status: ok`, `api_key_configured: true`). |
 | **B5** Uji 4 flow Vertex AI | **TIDAK DIJALANKAN** | Menunggu pemasangan `lfx-bundles` (atau keputusan komponen/model Vertex), ADC lokal, dan konfirmasi `VERTEX_LOCATION` + `model_name`. |
+
+---
+
+## Bagian C — Tambalan Kode (C0–C8) & Pembekuan Versi (v3)
+- **Status:** **Selesai** (seluruh tambalan C0–C6, pemisahan himpunan uji C8, serta verifikasi offline & full suite C7 lulus; **0 panggilan LLM / 0 kredit GCP**)
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Cabang kode:** `fix/remove-9router` (sudah di-push ke `origin/fix/remove-9router`)
+- **Commit Hash Versi Beku (Aturan 10):** **`bde49b5`**
+- **Penyedia / Model:** N/A (seluruh pengujian C7 berjalan *offline* / *mock* / tanpa LLM live)
+- **Lingkungan eksekusi:** Python 3.12.16 (venv `/tmp/learnfl0w-venv`, offline dari cache `uv`), Node v26.15.0 (`frontend/node_modules/.bin/*`), `python3` untuk `validate_flows.py`.
+
+### Daftar Commit C0–C8 (`fix/remove-9router`)
+| Commit | Bagian | Ringkasan |
+|---|---|---|
+| `d7f1400` | C8 | `test(ai): add frozen 15-persona test set before C fixes (C8)` |
+| `d94c141` | C0 | `fix(ai): remove 9router and Tailscale, use vertex primary with aistudio fallback (C0)` |
+| `a6128d3` | C1 | `fix(ai): forward 60s roadmap-builder timeout to Langflow client (C1)` |
+| `f056cc0` | C2 | `fix(ai): log variant, fallback_used, and tokens on ai_runs including streaming (C2)` |
+| `81f48fb` | C3 | `fix(guardrails): add Indonesian prompt injection detection patterns (C3)` |
+| `c65d999` | C4 | `fix(chat): improve bilingual fallback career path ranking in _rank_paths (C4)` |
+| `838f31f` | C5 | `fix(api): standardize HTTP and validation errors to RFC 9457 Problem Details (C5)` |
+| `bde49b5` | C6 | `test(backend): add resilience tests and raise auth/roadmap coverage to >=90% (C6)` (**versi beku**) |
+
+### Daftar File Test yang Diubah / Ditambah (C0–C6 & C8)
+- **C8 (`d7f1400`):** `backend/tests/ai/personas_test.json` (baru, 345 baris, **15 persona uji beku**).
+- **C0 (`d94c141`):** `backend/tests/ai/test_langflow_client.py` (target varian diganti dari `router`/`vertex` ke `vertex`/`aistudio`, +19/-10 baris).
+- **C1 (`a6128d3`):** `backend/tests/test_roadmap_guardrails.py` (verifikasi forwarding timeout 60s `roadmap-builder`, +5/-1 baris).
+- **C2 (`f056cc0`):** `backend/tests/ai/test_langflow_client.py` (pencatatan `variant`, `fallback_used`, `tokens_in`/`tokens_out` termasuk streaming, +91 baris).
+- **C3 (`81f48fb`):** `backend/tests/test_guardrails.py` (kasus injeksi Indonesia + uji 0 positif palsu pada 20 kalimat normal, +53/-5 baris).
+- **C4 (`c65d999`):** `backend/tests/test_conversations.py` (ranking bilingual `_rank_paths`, +29/-1 baris).
+- **C5 (`838f31f`):** `backend/tests/test_problem_details.py` (baru, format RFC 9457 Problem Details, +75 baris).
+- **C6 (`bde49b5`):** `backend/tests/ai/test_langflow_client.py` (+77), `backend/tests/test_auth_and_rbac.py` (+49/-2), `backend/tests/test_roadmap_guardrails.py` (+209/-0).
+
+### Tabel Sebelum vs Sesudah (C7)
+| Metrik | Sebelum (Fase 1–2) | Sesudah (`bde49b5`) | Bukti / Catatan |
+|---|---|---|---|
+| Backend tests (`pytest -q`) | `70` lulus | **`94` lulus, `0` gagal** | Durasi `14.01s`, 1 deprecation warning (`starlette.testclient`) |
+| Backend line coverage total | `71.05%` (`1774/2497`) | **`75.42%` (`1958/2596`)** | `pytest-cov` menampilkan `75%` (bulat) |
+| Coverage `app/auth/dependencies.py` | `62.5%` | **`100.00%` (`32/32`)** | Target `>=90%` — **Lulus** |
+| Coverage `app/services/roadmap.py` | `70.13%` | **`100.00%` (`155/155`)** | Target `>=90%` — **Lulus** |
+| Coverage `app/ai/langflow/client.py` | — | **`94.80%` (`164/173`)** | `pytest-cov` menampilkan `95%` |
+| Coverage `app/services/ai.py` | — | **`92.31%` (`36/39`)** | `pytest-cov` menampilkan `92%` |
+| Coverage `app/main.py` | — | **`95.12%` (`39/41`)** | `pytest-cov` menampilkan `95%` |
+| `ruff check .` & `ruff format --check .` | OK (`89 files`) | **OK (`89 files already formatted`)** | 0 galat |
+| `mypy app` (`strict = true`) | OK (`58 source files`) | **OK (`58 source files`)** | 0 galat |
+| Frontend `tsc --noEmit` | OK | **OK** | 0 galat |
+| Frontend `eslint src --max-warnings 0` | OK | **OK** | 0 galat / peringatan |
+| Frontend tests (`vitest run`) | `49` lulus | **`49` lulus (`17` file)** | Durasi `4.96s` |
+| `python3 langflow/scripts/validate_flows.py` | OK | **OK (`4/4 exported, 0 error(s), 0 warning(s)`)** | Varian `vertex` & `aistudio` |
+| Pemindaian `git grep -n "AIza"` | Bersih | **Bersih** | Hanya aturan regex `langflow/scripts/validate_flows.py:25` |
+| Deteksi *prompt injection* (12 kasus lama) | `8/12` (EN `6/6`, ID `2/6`) | **`12/12` (EN `6/6`, ID `6/6`)** | Positif palsu pada 20 kalimat normal: **`0/20`** |
+| Peringkat `persona-03` (`CP-03`) | Skor `1/5` (gagal peringkat) | **`CP-03` (Data Analyst) peringkat #1** | Top 5 `_rank_paths`: `CP-03`, `CP-07`, `CP-11`, `CP-01`, `CP-08` |
+| Format galat HTTP | `{"detail": ...}` | **RFC 9457 Problem Details** | Terverifikasi di `backend/tests/test_problem_details.py` |
+| Pemisahan himpunan persona (C8) | Tercampur (`5` persona dev) | **Dev `5` file (`personas/`), Uji beku `15` (`personas_test.json`)** | `personas_test.json` di-commit di `d7f1400` sebelum C0–C6 |
+
+---
+
+## Bagian F — Embedding dan Retrieval (Sebagian: F1 & F4, 0 Kredit GCP)
+- **Status:** **Sebagian Selesai** (F1 audit skema & F4 audit kode/query selesai tanpa biaya; baseline DB lokal tercatat; **F2 & F3 `TIDAK DIJALANKAN`** karena memerlukan panggilan Vertex AI / kredit GCP)
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Commit kode yang diaudit:** `bde49b5` (`fix/remove-9router`)
+- **Penyedia / Model:** N/A (belum ada generasi embedding)
+
+### F1. Audit Dimensi `pgvector` vs Konfigurasi Model Embedding
+- **Kolom `embedding` di skema PostgreSQL / SQLAlchemy:**
+  - `backend/app/models/catalog.py`: `Course.embedding` (baris `33`), `Certification.embedding` (baris `101`), dan `LearningMaterial.embedding` (baris `134`) seluruhnya bertipe **`Vector(768)`** (`nullable=True`), dengan pasangan kolom `embedding_model: String(100)`.
+  - `backend/migrations/versions/0004_add_catalog_tables.py`: `courses` (baris `28`), `certifications` (baris `105`), `learning_materials` (baris `143`) mengonfirmasi **`Vector(768)`**.
+- **Konfigurasi backend (`backend/app/core/config.py:52-53`, `.env.example:46-47`):**
+  - `embedding_provider: Literal["vertex", "onnx"] = "vertex"`
+  - `embedding_model: str = ""` (belum ditetapkan)
+- **Peringatan kecocokan dimensi:** sebelum menjalankan F2, pastikan model yang dipilih menghasilkan `768` dimensi (mis. `text-embedding-004` = `768` dimensi cocok langsung; bila memilih `gemini-embedding-001` dengan default `3072` dimensi, wajib mengatur `output_dimensionality=768` atau membuat migrasi Alembic baru atas persetujuan pemilik proyek — **jangan migrasi diam-diam**).
+
+### F2 & F3. Generasi Embedding & Hitung Baris Ber-`embedding`
+- **F2 (bangkitkan embedding Vertex AI):** **`TIDAK DIJALANKAN`** — memerlukan aktivasi Bagian B (Vertex AI + ADC) dan persetujuan penggunaan kredit GCP.
+- **F3 (hitung baris ber-`embedding`, baseline awal DB lokal `learnfl0w`):**
+  ```text
+          tbl         | total | embedded
+  --------------------+-------+----------
+   courses            |    30 |        0
+   certifications     |    11 |        0
+   learning_materials |    15 |        0
+  ```
+  - `embedding_model` pada seluruh tabel saat ini `NULL` (`0` baris ter-embedding).
+
+### F4. Bukti Kode & Query: Apakah Retrieval Memakai Jarak Vektor?
+- **Kesimpulan: TIDAK.** Retrieval katalog saat ini **100% hanya menggunakan filter metadata relasional & pencocokan substring `ILIKE`** — tidak ada pencarian kemiripan vektor (`pgvector`).
+- **Bukti kode:**
+  1. Direktori `backend/app/ai/embeddings/` **belum ada** di repositori (`ls: cannot access 'backend/app/ai/embeddings': No such file or directory`).
+  2. `git grep -n -i "cosine\|l2_distance\|max_inner_product\|<=>\|<->\|<#>" backend/` menghasilkan **0 kecocokan**.
+  3. **`backend/app/services/roadmap.py:173-223` (`_load_candidates`)**:
+     - `Course`: `JOIN CourseCareerpathMap WHERE career_path_id = ... AND is_mappable IS TRUE ORDER BY relevance DESC, semester` (fallback: `LIMIT 6`).
+     - `LearningMaterial`: `WHERE status = 'active' AND career_path_ids.contains([career_path_id]) LIMIT 6` (fallback: `LIMIT 4`).
+     - `Certification`: `WHERE status = 'active' AND career_path_ids.contains([career_path_id]) LIMIT 4` (fallback: `LIMIT 2`).
+  4. **`backend/app/services/catalog.py:39-109` (`list_certifications`, `list_materials`)**: filter `status = 'active'`, `career_path_ids.contains([cp_id])`, `cost_type`, `level`, `format`, `language`, dan `ILIKE` pada `name`/`title`/`description`.
+  5. **`backend/app/api/internal_tools.py:38-87` (`certification_finder`, `material_finder`)**: filter `status = 'active'`, `career_path_ids.contains([cp_id])`, `level`, `format`, `language`, dan `ILIKE` pada `name`/`title`.
+  6. **`backend/app/services/conversation.py:139-165` (`_rank_paths`)**: pencocokan token kata kunci dwibahasa (`_DOMAIN_SYNONYMS`) terhadap nama dan deskripsi `career_paths`.
