@@ -23,11 +23,14 @@ class AiService:
         session_id: str,
         conversation_id: str | None = None,
         tweaks: dict[str, object] | None = None,
+        timeout: float | None = None,  # noqa: ASYNC109
     ) -> RunResult:
         """Call a non-stream flow and log the result."""
         start = time.monotonic()
         try:
-            result = await self.client.run(flow, input_value, session_id, tweaks=tweaks)
+            result = await self.client.run(
+                flow, input_value, session_id, timeout=timeout, tweaks=tweaks
+            )
             status = "success"
         except (LangflowUnavailableError, Exception):
             status = "failure"

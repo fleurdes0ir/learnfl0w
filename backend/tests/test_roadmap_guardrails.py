@@ -220,9 +220,12 @@ class _FakeRoadmapDB:
 class _FailingLangflow:
     def __init__(self) -> None:
         self.calls = 0
+        self.timeouts: list[float | None] = []
 
-    async def run(self, *_args: object, **_kwargs: object) -> object:
+    async def run(self, *_args: object, **kwargs: object) -> object:
         self.calls += 1
+        timeout = kwargs.get("timeout")
+        self.timeouts.append(timeout if isinstance(timeout, (int, float)) else None)
         raise LangflowUnavailableError("down")
 
 
@@ -236,6 +239,7 @@ async def test_generate_roadmap_falls_back_to_template_when_langflow_down() -> N
     langflow = _FailingLangflow()
     roadmap = await RoadmapService(db, langflow=langflow).generate_roadmap(uuid.uuid4(), "CP-05")
     assert langflow.calls == 2
+    assert langflow.timeouts == [60, 60]
     assert sum(isinstance(item, AiRun) for item in db.added) == 2
     assert roadmap.source == "template"
     assert roadmap.version == 1
