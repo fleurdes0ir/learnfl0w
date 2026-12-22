@@ -1,5 +1,12 @@
 # Bukti Pengujian — IT Career Compass
-Tanggal: 2026-12-21 12:38 WIB (+0700) (Fase 1, commit `920d1eb`) | Pembaruan Fase 2: 2026-12-22 09:12 WIB (+0700) (commit `7ee39cf`) | Cabang: `chore/test-evidence` (dari `dev`)
+Tanggal: 2026-12-21 12:38 WIB (+0700) (Fase 1, commit `920d1eb`) | Pembaruan Fase 2: 2026-12-22 09:12 WIB (+0700) (commit `7ee39cf`) | Checkpoint Fase 2–3: commit `754a364` | Pembaruan Bagian A (v3): 2026-12-22 WIB (+0700) | Cabang: `chore/test-evidence` (dari `dev`)
+
+## Ringkasan Hasil Gagal / Menyimpang (Aturan Format v3)
+- **LLM *live* belum berjalan:** `0/27` `ai_runs` sukses dan `0/3` roadmap `source='ai'` pada pengujian Fase 1–2; pada pemeriksaan Bagian A (2026-12-22), stack Docker `learnfl0w` lokal dalam keadaan **tidak berjalan** (`http://localhost:7860/health_check` → `000 UNREACHABLE`, container `learnfl0w-*` tidak ada; hanya volume `learnfl0w_db_data` dan `learnfl0w-staging_db_data` yang ada).
+- **Akses Langflow API (sebelumnya, Fase 2):** `GET /api/v1/flows/` mengembalikan HTTP `403` `{"detail":"Invalid API key"}`.
+- **Gap kode & *guardrails* (baseline sebelum Bagian C):** deteksi *prompt injection* `8/12` (EN `6/6`, ID `2/6`; 4/4 injeksi ID lolos ke jalur LLM pada E6), `persona-03` skor `1/5`, format galat `{"detail": ...}` (bukan RFC 7807/9457), `auth/dependencies.py` coverage baris `62.5%`, `services/roadmap.py` `70.13%`.
+- **Cloud Run (R16):** `learnfl0w-frontend` dan `learnfl0w-backend` ber-ingress `internal` (HTTP `404` dari luar); revisi `learnfl0w-langflow-00014-lrc` gagal *startup probe* karena Cloud SQL `learnfl0w-db` `invalidState` (berhenti).
+- **Audit live GCP secrets & diff DB Langflow lokal (Bagian A):** `TIDAK DIJALANKAN` — container `learnfl0w` lokal sedang mati dan `gcloud secrets list` menunggu persetujuan akses GCP.
 Lingkungan: Linux 7.3.6-17-omarchy x86_64 | 12 CPU | 14Gi RAM (7.3Gi tersedia) | Docker 29.10.1 | Compose 5.8.1 | Python 3.14.10 (host) / 3.12.16 (venv `/tmp/learnfl0w-backend-venv`) | Node v26.15.0 | npm 11.21.3
 
 ## R0 Lingkungan
@@ -467,3 +474,72 @@ Pemeriksaan *read-only* via Google Cloud Shell (email/PII akun disensor).
   googleapi: Error 409: The instance or operation is not in an appropriate state to handle the request., invalidState
   ```
 - Galat yang sama tercatat pada **`2026-12-10T21:25–21:27Z`** dan **`2026-12-14T19:02–19:06Z`**, menegaskan bahwa kegagalan *startup probe* terjadi saat instance `learnfl0w-db` dalam keadaan *stopped*/tidak siap (`invalidState`).
+
+---
+
+## Bagian A — Pemetaan Fakta (Read-Only, v3)
+- **Status:** Selesai sebagian (inventaris repo & konfigurasi lokal selesai; inspeksi DB/API Langflow live & `gcloud secrets list` berstatus `TIDAK DIJALANKAN` karena container `learnfl0w` mati dan akses GCP belum diminta).
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Cabang:** `chore/test-evidence` | **Commit dasar:** `754a364`
+- **Penyedia / Model:** N/A (read-only audit, tidak ada panggilan LLM)
+- **Perintah yang dijalankan:** `git grep -inE ...`, `python3` inspeksi JSON `langflow/flows/*.json` & kunci `.env`/`.env.example` (tanpa mencetak nilai rahasia), `docker ps`, `docker ps -a --filter name=learnfl0w`, `docker volume ls --filter name=learnfl0w`, `curl http://localhost:7860/health_check`.
+
+### A1. Daftar *flow* di repo & status Langflow lokal
+- **Status runtime Langflow lokal:** `TIDAK DIJALANKAN` — tidak ada container `learnfl0w` yang berjalan maupun berhenti (`docker ps -a --filter name=learnfl0w` kosong; hanya stack proyek lain `slowcupping-*` yang aktif). Volume DB tersedia: `learnfl0w_db_data`, `learnfl0w-staging_db_data`. Probe `http://localhost:7860/health_check` → `000 UNREACHABLE`.
+- **Daftar *flow* di repo (`langflow/flows/*.json`, 4 flow × 2 varian):**
+
+| Berkas Flow | Komponen Model | `model_name` | Kunci Template |
+|---|---|---|---|
+| `consultant-reply__router.json` | `OpenAIModel` (`OpenAIModel-1`) | `gemini-2.5-flash` | `api_key`, `model_name`, `openai_api_base`, `stream`, `temperature` |
+| `consultant-reply__vertex.json` | `VertexAIModel` (`VertexAIModel-1`) | `gemini-2.5-flash` | `location`, `model_name`, `project`, `stream`, `temperature` |
+| `path-advisor__router.json` | `OpenAIModel` (`OpenAIModel-1`) | `gemini-2.5-flash` | `api_key`, `model_name`, `openai_api_base`, `temperature` |
+| `path-advisor__vertex.json` | `VertexAIModel` (`VertexAIModel-1`) | `gemini-2.5-flash` | `location`, `model_name`, `project`, `temperature` |
+| `roadmap-builder__router.json` | `OpenAIModel` (`OpenAIModel-1`) | `gemini-2.5-flash` | `api_key`, `model_name`, `openai_api_base`, `temperature` |
+| `roadmap-builder__vertex.json` | `VertexAIModel` (`VertexAIModel-1`) | `gemini-2.5-flash` | `location`, `model_name`, `project`, `temperature` |
+| `slot-extractor__router.json` | `OpenAIModel` (`OpenAIModel-1`) | `gemini-2.5-flash` | `api_key`, `model_name`, `openai_api_base`, `temperature` |
+| `slot-extractor__vertex.json` | `VertexAIModel` (`VertexAIModel-1`) | `gemini-2.5-flash` | `location`, `model_name`, `project`, `temperature` |
+
+> **Catatan:** Komponen `model_name` di seluruh 8 berkas repo saat ini masih `gemini-2.5-flash`; ketersediaannya di Vertex AI perlu diverifikasi pada Bagian B.
+
+### A2. Pemetaan `LLM_PROVIDER` / `LLM_FALLBACK_PROVIDER` & inventaris lengkap rujukan 9router/router/Tailscale
+**Alur pemetaan saat ini:**
+- `Settings.llm_provider` (default `"router"`) dan `Settings.llm_fallback_provider` (default `"vertex"`) dengan tipe `Provider = Literal["router", "vertex"]` di `backend/app/core/config.py`.
+- `LangflowClient.variants_in_order()` dan `flow_name(flow, variant)` di `backend/app/ai/langflow/client.py` memetakan setiap nama flow menjadi `<flow>__router` atau `<flow>__vertex`, masing-masing dengan `CircuitBreaker` terpisah.
+- `GET /healthz/llm` di `backend/app/api/health.py` melaporkan status *breaker* untuk `[settings.llm_provider, settings.llm_fallback_provider]`.
+
+**Inventaris seluruh rujukan `9router`, `__router`, `router` provider, `ROUTER_BASE_URL`, `ROUTER_API_KEY`, `Tailscale`, `tailscale-auth-key`, `router-api-key`:**
+
+| Kategori | Berkas | Ringkasan Rujukan |
+|---|---|---|
+| **Kode Backend** | `backend/app/core/config.py` | `Provider = Literal["router", "vertex"]`, default `llm_provider = "router"`, `llm_fallback_provider = "vertex"` |
+| **Kode Backend** | `backend/app/ai/langflow/client.py` | Docstring `<flow>__<variant>` (`router \| vertex`), `variants_in_order()` |
+| **Kode Backend** | `backend/app/api/health.py` | Iterasi `[settings.llm_provider, settings.llm_fallback_provider]` pada `/healthz/llm` |
+| **Test** | `backend/tests/ai/test_langflow_client.py` | Fixture `llm_provider="router"`, `llm_fallback_provider="vertex"`, `slot-extractor__router` |
+| **Langflow Flows** | `langflow/flows/consultant-reply__router.json` | Varian `9router` (`OpenAIModel`, `${ROUTER_BASE_URL}`, `${ROUTER_API_KEY}`) |
+| **Langflow Flows** | `langflow/flows/path-advisor__router.json` | Varian `9router` (`OpenAIModel`, `${ROUTER_BASE_URL}`, `${ROUTER_API_KEY}`) |
+| **Langflow Flows** | `langflow/flows/roadmap-builder__router.json` | Varian `9router` (`OpenAIModel`, `${ROUTER_BASE_URL}`, `${ROUTER_API_KEY}`) |
+| **Langflow Flows** | `langflow/flows/slot-extractor__router.json` | Varian `9router` (`OpenAIModel`, `${ROUTER_BASE_URL}`, `${ROUTER_API_KEY}`) |
+| **Langflow Config** | `langflow/flows.manifest.json` | `"variants": ["router", "vertex"]`, komentar `<flow>__<variant>.json` |
+| **Langflow Validator** | `langflow/scripts/validate_flows.py` | Validasi keberadaan `<flow>__router.json` dan `<flow>__vertex.json` |
+| **Langflow Docs** | `langflow/README.md` | Penjelasan varian `router`, `ROUTER_BASE_URL`, `ROUTER_API_KEY` |
+| **Env & Compose** | `.env.example` | `LLM_PROVIDER=router`, `ROUTER_BASE_URL`, `ROUTER_API_KEY` (juga terdapat di `.env` lokal) |
+| **Env & Compose** | `docker-compose.yml` | `LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT` memuat `ROUTER_BASE_URL,ROUTER_API_KEY`, pass-through env ke service `langflow` |
+| **CI Workflow** | `.github/workflows/ci.yml` | Line 243: `LLM_PROVIDER=${{ vars.LLM_PROVIDER \|\| 'vertex' }},LLM_FALLBACK_PROVIDER=vertex` (perlu diubah ke `aistudio` saat C0 bila dipakai sebagai fallback) |
+| **Infra YAML** | `infra/cloud-run/langflow.service.yaml` | Komentar sidecar `tailscale` dan `secretKeyRef` ke `tailscale-auth-key` |
+| **Terraform** | `infra/terraform/cloud_run.tf` | Env `LLM_PROVIDER` (`var.llm_provider`) dan `LLM_FALLBACK_PROVIDER` |
+| **Terraform** | `infra/terraform/variables.tf` | `variable "llm_provider"` (default `"vertex"`) |
+| **Terraform** | `infra/terraform/terraform.tfvars.example` | `llm_provider = "vertex"` |
+| **Secret GCP (repo)** | `infra/terraform/secrets.tf` | **Tidak** mencantumkan `router-api-key` atau `tailscale-auth-key` (hanya 9 secret: `database-url`, `jwt-secret`, `admin-emails`, `langflow-api-key`, `internal-tool-token`, `langflow-database-url`, `langflow-secret-key`, `langflow-superuser`, `langflow-superuser-password`) |
+| **Secret GCP (docs/yaml)** | `docs/architecture/deployment.md`, `infra/cloud-run/langflow.service.yaml` | Menyebut `router-api-key` dan `tailscale-auth-key` (daftar baca saja; **tidak** dihapus; verifikasi live `gcloud secrets list` = `TIDAK DIJALANKAN`) |
+| **Dokumentasi** | `AGENTS.md`, `README.md`, `README.id.md` | Arsitektur `9router via Tailscale` dan varian `router` |
+| **Dokumentasi (ADR)** | `docs/adr/0002-serverless-cloud-run.md`, `docs/adr/0005-llm-gateway-9router-dengan-fallback-vertex.md`, `docs/adr/0007-embedding-vertex-ai.md`, `docs/adr/0012-deployment-di-akhir.md`, `docs/adr/README.md` | Rancangan & keputusan awal 9router/Tailscale |
+| **Dokumentasi (Arch/Ops/PRD/Spec)** | `docs/architecture/ai-design.md`, `docs/architecture/deployment.md`, `docs/architecture/overview.md`, `docs/operations/runbook.md`, `docs/product/PRD.md`, `docs/specs/SPEC-001-platform-skeleton-dan-cicd.md`, `docs/specs/SPEC-010-deployment-cloud-dan-kesiapan-demo.md` | Spesifikasi, runbook homelab, dan rancangan sidecar Tailscale |
+
+### A3. Selisih JSON *flow* di repo dengan Langflow yang berjalan
+- `TIDAK DIJALANKAN` — container `learnfl0w` lokal sedang tidak berjalan sehingga isi tabel `flow` pada DB Langflow maupun respons `GET /api/v1/flows/` belum dapat dibaca pada sesi ini.
+
+### A4. Status pemasangan API key Google AI Studio
+- **Di `.env`, `.env.example`, dan seluruh `langflow/flows/*.json`:** `terpasang: tidak` (pemindaian regex pola `AIza[0-9A-Za-z_-]{20,}` mengembalikan `False` untuk seluruh berkas; tidak ada nama variabel `GOOGLE*`/`GEMINI*`/`AISTUDIO*` di `.env`).
+- **Di UI/DB Langflow lokal:** `TIDAK DIJALANKAN` (container `learnfl0w` lokal sedang tidak berjalan, sehingga tabel `variable` / template komponen di DB Langflow tidak dapat diperiksa pada sesi ini).
+- **Catatan `.env` lokal:** `ROUTER_API_KEY`: `terpasang: tidak`; `VERTEX_PROJECT`: kosong (`""`); `VERTEX_LOCATION`: `asia-southeast2`; `LANGFLOW_API_KEY`: `terpasang: ya` (namun mengembalikan `403` pada Fase 2).
+- **Pemindaian `git grep -n "AIza"`:** bersih (hanya aturan regex di `langflow/scripts/validate_flows.py` dan catatan audit di `docs/evidence/TEST_RESULTS.md`).
