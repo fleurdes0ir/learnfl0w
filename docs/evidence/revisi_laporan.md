@@ -102,9 +102,21 @@ Ganti klaim umum *"seluruh data tetap di Jakarta"* dengan pemisahan layanan beri
 - **F2 (generasi embedding Vertex AI):** `[MENUNGGU PERSETUJUAN GCP & keputusan model 768-dim]`.
 - **Implementasi retrieval aktual (F4):** **TIDAK memakai jarak vektor `pgvector`.** Direktori `backend/app/ai/embeddings/` belum ada, dan seluruh retrieval di `roadmap.py`, `catalog.py`, `internal_tools.py`, serta `conversation.py` menggunakan filter metadata relasional (`status`, `career_path_ids`, `cost_type`, `level`, `format`, `language`), `ILIKE`, dan pencocokan token kata kunci dwibahasa.
 
-### Tabel 4.9 / Subbab 4.5 — Deployment Cloud & Biaya (Bagian G)
-- **Status:** `[MENUNGGU BAGIAN G — persetujuan GCP, nyalakan Cloud SQL, ubah ingress publik, deploy Cloud Run, smoke test publik, screenshot, & laporan Billing sebelum trial habis ~1 Feb 2027]`.
-- **Diagnosis awal (R16):** `learnfl0w-frontend` & `learnfl0w-backend` sebelumnya ber-ingress `internal` (HTTP `404` dari luar), dan revisi `learnfl0w-langflow-00014-lrc` gagal *startup probe* karena Cloud SQL `learnfl0w-db` berada pada status berhenti (`invalidState`).
+### Tabel 4.5, Tabel 4.9 / Subbab 4.5 — Deployment Cloud & Biaya (Bagian G)
+- **Status:** **Selesai** (`2026-12-22`, project `project-bintang-bastian`, region `asia-southeast2`, bukti mentah: `docs/evidence/raw/billing_2026-11-01_2026-12-22.csv`).
+- **Revisi & konfigurasi Cloud Run (`min-instances=0`):**
+  - `learnfl0w-backend`: revisi **`learnfl0w-backend-00014-8qf`** (`ingress=all`), `GET /health` → **`HTTP 200`** (`{"status":"ok","database":"ok","version":"0.1.0"}`).
+  - `learnfl0w-frontend`: revisi **`learnfl0w-frontend-00013-jsn`** (`ingress=all`), `GET /api/health` → **`HTTP 200`** (`{"status":"ok"}`).
+  - `learnfl0w-langflow`: revisi **`learnfl0w-langflow-00015-zjq`** (`ingress=internal`), akses publik `GET /health_check` → **`HTTP 404`** (terbukti privat).
+  - `GET /healthz/llm`: **`HTTP 200`**, namun melaporkan `langflow unreachable` (`active_provider="vertex"`) karena image cloud belum di-rebuild dari `2ddb677`.
+- **Rincian Biaya GCP (`2026-11-01` s.d. `2026-12-22`, Tabel 4.5):**
+  - Cloud Run: gross `Rp306.870`, kredit trial `-Rp306.870`, net **`Rp0`**
+  - Cloud SQL: gross `Rp102.659`, kredit trial `-Rp102.419`, net **`Rp240`**
+  - Artifact Registry: gross `Rp1.394`, kredit trial `-Rp1.391`, net **`Rp2`**
+  - Secret Manager: gross `Rp964`, kredit trial `-Rp964`, net **`Rp0`**
+  - Cloud Storage: gross `Rp0`, kredit trial `Rp0`, net **`Rp0`**
+  - **Total:** gross **`Rp411.887`**, kredit trial **`-Rp411.644`**, net **`Rp242`** (`Rp242,36` unrounded). *Catatan:* diekspor di tingkat `My Billing Account` (tanpa filter project terpisah di UI), namun kelima layanan sesuai dengan arsitektur `learnfl0w`.
+- **Backup DB (G5):** selesai dibuat pada `2026-12-22`. *Pengingat G4:* pastikan `learnfl0w-db` berstatus `NEVER` saat tidak digunakan.
 
 ### Bab V — Kesimpulan, Keterbatasan, & Saran
 - **Kesimpulan empiris utama:** arsitektur kandidat katalog tertutup + validasi Pydantic (`extra="forbid"`) + retry + fallback templat menurunkan tingkat halusinasi dari **`81.82%` (`54/66` node pada 11 JSON ter-parse baseline)** menjadi **`0%` (`0` halusinasi, `15/15` valid & grounded)** pada himpunan uji beku `n=15` (`13/15` `source=ai`), sekaligus mempertahankan ketersediaan HTTP `201` dan `source=ai` saat penyedia utama disimulasikan gagal (`15/15` `fallback_used=t`).
@@ -121,4 +133,5 @@ Ganti klaim umum *"seluruh data tetap di Jakarta"* dengan pemisahan layanan beri
 - [ ] Isi skor relevansi `1–5` secara terpisah oleh **2 penilai manusia** di `docs/evidence/live_roadmaps.md` (D5).
 - [ ] Verifikasi tanggal akses **Referensi `[28]`** (Conventional Commits) secara mandiri.
 - [ ] Pasang logo kampus PNG pada sampul saat berkas tersedia.
-- [ ] Perbarui bagian `[MENUNGGU ...]` di Tabel 4.4 (D5), Tabel 4.8 (F2–F3), dan Tabel 4.9 (G) setelah bukti masing-masing selesai.
+- [x] **Bagian G (Cloud Run publik, smoke test, backup DB, & CSV Billing)** telah dicatat di Tabel 4.5 & 4.9 (`2026-12-22`).
+- [ ] Perbarui bagian `[MENUNGGU ...]` di Tabel 4.4 (D5) dan Tabel 4.8 (F2–F3 bila dijalankan; jika tidak, tulis `TIDAK DIJALANKAN`).

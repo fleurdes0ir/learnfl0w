@@ -881,4 +881,44 @@ Detail kegagalan baseline per persona:
 - **D5 (manusia):** `20/20` baris sudah terisi judul node di `docs/evidence/live_roadmaps.md`; **skor 1–5 menunggu 2 penilai manusia**.
 - **F2–F3 (embedding Vertex AI):** `TIDAK DIJALANKAN` (butuh kredit GCP + keputusan dimensi model `Vector(768)`).
 - **G (Cloud Run/Cloud SQL publik, Billing, backup):** `TIDAK DIJALANKAN` (butuh persetujuan tindakan GCP per langkah).
-- **H (`docs/evidence/revisi_laporan.md`):** siap disusun setelah D5/F/G selesai.
+- **H (`docs/evidence/revisi_laporan.md`):** telah disusun pada `671e9dd` dan diperbarui dengan Bagian G di bawah.
+
+---
+
+## Bagian G — Deployment Cloud, Smoke Test Publik, Backup, & Laporan Billing
+- **Status:** **Selesai (G1–G3 & G5 selesai; G4 pengingat verifikasi `activation-policy=NEVER` pada pemilik akun)**
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Project / Region GCP:** `project-bintang-bastian` / `asia-southeast2` (Jakarta)
+- **Berkas bukti mentah:** `docs/evidence/raw/billing_2026-11-01_2026-12-22.csv`
+
+### G1–G2. Status Cloud SQL & Cloud Run
+- **Cloud SQL (`learnfl0w-db`):** `activationPolicy=ALWAYS` diaktifkan sebelum update Cloud Run.
+- **`learnfl0w-backend`:** revisi **`learnfl0w-backend-00014-8qf`**, `ingress=all`, `min-instances=0`, URL `https://learnfl0w-backend-973077479971.asia-southeast2.run.app`.
+- **`learnfl0w-frontend`:** revisi **`learnfl0w-frontend-00013-jsn`**, `ingress=all`, `min-instances=0`, URL `https://learnfl0w-frontend-973077479971.asia-southeast2.run.app`.
+- **`learnfl0w-langflow`:** revisi **`learnfl0w-langflow-00015-zjq`**, `ingress=internal`, `min-instances=0` (terbukti privat).
+
+### G3. Smoke Test Publik
+| Endpoint | HTTP | Respons |
+|---|---|---|
+| `GET .../learnfl0w-backend.../health` | **`200`** | `{"status":"ok","database":"ok","version":"0.1.0"}` |
+| `GET .../learnfl0w-frontend.../api/health` | **`200`** | `{"status":"ok"}` |
+| `GET .../learnfl0w-langflow.../health_check` | **`404`** | Privat (ditolak dari akses publik) |
+| `GET .../learnfl0w-backend.../healthz/llm` | **`200`** | `{"langflow":{"status":"error","details":"langflow unreachable"},"api_key_configured":true,"active_provider":"vertex","providers":{"vertex":{"state":"active","circuit":"closed"}}}` |
+
+> **Catatan jujur:** `/healthz/llm` di Cloud Run masih melaporkan `langflow unreachable` karena image cloud `learnfl0w-langflow` belum di-rebuild/deploy ulang dari commit `2ddb677` (dan `active_provider` di cloud masih `vertex`).
+
+### G3. Laporan Billing GCP (`2026-11-01` s.d. `2026-12-22`)
+Sumber: `docs/evidence/raw/billing_2026-11-01_2026-12-22.csv` (ekspor tingkat akun billing `My Billing Account` — UI tidak menyediakan filter project terpisah, namun kelima layanan cocok dengan komponen `learnfl0w`).
+
+| Service | Usage Cost / Gross (Rp) | Other Savings / Kredit Trial (Rp) | Net / Subtotal (Rp) | Unrounded Subtotal (Rp) |
+|---|---|---|---|---|
+| Cloud Run (`152E-C115-5142`) | `306.870` | `-306.870` | `0` | `0,247566` |
+| Cloud SQL (`9662-B51E-5089`) | `102.659` | `-102.419` | `240` | `239,790261` |
+| Artifact Registry (`149C-F9EC-3994`) | `1.394` | `-1.391` | `2` | `2,288288` |
+| Secret Manager (`EE82-7A5E-871C`) | `964` | `-964` | `0` | `0,000000` |
+| Cloud Storage (`95FF-2EF5-5EA1`) | `0` | `0` | `0` | `0,030662` |
+| **Total** | **`411.887`** | **`-411.644`** | **`242`** | **`242,356777`** |
+
+### G4–G5. Backup & Penonaktifan Cloud SQL
+- **Backup (`G5`):** pemilik proyek mengonfirmasi backup DB `learnfl0w-db` telah selesai (`2026-12-22`).
+- **Penonaktifan (`G4`):** pastikan `gcloud sql instances patch learnfl0w-db --activation-policy=NEVER` telah dijalankan agar biaya Cloud SQL berhenti setelah pengujian.
