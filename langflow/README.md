@@ -7,7 +7,7 @@ Lapisan AI IT Career Compass. Flow disusun secara visual di Langflow, diekspor s
 | Langflow (folder ini) | FastAPI (`backend/`) |
 |---|---|
 | Alur LLM: prompt, model, tool | Auth, data, dialog manager, retrieval katalog |
-| Varian `router` (9router) dan `vertex` | Circuit breaker, pemilihan varian, validasi output, roadmap templat |
+| Varian `vertex` (Vertex AI) dan `aistudio` (Google AI Studio) | Circuit breaker, pemilihan varian, validasi output, roadmap templat |
 
 Langflow bersifat **stateless** dan **privat** di cloud (hanya backend yang boleh memanggil).
 
@@ -17,7 +17,7 @@ Langflow bersifat **stateless** dan **privat** di cloud (hanya backend yang bole
 langflow/
 ├── Dockerfile              # image kustom: versi dipin + flow dari flows/
 ├── flows.manifest.json     # daftar flow, mode, status (planned | exported)
-├── flows/                  # hasil ekspor: <flow>__router.json, <flow>__vertex.json
+├── flows/                  # hasil ekspor: <flow>__vertex.json, <flow>__aistudio.json
 └── scripts/
     ├── validate_flows.py   # dipakai CI dan `make flows-check`
     └── import_flows.py     # cadangan: impor flow lewat API
@@ -34,11 +34,11 @@ langflow/
 
 ## Menyusun Flow (Lokal)
 
-1. `cp .env.example .env`, isi `LANGFLOW_*`, `ROUTER_*`, `VERTEX_*`, `INTERNAL_TOOL_TOKEN`.
+1. `cp .env.example .env`, isi `LANGFLOW_*`, `VERTEX_*`, `GOOGLE_API_KEY`, `INTERNAL_TOOL_TOKEN`.
 2. `make up`, buka <http://localhost:7860>, login dengan `LANGFLOW_SUPERUSER`.
 3. Buat API key (Settings > API keys) dan simpan ke `.env` sebagai `LANGFLOW_API_KEY`.
-4. Susun flow mengikuti kontrak. Kunci dan URL **tidak** ditulis di komponen; pakai **variabel global** (`ROUTER_BASE_URL`, `ROUTER_API_KEY`, `INTERNAL_TOOL_TOKEN`, `VERTEX_PROJECT`, `VERTEX_LOCATION`).
-5. Buat varian kedua dengan menduplikasi flow dan **hanya** mengganti komponen model (`__router` memakai model kompatibel OpenAI dengan basis URL 9router; `__vertex` memakai Vertex AI).
+4. Susun flow mengikuti kontrak. Kunci dan URL **tidak** ditulis di komponen; pakai **variabel global** (`INTERNAL_TOOL_TOKEN`, `VERTEX_PROJECT`, `VERTEX_LOCATION`, `GOOGLE_API_KEY`).
+5. Buat varian kedua dengan menduplikasi flow dan **hanya** mengganti komponen model (`__vertex` memakai Vertex AI; `__aistudio` memakai Google Generative AI / Google AI Studio).
 6. Ekspor kedua flow (JSON) ke `flows/` dengan nama `<flow>__<variant>.json`, ubah `status` menjadi `exported` pada `flows.manifest.json`.
 7. Jalankan `make flows-check` dan evaluasi persona (`pytest backend/tests/ai`).
 8. Buka PR ke `dev`. Diff JSON ditinjau seperti kode.

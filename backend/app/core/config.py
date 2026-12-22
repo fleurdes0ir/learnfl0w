@@ -3,9 +3,11 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-Provider = Literal["router", "vertex"]  # Langflow flow variant
+Provider = Literal["vertex", "aistudio"]  # Langflow flow variant
+ALLOWED_PROVIDERS: tuple[str, ...] = ("vertex", "aistudio")
 
 
 class Settings(BaseSettings):
@@ -33,8 +35,8 @@ class Settings(BaseSettings):
     login_window_minutes: int = 15
 
     # AI layer (Langflow). The backend never calls an LLM directly.
-    llm_provider: Provider = "router"
-    llm_fallback_provider: Provider = "vertex"
+    llm_provider: Provider = "vertex"
+    llm_fallback_provider: Provider = "aistudio"
     langflow_base_url: str = "http://localhost:7860"
     langflow_api_key: str = ""
     langflow_use_id_token: bool = False
@@ -53,6 +55,15 @@ class Settings(BaseSettings):
     # Limits
     daily_session_limit: int = 5
     max_turns_per_session: int = 25
+
+    @field_validator("llm_provider", "llm_fallback_provider", mode="before")
+    @classmethod
+    def _validate_provider(cls, value: object) -> object:
+        if isinstance(value, str) and value not in ALLOWED_PROVIDERS:
+            raise ValueError(
+                f"Unsupported LLM provider '{value}'. Allowed values: 'vertex', 'aistudio'."
+            )
+        return value
 
     @property
     def cors_origin_list(self) -> list[str]:

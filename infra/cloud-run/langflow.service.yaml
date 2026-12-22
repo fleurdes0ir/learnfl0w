@@ -66,13 +66,3 @@ spec:
               port: 7860
             periodSeconds: 10
             failureThreshold: 30
-        # Sidecar Tailscale (userspace networking) untuk menjangkau 9router.
-        # TEMPLATE, PERLU DIVALIDASI pada M5: image, env, dan cara aplikasi memakai proxy lokal.
-        # - name: tailscale
-        #   image: tailscale/tailscale:<versi-dipin>
-        #   env:
-        #     - name: TS_USERSPACE_NETWORKING
-        #       value: "true"
-        #     - name: TS_AUTHKEY
-        #       valueFrom:
-        #         secretKeyRef: { key: latest, name: tailscale-auth-key }

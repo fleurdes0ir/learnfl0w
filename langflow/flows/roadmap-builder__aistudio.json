@@ -1,6 +1,6 @@
 {
-  "name": "roadmap-builder__router",
-  "description": "Structured DAG roadmap builder over closed catalog candidates (9router variant, SPEC-006).",
+  "name": "roadmap-builder__aistudio",
+  "description": "Structured DAG roadmap builder over closed catalog candidates (Google AI Studio fallback variant, SPEC-006).",
   "data": {
     "nodes": [
       {
@@ -30,15 +30,14 @@
         }
       },
       {
-        "id": "OpenAIModel-1",
+        "id": "GoogleGenerativeAIModel-1",
         "data": {
-          "type": "OpenAIModel",
+          "type": "GoogleGenerativeAIModel",
           "node": {
-            "display_name": "9router LLM",
+            "display_name": "Google AI Studio",
             "template": {
               "model_name": { "value": "gemini-2.5-flash" },
-              "openai_api_base": { "value": "${ROUTER_BASE_URL}", "load_from_db": true },
-              "api_key": { "value": "${ROUTER_API_KEY}", "load_from_db": true },
+              "api_key": { "value": "${GOOGLE_API_KEY}", "load_from_db": true },
               "temperature": { "value": 0.1 }
             }
           }
@@ -56,8 +55,8 @@
     ],
     "edges": [
       { "source": "ChatInput-1", "target": "Prompt-1" },
-      { "source": "Prompt-1", "target": "OpenAIModel-1" },
-      { "source": "OpenAIModel-1", "target": "ChatOutput-1" }
+      { "source": "Prompt-1", "target": "GoogleGenerativeAIModel-1" },
+      { "source": "GoogleGenerativeAIModel-1", "target": "ChatOutput-1" }
     ]
   }
 }

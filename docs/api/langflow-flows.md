@@ -5,7 +5,7 @@
 
 ## Konvensi
 
-- Nama flow di Langflow: `<flow>__<variant>`, varian `router` atau `vertex`. Kedua varian punya **antarmuka yang sama**.
+- Nama flow di Langflow: `<flow>__<variant>`, varian `vertex` atau `aistudio`. Kedua varian punya **antarmuka yang sama**.
 - Panggilan: `POST {LANGFLOW_BASE_URL}/api/v1/run/{flow_id}` dengan header `x-api-key` (dan ID token Cloud Run di cloud). Backend mencari `flow_id` dari nama flow.
 - Flow **stateless**: seluruh konteks dikirim pada setiap panggilan sebagai JSON pada `input_value`. Keluaran non-stream berupa JSON murni (tanpa teks pembuka atau blok kode).
 - Backend memvalidasi semua keluaran dengan Pydantic. Keluaran yang tidak valid dianggap gagal (retry atau fallback).

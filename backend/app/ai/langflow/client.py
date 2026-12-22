@@ -1,6 +1,6 @@
 """Client for the private Langflow service. The only module that talks to Langflow.
 
-Flows are named `<flow>__<variant>` (variant: router | vertex). The primary variant comes from
+Flows are named `<flow>__<variant>` (variant: vertex | aistudio). The primary variant comes from
 `LLM_PROVIDER`; the fallback from `LLM_FALLBACK_PROVIDER`. A circuit breaker per variant decides
 which one to call. Endpoint details and response shapes must be verified against the pinned
 Langflow version (see langflow/README.md, SPEC-011 T-3).
