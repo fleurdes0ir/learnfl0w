@@ -13,11 +13,11 @@ Diisi terpisah oleh **2 penilai manusia** (bukan AI). Jangan mengisi kolom skor 
 | `persona-test-03` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-03` | Statistika Lanjut; Basis Data; Data Mining; Aljabar Linier; Materi Analisis Data Lanjutan (+2 lainnya) | | | |
 | `persona-test-04` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-04` | Algoritma dan Pemrograman; Aljabar Linear; Statistika; Data Mining; Basis Data (+3 lainnya) | | | |
 | `persona-test-05` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-05` | Sistem Operasi; Jaringan Komputer; Komputasi Awan; Materi Keamanan Jaringan Dasar; Sertifikasi Keamanan Siber Dasar | | | |
-| `persona-test-06` | uji | | | | | | |
-| `persona-test-07` | uji | | | | | | |
-| `persona-test-08` | uji | | | | | | |
-| `persona-test-09` | uji | | | | | | |
-| `persona-test-10` | uji | | | | | | |
+| `persona-test-06` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-06` | Organisasi dan Arsitektur Komputer; Komunikasi Data; Jaringan Komputer; Sistem Operasi; Internet of Things (+4 lainnya) | | | |
+| `persona-test-07` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-07` | Sistem Operasi; Jaringan Komputer; Pengantar Keamanan Jaringan; Keamanan Siber; Analisis Risiko FinTech (+1 lainnya) | | | |
+| `persona-test-08` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-08` | Organisasi dan Arsitektur Komputer; Komunikasi Data; Internet of Things; Materi Pendukung IoT Lanjutan; Sertifikasi Kompetensi Terkait | | | |
+| `persona-test-09` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-09` | Mata Kuliah Multimedia; Mata Kuliah Desain Grafis; Materi Dasar Penunjang; Materi Lanjutan Spesifik; Sertifikasi Kompetensi | | | |
+| `persona-test-10` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-10` | Algoritma dan Pemrograman Dasar; Pemrograman Berorientasi Objek; Rekayasa Perangkat Lunak; Eksplorasi Materi Teknis Tambahan; Sertifikasi Kompetensi Industri | | | |
 | `persona-test-11` | uji | | | | | | |
 | `persona-test-12` | uji | | | | | | |
 | `persona-test-13` | uji | | | | | | |

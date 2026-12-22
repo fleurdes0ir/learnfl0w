@@ -1,0 +1,123 @@
+{
+  "metadata": {
+    "provider": "Gemini via Google AI Studio",
+    "model_id": "gemini-3.5-flash-lite",
+    "commit": "2ddb677",
+    "timestamp": "2026-12-22T14:16:11.812092+00:00",
+    "personas_source": "/tmp/personas_test_6_10.json",
+    "limit": 5
+  },
+  "summary": {
+    "n": 5,
+    "p50_ms": 8011.97,
+    "p95_ms": 32326.38,
+    "source_ai": 5,
+    "source_template": 0,
+    "schema_valid": 5,
+    "grounding_ok": 5,
+    "http_429_count": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "persona_id": "persona-test-06",
+      "career_path_code": "CP-06",
+      "turns_used": 25,
+      "roadmap_source": "ai",
+      "latency_ms": 32326.38,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Organisasi dan Arsitektur Komputer",
+        "Komunikasi Data",
+        "Jaringan Komputer",
+        "Sistem Operasi",
+        "Internet of Things",
+        "Materi Tambahan Jaringan dan IoT",
+        "Keamanan Siber",
+        "Sertifikasi Keahlian Jaringan 1",
+        "Sertifikasi Keahlian Jaringan 2"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-07",
+      "career_path_code": "CP-07",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 18372.32,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Sistem Operasi",
+        "Jaringan Komputer",
+        "Pengantar Keamanan Jaringan",
+        "Keamanan Siber",
+        "Analisis Risiko FinTech",
+        "Sertifikasi Keamanan Dasar"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-08",
+      "career_path_code": "CP-08",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 4279.52,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Organisasi dan Arsitektur Komputer",
+        "Komunikasi Data",
+        "Internet of Things",
+        "Materi Pendukung IoT Lanjutan",
+        "Sertifikasi Kompetensi Terkait"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-09",
+      "career_path_code": "CP-09",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 3975.14,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Mata Kuliah Multimedia",
+        "Mata Kuliah Desain Grafis",
+        "Materi Dasar Penunjang",
+        "Materi Lanjutan Spesifik",
+        "Sertifikasi Kompetensi"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-10",
+      "career_path_code": "CP-10",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 8011.97,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Algoritma dan Pemrograman Dasar",
+        "Pemrograman Berorientasi Objek",
+        "Rekayasa Perangkat Lunak",
+        "Eksplorasi Materi Teknis Tambahan",
+        "Sertifikasi Kompetensi Industri"
+      ],
+      "error": null
+    }
+  ]
+}

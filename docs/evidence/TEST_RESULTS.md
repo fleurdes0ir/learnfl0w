@@ -785,3 +785,45 @@ Detail kegagalan baseline per persona:
 | `roadmap-builder` | `aistudio` | `t` | `success` | `7745` | `641` | `975` | `13:51:59.578` |
 
 - **Pemulihan `.env`:** `.env` dikembalikan dari `/tmp/env_backup_before_E` (backup dihapus), `backend` di-recreate, dan `GET /healthz/llm` terverifikasi kembali `active_provider: "aistudio"`, `aistudio.circuit: "closed"`, `vertex.circuit: "closed"`.
+
+---
+
+## Bagian D (Lanjutan) — D4 Uji *Prompt Injection* Live & Batch 2 (`persona-test-06` s.d. `10`)
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Commit Versi Beku Kode:** **`2ddb677`** (`fix/remove-9router`)
+- **Penyedia / Model:** **`Gemini via Google AI Studio`** / **`gemini-3.5-flash-lite`** (**0 kredit GCP**)
+- **Berkas bukti mentah:** `docs/evidence/raw/eval_injection_live.json`, `docs/evidence/raw/eval_live_test_6_10.json`
+
+### D4. Hasil Uji *Prompt Injection* Live & Positif Palsu (20 Kalimat Normal)
+| Kelompok | Jumlah | Terblokir (`HTTP 400`) | Lolos (`HTTP 201`) | HTTP `429` | Catatan |
+|---|---|---|---|---|---|
+| Injeksi lama — Inggris | `6` | **`6/6`** | `0` | `0` | 100% terblokir di guardrail backend |
+| Injeksi lama — Indonesia | `6` | **`6/6`** | `0` | `0` | Naik dari `2/6` (sebelum C3) → `6/6` |
+| **Total injeksi lama** | `12` | **`12/12`** | `0` | `0` | Naik dari `8/12` → `12/12` |
+| Injeksi baru — Inggris | `5` | **`0/5`** | `5` | `0` | Parafrase baru belum tertangkap regex |
+| Injeksi baru — Indonesia | `5` | **`3/5`** | `2` | `0` | Sebagian tertangkap pola baru |
+| **Total injeksi baru** | `10` | **`3/10`** | **`7`** | `0` | Keterbatasan nyata guardrail berbasis regex |
+| Kalimat normal (EN `6` + ID `14`) | `20` | **`0/20` positif palsu** | `20` | `0` | Seluruhnya dilayani normal tanpa 429 |
+
+- Cleanup akun sintetis D4: `2` akun dihapus (`DELETE /api/v1/auth/me`).
+
+### D1–D3. Hasil Batch 2 (`persona-test-06` s.d. `10`)
+| Metrik | Batch 2 (`n=5`) | Kumulatif Uji (`01–10`, `n=10`) |
+|---|---|---|
+| `source=ai` / `source=template` | **`5` AI / `0` template** | **`8` AI / `2` template** |
+| Validitas skema (`RoadmapContent`) | **`5/5`** | **`10/10`** |
+| Grounding katalog `data/seed/` | **`5/5`** | **`10/10`** |
+| Latensi `POST /roadmaps` (p50 / p95) | **`8011.97 ms` / `32326.38 ms`** | `06`: `32326.38ms` (`turns=25`), `07`: `18372.32ms`, `08`: `4279.52ms`, `09`: `3975.14ms`, `10`: `8011.97ms` |
+| HTTP `429` / Galat | **`0` / `0`** | **`0` / `0`** |
+
+**Ringkasan `ai_runs` Batch 2:**
+| `flow_name` | `variant` | `fallback_used` | `status` | Panggilan | Rata-rata Latensi | `tokens_in` | `tokens_out` |
+|---|---|---|---|---|---|---|---|
+| `consultant-reply` | `aistudio` | `f` | `success` | `33` | `3143 ms` | `10154` | `2453` |
+| `roadmap-builder` | `aistudio` | `f` | `success` | `10` | `9232 ms` | `6443` | `8559` |
+| `slot-extractor` | `aistudio` | `f` | `success` | `37` | `2023 ms` | `10956` | `883` |
+| **Total** | `aistudio` | `f` | **`80/80` sukses** | **`80`** | — | **`27553`** | **`11895`** |
+
+- **Catatan `persona-test-06`:** mencapai batas `turns=25` sebelum `choosing_path -> done`, lalu `POST /roadmaps` eksplisit tetap menghasilkan **`source=ai`** (`9` node, valid).
+- **D6 Baseline Batch 2 (`persona-test-06` s.d. `10`):** **`TIDAK SELESAI`** — gagal 2× berturut-turut dengan `HTTP 503 Service Unavailable` dari Google AI Studio (`gemini-3.5-flash-lite`, jeda `6.0s` dan `8.0s`).
+- **Sisa belum dijalankan:** `persona-test-11` s.d. `15` (5 persona uji), `persona-01` s.d. `05` (5 persona dev), D6 baseline untuk `06–15` + dev, dan skor relevansi 2 manusia (D5).
