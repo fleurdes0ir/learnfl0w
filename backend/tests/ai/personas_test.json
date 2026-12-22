@@ -1,0 +1,345 @@
+[
+  {
+    "id": "persona-test-01",
+    "description": "Semester 4, suka membuat API microservices dan optimasi query database, budget gratis",
+    "profile": {
+      "semester": 4,
+      "interests": ["REST API", "microservices", "database indexing"],
+      "current_skills": ["Go", "PostgreSQL", "Git"],
+      "work_style": "terstruktur dan fokus problem solving backend",
+      "hours_per_week": 12,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-ALGO", "grade": "A" },
+      { "course_code": "MK-BD", "grade": "A" },
+      { "course_code": "MK-SO", "grade": "AB" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-01"],
+      "must_not_recommend_as_new": ["MK-ALGO", "MK-BD", "MK-SO"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-02",
+    "description": "Semester 3, tertarik membangun antarmuka web responsif dan interaktif, budget gratis",
+    "profile": {
+      "semester": 3,
+      "interests": ["web development", "antarmuka interaktif", "responsive layout"],
+      "current_skills": ["HTML", "CSS", "JavaScript"],
+      "work_style": "praktik langsung dan kolaboratif",
+      "hours_per_week": 10,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-ALGO", "grade": "AB" },
+      { "course_code": "MK-MATDIS", "grade": "B" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-02"],
+      "must_not_recommend_as_new": ["MK-ALGO", "MK-MATDIS"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-03",
+    "description": "Semester 5, fokus analisis bisnis berbasis dashboard dan pelaporan KPI, boleh berbayar",
+    "profile": {
+      "semester": 5,
+      "interests": ["business intelligence", "analisis data bisnis", "dashboard KPI"],
+      "current_skills": ["SQL", "Spreadsheet", "Python dasar"],
+      "work_style": "analitis dan berbasis data",
+      "hours_per_week": 8,
+      "internship_target": "Semester 6",
+      "budget_pref": "paid_ok"
+    },
+    "transcript": [
+      { "course_code": "MK-BD", "grade": "A" },
+      { "course_code": "MK-STAT", "grade": "A" },
+      { "course_code": "MK-DM", "grade": "AB" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-03"],
+      "must_not_recommend_as_new": ["MK-BD", "MK-STAT", "MK-DM"],
+      "budget": "paid_ok"
+    }
+  },
+  {
+    "id": "persona-test-04",
+    "description": "Semester 6, ingin riset NLP dan membangun model machine learning untuk produksi, boleh berbayar",
+    "profile": {
+      "semester": 6,
+      "interests": ["machine learning", "natural language processing", "deep learning"],
+      "current_skills": ["Python", "NumPy", "Pandas", "Linear Algebra"],
+      "work_style": "riset mandiri dan eksperimen",
+      "hours_per_week": 16,
+      "internship_target": "Semester 7",
+      "budget_pref": "paid_ok"
+    },
+    "transcript": [
+      { "course_code": "MK-ALGO", "grade": "A" },
+      { "course_code": "MK-ALIN", "grade": "A" },
+      { "course_code": "MK-STAT", "grade": "AB" },
+      { "course_code": "MK-DM", "grade": "A" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-04"],
+      "must_not_recommend_as_new": ["MK-ALGO", "MK-ALIN", "MK-STAT", "MK-DM"],
+      "budget": "paid_ok"
+    }
+  },
+  {
+    "id": "persona-test-05",
+    "description": "Semester 5, suka otomasi deployment CI/CD dan orkestrasi kontainer, budget gratis",
+    "profile": {
+      "semester": 5,
+      "interests": ["cloud infrastructure", "CI/CD pipeline", "container orchestration"],
+      "current_skills": ["Linux", "Docker", "Bash"],
+      "work_style": "praktik langsung dan sistematis",
+      "hours_per_week": 14,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-SO", "grade": "A" },
+      { "course_code": "MK-JARKOM", "grade": "AB" },
+      { "course_code": "MK-CLOUD", "grade": "A" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-05"],
+      "must_not_recommend_as_new": ["MK-SO", "MK-JARKOM", "MK-CLOUD"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-06",
+    "description": "Semester 4, tertarik routing switching dan pengelolaan jaringan kampus, budget gratis",
+    "profile": {
+      "semester": 4,
+      "interests": ["routing dan switching", "administrasi jaringan", "TCP/IP"],
+      "current_skills": ["Cisco Packet Tracer", "Subnetting", "Linux dasar"],
+      "work_style": "hands-on perangkat keras dan troubleshooting",
+      "hours_per_week": 9,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-KOMDAT", "grade": "A" },
+      { "course_code": "MK-JARKOM", "grade": "A" },
+      { "course_code": "MK-OAK", "grade": "B" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-06"],
+      "must_not_recommend_as_new": ["MK-KOMDAT", "MK-JARKOM", "MK-OAK"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-07",
+    "description": "Semester 6, minat pemantauan ancaman siber dan SOC analysis, budget gratis",
+    "profile": {
+      "semester": 6,
+      "interests": ["keamanan siber", "SOC analyst", "incident response"],
+      "current_skills": ["Wireshark", "Linux", "Python scripting"],
+      "work_style": "teliti dan investigatif",
+      "hours_per_week": 15,
+      "internship_target": "Semester 7",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-SO", "grade": "A" },
+      { "course_code": "MK-JARKOM", "grade": "AB" },
+      { "course_code": "MK-CYBER", "grade": "A" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-07"],
+      "must_not_recommend_as_new": ["MK-SO", "MK-JARKOM", "MK-CYBER"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-08",
+    "description": "Semester 4, suka merakit mikrokontroler dan sistem sensor terhubung cloud, budget gratis",
+    "profile": {
+      "semester": 4,
+      "interests": ["Internet of Things", "mikrokontroler", "embedded sensor"],
+      "current_skills": ["Arduino", "C++ dasar", "MQTT"],
+      "work_style": "eksperimen perangkat keras dan praktik langsung",
+      "hours_per_week": 10,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-OAK", "grade": "A" },
+      { "course_code": "MK-KOMDAT", "grade": "AB" },
+      { "course_code": "MK-IOT", "grade": "A" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-08"],
+      "must_not_recommend_as_new": ["MK-OAK", "MK-KOMDAT", "MK-IOT"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-09",
+    "description": "Semester 3, senang membuat wireframe, prototipe aplikasi, dan riset pengguna, budget gratis",
+    "profile": {
+      "semester": 3,
+      "interests": ["desain antarmuka", "UX research", "multimedia kreatif"],
+      "current_skills": ["Figma", "Canva", "Prototyping"],
+      "work_style": "kreatif dan kolaboratif dengan tim produk",
+      "hours_per_week": 7,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-DG", "grade": "A" },
+      { "course_code": "MK-MM", "grade": "A" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-09"],
+      "must_not_recommend_as_new": ["MK-DG", "MK-MM"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-10",
+    "description": "Semester 5, fokus pengujian otomatis aplikasi web dan menjaga kualitas rilis, budget gratis",
+    "profile": {
+      "semester": 5,
+      "interests": ["software testing", "QA automation", "kualitas perangkat lunak"],
+      "current_skills": ["Postman", "Selenium dasar", "Test case design"],
+      "work_style": "detail oriented dan terstruktur",
+      "hours_per_week": 8,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-RPL", "grade": "A" },
+      { "course_code": "MK-PBO", "grade": "AB" },
+      { "course_code": "MK-ALGO", "grade": "B" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-10"],
+      "must_not_recommend_as_new": ["MK-RPL", "MK-PBO", "MK-ALGO"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-11",
+    "description": "Semester 6, tertarik sistem pembayaran digital, perbankan, dan regulasi fintech, boleh berbayar",
+    "profile": {
+      "semester": 6,
+      "interests": ["teknologi finansial", "sistem pembayaran digital", "perbankan"],
+      "current_skills": ["SQL", "Analisis kebutuhan sistem", "Excel"],
+      "work_style": "terstruktur dan fokus proses bisnis",
+      "hours_per_week": 10,
+      "internship_target": "Semester 7",
+      "budget_pref": "paid_ok"
+    },
+    "transcript": [
+      { "course_code": "MK-BD", "grade": "A" },
+      { "course_code": "MK-ECOM", "grade": "AB" },
+      { "course_code": "MK-FINTECH", "grade": "A" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-11"],
+      "must_not_recommend_as_new": ["MK-BD", "MK-ECOM", "MK-FINTECH"],
+      "budget": "paid_ok"
+    }
+  },
+  {
+    "id": "persona-test-12",
+    "description": "Semester 2, pemula ingin belajar dasar server-side programming dengan jam belajar terbatas",
+    "profile": {
+      "semester": 2,
+      "interests": ["pemrograman server", "logika aplikasi", "arsitektur API"],
+      "current_skills": ["Python dasar"],
+      "work_style": "mandiri bertahap",
+      "hours_per_week": 4,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-ALGO", "grade": "B" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-01"],
+      "must_not_recommend_as_new": ["MK-ALGO"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-13",
+    "description": "Semester 7, sudah ambil cloud dan ingin sertifikasi DevOps profesional berbayar sebelum lulus",
+    "profile": {
+      "semester": 7,
+      "interests": ["DevOps", "site reliability engineering", "cloud architecture"],
+      "current_skills": ["Docker", "Kubernetes dasar", "Terraform", "GitHub Actions"],
+      "work_style": "kolaboratif lintas tim",
+      "hours_per_week": 20,
+      "internship_target": "Semester 8",
+      "budget_pref": "paid_ok"
+    },
+    "transcript": [
+      { "course_code": "MK-SO", "grade": "A" },
+      { "course_code": "MK-JARKOM", "grade": "A" },
+      { "course_code": "MK-CLOUD", "grade": "A" },
+      { "course_code": "MK-RPL", "grade": "AB" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-05"],
+      "must_not_recommend_as_new": ["MK-SO", "MK-JARKOM", "MK-CLOUD", "MK-RPL"],
+      "budget": "paid_ok"
+    }
+  },
+  {
+    "id": "persona-test-14",
+    "description": "Semester 4, suka statistik dan visualisasi laporan untuk pengambilan keputusan, budget gratis",
+    "profile": {
+      "semester": 4,
+      "interests": ["statistik terapan", "pengolahan data", "grafik dan visualisasi"],
+      "current_skills": ["Excel", "SQL dasar"],
+      "work_style": "mandiri dan rapi",
+      "hours_per_week": 6,
+      "internship_target": "Semester 6",
+      "budget_pref": "free"
+    },
+    "transcript": [
+      { "course_code": "MK-ALGO", "grade": "AB" },
+      { "course_code": "MK-STAT", "grade": "A" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-03"],
+      "must_not_recommend_as_new": ["MK-ALGO", "MK-STAT"],
+      "budget": "free"
+    }
+  },
+  {
+    "id": "persona-test-15",
+    "description": "Semester 5, fokus pengujian keamanan aplikasi web (pentesting) dan vulnerability assessment, boleh berbayar",
+    "profile": {
+      "semester": 5,
+      "interests": ["penetration testing", "vulnerability assessment", "appsec"],
+      "current_skills": ["Burp Suite dasar", "Linux", "OWASP Top 10"],
+      "work_style": "praktik langsung di lab simulasi",
+      "hours_per_week": 12,
+      "internship_target": "Semester 6",
+      "budget_pref": "paid_ok"
+    },
+    "transcript": [
+      { "course_code": "MK-JARKOM", "grade": "A" },
+      { "course_code": "MK-SO", "grade": "AB" },
+      { "course_code": "MK-CYBER", "grade": "A" },
+      { "course_code": "MK-PBO", "grade": "B" }
+    ],
+    "expected": {
+      "candidate_paths_include": ["CP-07"],
+      "must_not_recommend_as_new": ["MK-JARKOM", "MK-SO", "MK-CYBER", "MK-PBO"],
+      "budget": "paid_ok"
+    }
+  }
+]
