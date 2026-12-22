@@ -2,17 +2,17 @@
 
 Diisi terpisah oleh **2 penilai manusia** (bukan AI). Jangan mengisi kolom skor sebelum run evaluasi live (Bagian D) selesai.
 
-- **Commit versi beku:** `bde49b5`
+- **Commit versi beku:** `2ddb677` (diperbarui dari `bde49b5` setelah perbaikan skema flow Langflow 1.12.0 + `gemini-3.5-flash-lite`)
 - **Skala skor relevansi:** `1` (tidak relevan) s.d. `5` (sangat relevan dan realistis)
 - **Label penyedia wajib jelas:** `"Gemini via Vertex AI"` atau `"Gemini via Google AI Studio"`
 
 | Persona | Himpunan (uji/dev) | Penyedia & Model | Jalur | Ringkasan Judul Node | Skor Rater 1 (1–5) | Skor Rater 2 (1–5) | Catatan |
 |---|---|---|---|---|---|---|---|
-| `persona-test-01` | uji | | | | | | |
-| `persona-test-02` | uji | | | | | | |
-| `persona-test-03` | uji | | | | | | |
-| `persona-test-04` | uji | | | | | | |
-| `persona-test-05` | uji | | | | | | |
+| `persona-test-01` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=template`) | `CP-01` | Algoritma Pemrograman; Basis Data; Matematika Diskrit; FastAPI Official Tutorial - User Guide; PostgreSQL Tutorial & Indexing Basics (+7 lainnya) | | | |
+| `persona-test-02` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=template`) | `CP-02` | Algoritma Pemrograman; Desain Grafis; Rekayasa Perangkat Lunak; Figma Learn Design Basics; Playwright Official Documentation & Testing Guide (+7 lainnya) | | | |
+| `persona-test-03` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-03` | Statistika Lanjut; Basis Data; Data Mining; Aljabar Linier; Materi Analisis Data Lanjutan (+2 lainnya) | | | |
+| `persona-test-04` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-04` | Algoritma dan Pemrograman; Aljabar Linear; Statistika; Data Mining; Basis Data (+3 lainnya) | | | |
+| `persona-test-05` | uji | Gemini via Google AI Studio (`gemini-3.5-flash-lite`, `source=ai`) | `CP-05` | Sistem Operasi; Jaringan Komputer; Komputasi Awan; Materi Keamanan Jaringan Dasar; Sertifikasi Keamanan Siber Dasar | | | |
 | `persona-test-06` | uji | | | | | | |
 | `persona-test-07` | uji | | | | | | |
 | `persona-test-08` | uji | | | | | | |

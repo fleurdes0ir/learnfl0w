@@ -658,3 +658,77 @@ Pemeriksaan *read-only* via Google Cloud Shell (email/PII akun disensor).
   4. **`backend/app/services/catalog.py:39-109` (`list_certifications`, `list_materials`)**: filter `status = 'active'`, `career_path_ids.contains([cp_id])`, `cost_type`, `level`, `format`, `language`, dan `ILIKE` pada `name`/`title`/`description`.
   5. **`backend/app/api/internal_tools.py:38-87` (`certification_finder`, `material_finder`)**: filter `status = 'active'`, `career_path_ids.contains([cp_id])`, `level`, `format`, `language`, dan `ILIKE` pada `name`/`title`.
   6. **`backend/app/services/conversation.py:139-165` (`_rank_paths`)**: pencocokan token kata kunci dwibahasa (`_DOMAIN_SYNONYMS`) terhadap nama dan deskripsi `career_paths`.
+
+---
+
+## Bagian B5 (Alternatif AI Studio, Aturan 8) & Pembaruan Versi Beku
+- **Status:** **Selesai** (jalur sementara **Gemini via Google AI Studio**, **0 kredit GCP**, atas persetujuan pemilik proyek)
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Penyedia / Model:** `Gemini via Google AI Studio` / `gemini-3.5-flash-lite` (Catatan: `gemini-2.5-flash` mengembalikan `404 NOT_FOUND` untuk akun baru: `"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"`)
+- **Commit Versi Beku Terbaru (Aturan 10):** **`2ddb677`** (`fix/remove-9router`, menggantikan `bde49b5`)
+- **Akar masalah yang ditemukan & diperbaiki:** 4 berkas `langflow/flows/*__aistudio.json` sebelumnya merupakan skeleton manual tanpa struktur ekspor Langflow 1.12.0 (`HTTP 500: Error while creating graph from payload: '_type'`). Diperbaiki dari template `Basic Prompting` bawaan Langflow 1.12.0 (`ChatInput -> Prompt [use_double_brackets=true] -> LanguageModelComponent -> ChatOutput`), `model_name=gemini-3.5-flash-lite`, dan prompt `roadmap-builder` diperketat mengikuti `RoadmapContent` v1.0 (`extra="forbid"`).
+- **Smoke test 4 flow (`POST /api/v1/run/{flow_id}`):**
+  - `slot-extractor__aistudio`: HTTP `200`, `6833.9ms` (cold start), JSON valid
+  - `consultant-reply__aistudio`: HTTP `200`, `752.2ms`, teks Indonesia valid
+  - `path-advisor__aistudio`: HTTP `200`, `689.9ms`, JSON valid
+  - `roadmap-builder__aistudio`: HTTP `200`, `1049.0ms`
+- **Roadmap pertama `source=ai` (`POST /api/v1/roadmaps`, `CP-01`):**
+  - HTTP `201`, `6872.9ms`, **`source=ai`**, `stages=3`, `nodes=13`, `edges=12`, cleanup `DELETE /auth/me` HTTP `204`
+  - Baris `ai_runs`: `roadmap-builder | aistudio | fallback_used=f | success | 6850ms | tokens_in=659 | tokens_out=1940`
+- **Validasi:** `python3 langflow/scripts/validate_flows.py` → `flows: 4/4 exported, 0 error(s), 0 warning(s)`.
+- **Belum diperbaiki:** 4 berkas `langflow/flows/*__vertex.json` masih skeleton lama (belum diperlukan selama jalur sementara AI Studio dipakai).
+
+---
+
+## Bagian D — Evaluasi AI Live (Tahap 1: 5 Persona Uji Pertama)
+- **Status:** **Sebagian Selesai** (5/15 persona uji beku selesai + pembanding D6 pada 5 persona uji yang sama; **10 persona uji sisanya, 5 persona dev, uji injeksi live D4, dan pengisian skor rater manusia D5 belum selesai**)
+- **Tanggal:** 2026-12-22 WIB (+0700) | Mulai run: `2026-12-22T13:40:25Z`
+- **Commit Versi Beku Kode:** **`2ddb677`** (`fix/remove-9router`)
+- **Penyedia / Model:** **`Gemini via Google AI Studio`** / **`gemini-3.5-flash-lite`** (**0 kredit GCP**, API key free tier; jeda `4.0s` untuk `eval_live`, `6.0s` untuk retry `eval_baseline` setelah 1× transient `503 Service Unavailable`)
+- **Berkas bukti mentah:** `docs/evidence/raw/eval_live_test_5.json`, `docs/evidence/raw/eval_baseline_test_5.json`, lembar skor kosong `docs/evidence/live_roadmaps.md`.
+
+### D1–D3. Hasil Sistem Penuh (`eval_live.py`, 5 Persona Uji Pertama)
+| Metrik | Nilai | Catatan |
+|---|---|---|
+| Persona (`n`) | `5` (`persona-test-01` s.d. `05`) | Semua dari himpunan uji beku `personas_test.json` (`d7f1400`) |
+| `source=ai` / `source=template` | **`3` AI / `2` template** | `03, 04, 05` = `ai`; `01, 02` = `template` (fallback aman) |
+| Validitas skema (`RoadmapContent`) | **`5/5`** | Termasuk fallback template yang lolos validasi |
+| Grounding terhadap katalog `data/seed/` | **`5/5`** | `0` entitas halusinasi pada hasil akhir |
+| Latensi `POST /roadmaps` (p50 / p95) | **`2636.3 ms` / `15475.09 ms`** | `n=5`; `01`: `6486.55ms`, `02`: `15475.09ms`, `03`: `2636.3ms`, `04`: `2267.96ms`, `05`: `2496.93ms` |
+| Giliran konsultasi per persona | `3` giliran | Semua mencapai `done` dalam 3 giliran |
+| Galat / HTTP `429` | **`0` / `0`** | Akun sintetis dihapus otomatis oleh `eval_live.py` |
+
+**Ringkasan `ai_runs` lokal (`created_at >= 2026-12-22T13:40:25Z`):**
+| `flow_name` | `variant` | `fallback_used` | `status` | Panggilan | Rata-rata Latensi | `tokens_in` | `tokens_out` |
+|---|---|---|---|---|---|---|---|
+| `consultant-reply` | `aistudio` | `f` | `success` | `10` | `3172 ms` | `2990` | `1043` |
+| `roadmap-builder` | `aistudio` | `f` | `success` | `13` | `6378 ms` | `8802` | `12671` |
+| `slot-extractor` | `aistudio` | `f` | `success` | `15` | `1229 ms` | `4356` | `405` |
+| **Total** | `aistudio` | `f` | **`38/38` sukses** | **`38`** | — | **`16148`** | **`14119`** |
+
+> **Catatan teknis:** Jumlah panggilan `roadmap-builder` = `13` untuk 5 persona karena transisi `choosing_path -> done` di `POST /messages` memanggil `generate_roadmap()` sekali (plus retry pada kegagalan validasi), dan `eval_live.py` kemudian memanggil `POST /api/v1/roadmaps` secara eksplisit.
+
+### D6. Pembanding Baseline (Tanpa Kandidat Tertutup / RAG / Retry) vs Sistem Penuh
+Penyedia dan model sama persis: **`Gemini via Google AI Studio`** / **`gemini-3.5-flash-lite`**.
+Percobaan pertama `eval_baseline.py` (`--delay 4.0`) gagal transient `HTTP 503 Service Unavailable`; percobaan ulang (`--delay 6.0`) selesai `5/5`.
+
+| Metrik | Baseline Tanpa RAG/Validasi (`eval_baseline.py`) | Sistem Penuh (`eval_live.py`, `2ddb677`) |
+|---|---|---|
+| Persona (`n`) | `5` (`persona-test-01` s.d. `05`) | `5` (`persona-test-01` s.d. `05`) |
+| Skema JSON valid (`RoadmapContent`) | **`0/5`** | **`5/5`** |
+| Grounding katalog valid | **`0/5`** | **`5/5`** |
+| Entitas halusinasi (`ref_id` tak ada di katalog) | **`11`** ditemukan di 2 keluaran yang berhasil di-parse (`persona-test-03`: `3/4`, `persona-test-05`: `8/8`; 3 lainnya gagal parse JSON) | **`0`** |
+| HTTP `429` | `0` | `0` |
+
+Detail kegagalan baseline per persona:
+- `persona-test-01`: JSON syntax error (`Expecting ',' delimiter: line 15 column 6`), `11181.49 ms`.
+- `persona-test-02`: tidak mengandung objek JSON (`No JSON object found in model output`), `4121.14 ms`.
+- `persona-test-03`: `31` validation error + `3/4` `ref_id` halusinasi (`material:MAT-ETL`, `certification:CERT-TABLEAU`, `material:MAT-PORTFOLIO`), `3539.17 ms`.
+- `persona-test-04`: JSON syntax error (`Expecting ',' delimiter: line 72 column 6`), `5686.52 ms`.
+- `persona-test-05`: `62` validation error + `8/8` `ref_id` halusinasi (`material:MAT-LINUX-ADV`, `course:CRS-BASH-AUTO`, `material:MAT-AWS-FREE`, `course:CRS-TERRAFORM`, `course:CRS-CICD-GH`, dll.), `3841.58 ms`.
+
+### Butir Bagian D yang Belum Dijalankan
+- `persona-test-06` s.d. `persona-test-15` (10 persona uji sisanya): `TIDAK DIJALANKAN` (bertahap untuk menghemat kuota free tier).
+- `persona-01` s.d. `persona-05` (5 persona dev): `TIDAK DIJALANKAN`.
+- D4 (uji *prompt injection* live): `TIDAK DIJALANKAN`.
+- D5 (skor relevansi 1–5 oleh **2 manusia**): **kolom skor sengaja dibiarkan kosong** di `docs/evidence/live_roadmaps.md`.

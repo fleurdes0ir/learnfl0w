@@ -1,0 +1,137 @@
+{
+  "metadata": {
+    "provider": "Gemini via Google AI Studio",
+    "model_id": "gemini-3.5-flash-lite",
+    "commit": "2ddb677",
+    "timestamp": "2026-12-22T13:44:01.752304+00:00",
+    "personas_source": "backend/tests/ai/personas_test.json",
+    "limit": 5
+  },
+  "summary": {
+    "n": 5,
+    "p50_ms": 2636.3,
+    "p95_ms": 15475.09,
+    "source_ai": 3,
+    "source_template": 2,
+    "schema_valid": 5,
+    "grounding_ok": 5,
+    "http_429_count": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "persona_id": "persona-test-01",
+      "career_path_code": "CP-01",
+      "turns_used": 3,
+      "roadmap_source": "template",
+      "latency_ms": 6486.55,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Algoritma Pemrograman",
+        "Basis Data",
+        "Matematika Diskrit",
+        "FastAPI Official Tutorial - User Guide",
+        "PostgreSQL Tutorial & Indexing Basics",
+        "Rekayasa Perangkat Lunak",
+        "Pemrograman Berbasis Objek",
+        "Cloud Computing",
+        "OWASP Top 10 Web Application Security Risks",
+        "Docker Get Started Guide",
+        "AWS Certified Developer - Associate",
+        "AWS Certified Cloud Practitioner"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-02",
+      "career_path_code": "CP-02",
+      "turns_used": 3,
+      "roadmap_source": "template",
+      "latency_ms": 15475.09,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Algoritma Pemrograman",
+        "Desain Grafis",
+        "Rekayasa Perangkat Lunak",
+        "Figma Learn Design Basics",
+        "Playwright Official Documentation & Testing Guide",
+        "Pemrograman Berbasis Objek",
+        "E-Commerce",
+        "Multimedia",
+        "React Official Learn Documentation",
+        "MDN Web Docs - TypeScript & Web APIs",
+        "Meta Front-End Developer Professional Certificate",
+        "Google UX Design Professional Certificate"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-03",
+      "career_path_code": "CP-03",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 2636.3,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Statistika Lanjut",
+        "Basis Data",
+        "Data Mining",
+        "Aljabar Linier",
+        "Materi Analisis Data Lanjutan",
+        "Materi Optimasi Sistem",
+        "Sertifikasi Keahlian Data"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-04",
+      "career_path_code": "CP-04",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 2267.96,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Algoritma dan Pemrograman",
+        "Aljabar Linear",
+        "Statistika",
+        "Data Mining",
+        "Basis Data",
+        "Materi Lanjutan Sesi 5",
+        "Materi Lanjutan Sesi 6",
+        "Sertifikasi Profesional Bidang IT"
+      ],
+      "error": null
+    },
+    {
+      "persona_id": "persona-test-05",
+      "career_path_code": "CP-05",
+      "turns_used": 3,
+      "roadmap_source": "ai",
+      "latency_ms": 2496.93,
+      "schema_valid": true,
+      "grounding_valid": true,
+      "validation_errors": [],
+      "http_429": 0,
+      "node_titles": [
+        "Sistem Operasi",
+        "Jaringan Komputer",
+        "Komputasi Awan",
+        "Materi Keamanan Jaringan Dasar",
+        "Sertifikasi Keamanan Siber Dasar"
+      ],
+      "error": null
+    }
+  ]
+}
