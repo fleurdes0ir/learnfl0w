@@ -190,3 +190,80 @@ async def test_ai_service_logs_variant_fallback_and_tokens_stream() -> None:
     assert run.status == "success"
     assert run.tokens_in == 90
     assert run.tokens_out == 30
+
+
+async def test_stream_fails_over_before_first_byte() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/v1/flows/":
+            return httpx.Response(200, json=FLOWS)
+        calls.append(request.url.path)
+        if request.url.path.endswith("/v1"):
+            return httpx.Response(500)
+        return httpx.Response(200, text="data: hello\n")
+
+    client = make_client(handler)
+    lines = [line async for line in client.stream("slot-extractor", "{}", "s-failover")]
+    assert lines == ["data: hello"]
+    assert len(calls) == 2
+    assert calls[0].endswith("/v1")
+    assert calls[1].endswith("/a1")
+
+
+class _MidStreamBody(httpx.AsyncByteStream):
+    async def __aiter__(self):
+        yield b"data: first\n"
+        raise httpx.ReadTimeout("connection dropped mid-stream")
+
+
+async def test_stream_does_not_fail_over_after_first_byte() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/v1/flows/":
+            return httpx.Response(200, json=FLOWS)
+        calls.append(request.url.path)
+        return httpx.Response(200, stream=_MidStreamBody())
+
+    client = make_client(handler)
+    received: list[str] = []
+    with pytest.raises(LangflowUnavailableError, match="stream interrupted"):
+        async for line in client.stream("slot-extractor", "{}", "s-mid"):
+            received.append(line)
+    assert received == ["data: first"]
+    assert len(calls) == 1
+    assert calls[0].endswith("/v1")
+
+
+async def test_stream_raises_when_all_variants_fail() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/v1/flows/":
+            return httpx.Response(200, json=FLOWS)
+        return httpx.Response(503)
+
+    client = make_client(handler)
+    with pytest.raises(LangflowUnavailableError):
+        async for _ in client.stream("slot-extractor", "{}", "s-all-fail"):
+            pass
+
+
+async def test_run_forwards_custom_timeout_and_fails_over_on_timeout() -> None:
+    seen_timeouts: list[object] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/v1/flows/":
+            return httpx.Response(200, json=FLOWS)
+        seen_timeouts.append(request.extensions.get("timeout"))
+        if request.url.path.endswith("/v1"):
+            raise httpx.ReadTimeout("primary timed out")
+        return httpx.Response(200, json=run_payload("{}"))
+
+    client = make_client(handler)
+    result = await client.run("slot-extractor", "{}", "s-timeout", timeout=60)
+    assert result.variant == "aistudio"
+    assert result.fallback_used is True
+    assert len(seen_timeouts) == 2
+    for t in seen_timeouts:
+        assert isinstance(t, dict)
+        assert t["read"] == 60
