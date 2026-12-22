@@ -2,11 +2,11 @@
 Tanggal: 2026-12-21 12:38 WIB (+0700) (Fase 1, commit `920d1eb`) | Pembaruan Fase 2: 2026-12-22 09:12 WIB (+0700) (commit `7ee39cf`) | Checkpoint Fase 2–3: commit `754a364` | Pembaruan Bagian A (v3): 2026-12-22 WIB (+0700) | Cabang: `chore/test-evidence` (dari `dev`)
 
 ## Ringkasan Hasil Gagal / Menyimpang (Aturan Format v3)
-- **LLM *live* belum berjalan:** `0/27` `ai_runs` sukses dan `0/3` roadmap `source='ai'` pada pengujian Fase 1–2; pada pemeriksaan Bagian A (2026-12-22), stack Docker `learnfl0w` lokal dalam keadaan **tidak berjalan** (`http://localhost:7860/health_check` → `000 UNREACHABLE`, container `learnfl0w-*` tidak ada; hanya volume `learnfl0w_db_data` dan `learnfl0w-staging_db_data` yang ada).
-- **Akses Langflow API (sebelumnya, Fase 2):** `GET /api/v1/flows/` mengembalikan HTTP `403` `{"detail":"Invalid API key"}`.
+- **LLM *live* belum berjalan:** `0/27` `ai_runs` sukses dan `0/3` roadmap `source='ai'` pada pengujian Fase 1–2; pada pemeriksaan Bagian B (2026-12-22), komponen `lfx.components.vertexai` pada image default `langflowai/langflow:1.12.0` **tidak terpasang** (`The 'vertexai' components moved to the 'lfx-bundles' distribution. Install it with: pip install lfx-bundles.`).
+- **Akses Langflow API (B4):** Sebelumnya HTTP `403` `{"detail":"Invalid API key"}` (Fase 2); **telah diperbaiki** di lokal dengan regenerasi `LANGFLOW_API_KEY` (`GET /api/v1/flows/` → `200`, `GET /healthz/llm` → `200`, `api_key_configured: true`).
+- **Prasyarat ADC lokal (B3):** `gcloud` CLI belum terpasang di mesin lokal dan `~/.config/gcloud/application_default_credentials.json` belum ada (`ADC terpasang: tidak`).
 - **Gap kode & *guardrails* (baseline sebelum Bagian C):** deteksi *prompt injection* `8/12` (EN `6/6`, ID `2/6`; 4/4 injeksi ID lolos ke jalur LLM pada E6), `persona-03` skor `1/5`, format galat `{"detail": ...}` (bukan RFC 7807/9457), `auth/dependencies.py` coverage baris `62.5%`, `services/roadmap.py` `70.13%`.
 - **Cloud Run (R16):** `learnfl0w-frontend` dan `learnfl0w-backend` ber-ingress `internal` (HTTP `404` dari luar); revisi `learnfl0w-langflow-00014-lrc` gagal *startup probe* karena Cloud SQL `learnfl0w-db` `invalidState` (berhenti).
-- **Audit live GCP secrets & diff DB Langflow lokal (Bagian A):** `TIDAK DIJALANKAN` — container `learnfl0w` lokal sedang mati dan `gcloud secrets list` menunggu persetujuan akses GCP.
 Lingkungan: Linux 7.3.6-17-omarchy x86_64 | 12 CPU | 14Gi RAM (7.3Gi tersedia) | Docker 29.10.1 | Compose 5.8.1 | Python 3.14.10 (host) / 3.12.16 (venv `/tmp/learnfl0w-backend-venv`) | Node v26.15.0 | npm 11.21.3
 
 ## R0 Lingkungan
@@ -478,15 +478,16 @@ Pemeriksaan *read-only* via Google Cloud Shell (email/PII akun disensor).
 ---
 
 ## Bagian A — Pemetaan Fakta (Read-Only, v3)
-- **Status:** Selesai sebagian (inventaris repo & konfigurasi lokal selesai; inspeksi DB/API Langflow live & `gcloud secrets list` berstatus `TIDAK DIJALANKAN` karena container `learnfl0w` mati dan akses GCP belum diminta).
+- **Status:** **Selesai** (inventaris repo, DB/API Langflow lokal live, dan daftar secret GCP live telah diverifikasi)
 - **Tanggal:** 2026-12-22 WIB (+0700)
-- **Cabang:** `chore/test-evidence` | **Commit dasar:** `754a364`
+- **Cabang:** `chore/test-evidence` | **Commit dasar:** `754a364` (pembaruan live A1/A2/A3/A4 setelah `2f0381e`)
 - **Penyedia / Model:** N/A (read-only audit, tidak ada panggilan LLM)
-- **Perintah yang dijalankan:** `git grep -inE ...`, `python3` inspeksi JSON `langflow/flows/*.json` & kunci `.env`/`.env.example` (tanpa mencetak nilai rahasia), `docker ps`, `docker ps -a --filter name=learnfl0w`, `docker volume ls --filter name=learnfl0w`, `curl http://localhost:7860/health_check`.
+- **Perintah yang dijalankan:** `git grep -inE ...`, `docker compose up -d`, `docker compose exec -T db psql -U learnfl0w -d langflow ...`, `python3` diff JSON `langflow/flows/*.json` vs DB, `gcloud secrets list` (lewat Google Cloud Shell).
 
-### A1. Daftar *flow* di repo & status Langflow lokal
-- **Status runtime Langflow lokal:** `TIDAK DIJALANKAN` — tidak ada container `learnfl0w` yang berjalan maupun berhenti (`docker ps -a --filter name=learnfl0w` kosong; hanya stack proyek lain `slowcupping-*` yang aktif). Volume DB tersedia: `learnfl0w_db_data`, `learnfl0w-staging_db_data`. Probe `http://localhost:7860/health_check` → `000 UNREACHABLE`.
-- **Daftar *flow* di repo (`langflow/flows/*.json`, 4 flow × 2 varian):**
+### A1. Daftar *flow* di repo & Langflow lokal
+- **Status runtime Langflow lokal:** Aktif (`http://localhost:7860/health_check` → `200`).
+- **Jumlah *flow* di DB `langflow` lokal:** **`34`** baris (**`8`** flow proyek `learnfl0w`, `updated_at: 2026-12-07` + **`26`** flow bawaan/starter Langflow, `updated_at: 2026-12-22T04:21:53`).
+- **Daftar *flow* proyek (identik antara repo `langflow/flows/*.json` dan DB lokal):**
 
 | Berkas Flow | Komponen Model | `model_name` | Kunci Template |
 |---|---|---|---|
@@ -530,16 +531,33 @@ Pemeriksaan *read-only* via Google Cloud Shell (email/PII akun disensor).
 | **Terraform** | `infra/terraform/variables.tf` | `variable "llm_provider"` (default `"vertex"`) |
 | **Terraform** | `infra/terraform/terraform.tfvars.example` | `llm_provider = "vertex"` |
 | **Secret GCP (repo)** | `infra/terraform/secrets.tf` | **Tidak** mencantumkan `router-api-key` atau `tailscale-auth-key` (hanya 9 secret: `database-url`, `jwt-secret`, `admin-emails`, `langflow-api-key`, `internal-tool-token`, `langflow-database-url`, `langflow-secret-key`, `langflow-superuser`, `langflow-superuser-password`) |
-| **Secret GCP (docs/yaml)** | `docs/architecture/deployment.md`, `infra/cloud-run/langflow.service.yaml` | Menyebut `router-api-key` dan `tailscale-auth-key` (daftar baca saja; **tidak** dihapus; verifikasi live `gcloud secrets list` = `TIDAK DIJALANKAN`) |
+| **Secret GCP (live `gcloud secrets list`)** | `project-bintang-bastian` (via Cloud Shell) | Terverifikasi tepat **9 secret**: `admin-emails`, `database-url`, `internal-tool-token`, `jwt-secret`, `langflow-api-key`, `langflow-database-url`, `langflow-secret-key`, `langflow-superuser`, `langflow-superuser-password`. **Tidak ada** secret `router-api-key` maupun `tailscale-auth-key` di Secret Manager. |
 | **Dokumentasi** | `AGENTS.md`, `README.md`, `README.id.md` | Arsitektur `9router via Tailscale` dan varian `router` |
 | **Dokumentasi (ADR)** | `docs/adr/0002-serverless-cloud-run.md`, `docs/adr/0005-llm-gateway-9router-dengan-fallback-vertex.md`, `docs/adr/0007-embedding-vertex-ai.md`, `docs/adr/0012-deployment-di-akhir.md`, `docs/adr/README.md` | Rancangan & keputusan awal 9router/Tailscale |
 | **Dokumentasi (Arch/Ops/PRD/Spec)** | `docs/architecture/ai-design.md`, `docs/architecture/deployment.md`, `docs/architecture/overview.md`, `docs/operations/runbook.md`, `docs/product/PRD.md`, `docs/specs/SPEC-001-platform-skeleton-dan-cicd.md`, `docs/specs/SPEC-010-deployment-cloud-dan-kesiapan-demo.md` | Spesifikasi, runbook homelab, dan rancangan sidecar Tailscale |
 
 ### A3. Selisih JSON *flow* di repo dengan Langflow yang berjalan
-- `TIDAK DIJALANKAN` — container `learnfl0w` lokal sedang tidak berjalan sehingga isi tabel `flow` pada DB Langflow maupun respons `GET /api/v1/flows/` belum dapat dibaca pada sesi ini.
+- **`8/8` flow proyek `MATCH`** (node model dan prompt identik antara `langflow/flows/*.json` dan tabel `flow` di DB `langflow` lokal): `consultant-reply__router`, `consultant-reply__vertex`, `path-advisor__router`, `path-advisor__vertex`, `roadmap-builder__router`, `roadmap-builder__vertex`, `slot-extractor__router`, `slot-extractor__vertex`.
+- **`26` flow DB-only** adalah flow starter/template bawaan Langflow (`Basic Prompting`, `Blog Writer`, `Content Aggregator`, `Custom Component Generator`, `Deep Research Agent`, `Document Q&A`, `Financial Report Parser`, `Hybrid Search RAG`, `Image Sentiment Analysis`, `Instagram Copywriter`, `Knowledge Retrieval`, `Market Research`, `Meeting Summary`, `Memory Chatbot`, `Multi Agent Flow`, `Portfolio Website Code Generator`, `Price Deal Finder`, `SEO Keyword Generator`, `SaaS Pricing`, `Sequential Tasks Agents`, `Simple Agent`, `Social Media Agent`, `Text Sentiment Analysis`, `Travel Planning Agents`, `Twitter Thread Generator`, `Vector Store RAG`).
 
 ### A4. Status pemasangan API key Google AI Studio
 - **Di `.env`, `.env.example`, dan seluruh `langflow/flows/*.json`:** `terpasang: tidak` (pemindaian regex pola `AIza[0-9A-Za-z_-]{20,}` mengembalikan `False` untuk seluruh berkas; tidak ada nama variabel `GOOGLE*`/`GEMINI*`/`AISTUDIO*` di `.env`).
-- **Di UI/DB Langflow lokal:** `TIDAK DIJALANKAN` (container `learnfl0w` lokal sedang tidak berjalan, sehingga tabel `variable` / template komponen di DB Langflow tidak dapat diperiksa pada sesi ini).
-- **Catatan `.env` lokal:** `ROUTER_API_KEY`: `terpasang: tidak`; `VERTEX_PROJECT`: kosong (`""`); `VERTEX_LOCATION`: `asia-southeast2`; `LANGFLOW_API_KEY`: `terpasang: ya` (namun mengembalikan `403` pada Fase 2).
+- **Di DB/UI Langflow lokal:** `terpasang: tidak` (`inline_api_key_set=False` pada seluruh 34 baris tabel `flow`; tabel `variable` hanya berisi placeholder kosong `COMPONENT_ID`, `FIELD_NAME`, `FLOW_ID` dengan `is_set=False`).
+- **Catatan `.env` lokal:** `ROUTER_API_KEY`: `terpasang: tidak`; `VERTEX_PROJECT`: kosong (`""`); `VERTEX_LOCATION`: `asia-southeast2`; `LANGFLOW_API_KEY`: `terpasang: ya` (diperbarui pada B4).
 - **Pemindaian `git grep -n "AIza"`:** bersih (hanya aturan regex di `langflow/scripts/validate_flows.py` dan catatan audit di `docs/evidence/TEST_RESULTS.md`).
+
+---
+
+## Bagian B — Aktivasi Vertex AI (In Progress, v3)
+- **Status:** **In Progress** (B1 read-only GCP & B4 `LANGFLOW_API_KEY` selesai; B2, B3, B5 tertahan prasyarat `lfx-bundles` & ADC lokal)
+- **Tanggal:** 2026-12-22 WIB (+0700)
+- **Cabang:** `chore/test-evidence` | **Commit dasar:** `2f0381e`
+- **Penyedia / Model:** Target utama `Gemini via Vertex AI` (belum ada panggilan LLM sukses)
+
+| Butir | Status | Bukti / Catatan |
+|---|---|---|
+| **B1** API & IAM Vertex AI + Budget Alert | **Sebagian Selesai** | Via Google Cloud Shell pada `PROJECT_ID=project-bintang-bastian`: `projects/973077479971/services/aiplatform.googleapis.com` **aktif**. `roles/aiplatform.user` sudah terpasang pada `sa-backend@project-bintang-bastian.iam.gserviceaccount.com`, `sa-jobs@project-bintang-bastian.iam.gserviceaccount.com`, dan `sa-langflow@project-bintang-bastian.iam.gserviceaccount.com`. Budget alert: menunggu konfirmasi pemilik/dosen di GCP Billing. |
+| **B2** `VERTEX_PROJECT`, region, model & komponen Langflow | **Tertahan** | Inspeksi Python di dalam container `langflowai/langflow:1.12.0` menemukan `lfx.components.vertexai` melempar galat: `The 'vertexai' components moved to the 'lfx-bundles' distribution. Install it with: pip install lfx-bundles.`. Sementara itu, `lfx.components.google.google_generative_ai.GoogleGenerativeAIComponent` sudah bawaan (opsi `model_name`: `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-3.1-flash-lite-preview`, `gemini-3-flash-preview`, `gemini-3.1-pro-preview`, dll.). |
+| **B3** ADC lokal | **TIDAK DIJALANKAN** | `gcloud` CLI belum terpasang di mesin lokal (`PATH` & `/opt`, `~`, `/usr/lib` kosong); `~/.config/gcloud/application_default_credentials.json` belum ada (`ADC terpasang: tidak`). |
+| **B4** Regenerasi `LANGFLOW_API_KEY` | **Selesai** | Key baru dibuat via `POST /api/v1/login` (`200`) → `POST /api/v1/api_key/` (`200`, `name: learnfl0w-backend-local`) → disimpan ke `.env` lokal (tidak dicetak/di-commit). Verifikasi: `GET /api/v1/flows/` → **`200`** (`8` flow proyek); container `backend` di-recreate; `GET http://localhost:8080/healthz/llm` → **`200`** (`langflow.status: ok`, `api_key_configured: true`). |
+| **B5** Uji 4 flow Vertex AI | **TIDAK DIJALANKAN** | Menunggu pemasangan `lfx-bundles` (atau keputusan komponen/model Vertex), ADC lokal, dan konfirmasi `VERTEX_LOCATION` + `model_name`. |
