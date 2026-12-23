@@ -41,7 +41,7 @@ variable "min_instances" {
 variable "llm_provider" {
   description = "Primary LLM variant on cloud."
   type        = string
-  default     = "vertex"
+  default     = "aistudio"
 }
 
 variable "enable_cloud_run" {

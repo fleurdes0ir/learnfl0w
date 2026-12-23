@@ -33,10 +33,10 @@ export const MOCK_HEALTH: Health = {
 };
 
 export const MOCK_LLM_HEALTH: LlmHealth = {
-  active_provider: "router",
+  active_provider: "vertex",
   providers: {
-    router: { state: "ok", circuit: "closed", latency_ms: 420 },
     vertex: { state: "ok", circuit: "closed", latency_ms: 680 },
+    aistudio: { state: "ok", circuit: "closed", latency_ms: 420 },
   },
 };
 

@@ -58,6 +58,19 @@ resource "google_cloud_run_v2_service" "langflow" {
         value = "7860"
       }
       env {
+        name  = "LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT"
+        value = "GOOGLE_API_KEY,INTERNAL_TOOL_TOKEN,VERTEX_PROJECT,VERTEX_LOCATION"
+      }
+      env {
+        name = "GOOGLE_API_KEY"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.app["google-api-key"].secret_id
+            version = "latest"
+          }
+        }
+      }
+      env {
         name  = "VERTEX_PROJECT"
         value = var.project_id
       }

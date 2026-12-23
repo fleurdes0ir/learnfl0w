@@ -22,6 +22,7 @@ from app.ai.schemas.roadmap import (
     RoadmapNode,
     RoadmapStage,
 )
+from app.core.config import get_settings
 from app.models.catalog import (
     CareerPath,
     Certification,
@@ -293,6 +294,7 @@ class RoadmapService:
                         json.dumps(payload),
                         session_id=str(conversation_id or user_id),
                         conversation_id=str(conversation_id) if conversation_id else None,
+                        timeout=get_settings().langflow_roadmap_timeout_seconds,
                     )
                     candidate = RoadmapContent.model_validate(extract_json(run_res.payload))
                     errors = validate_roadmap(

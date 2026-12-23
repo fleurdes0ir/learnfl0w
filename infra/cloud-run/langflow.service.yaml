@@ -5,6 +5,9 @@ apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
   name: learnfl0w-langflow
+  annotations:
+    # Akses publik HTTPS dibuka, namun tetap privat via IAM (hanya sa-backend: roles/run.invoker).
+    run.googleapis.com/ingress: all
 spec:
   template:
     metadata:
@@ -56,6 +59,13 @@ spec:
                 secretKeyRef:
                   key: latest
                   name: internal-tool-token
+            - name: LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT
+              value: "GOOGLE_API_KEY,INTERNAL_TOOL_TOKEN,VERTEX_PROJECT,VERTEX_LOCATION"
+            - name: GOOGLE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: latest
+                  name: google-api-key
             - name: VERTEX_PROJECT
               value: "${PROJECT_ID}"
             - name: VERTEX_LOCATION
@@ -66,13 +76,3 @@ spec:
               port: 7860
             periodSeconds: 10
             failureThreshold: 30
-        # Sidecar Tailscale (userspace networking) untuk menjangkau 9router.
-        # TEMPLATE, PERLU DIVALIDASI pada M5: image, env, dan cara aplikasi memakai proxy lokal.
-        # - name: tailscale
-        #   image: tailscale/tailscale:<versi-dipin>
-        #   env:
-        #     - name: TS_USERSPACE_NETWORKING
-        #       value: "true"
-        #     - name: TS_AUTHKEY
-        #       valueFrom:
-        #         secretKeyRef: { key: latest, name: tailscale-auth-key }

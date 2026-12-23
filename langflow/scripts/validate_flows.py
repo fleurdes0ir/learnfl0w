@@ -1,7 +1,7 @@
 """Validate exported Langflow flows. Standard library only (runs in CI and `make flows-check`).
 
 Checks for every flow with status "exported" in langflow/flows.manifest.json:
-  1. both variant files exist (<flow>__router.json, <flow>__vertex.json),
+  1. both variant files exist (<flow>__vertex.json, <flow>__aistudio.json),
   2. files are valid JSON,
   3. no secrets are embedded (API keys, bearer tokens, private keys),
   4. warns when the two variants differ a lot in structure (parity).

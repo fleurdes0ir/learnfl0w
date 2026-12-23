@@ -573,7 +573,7 @@ export interface components {
         };
         LlmHealth: {
             /** @enum {string} */
-            active_provider?: "router" | "vertex" | "openai" | "anthropic";
+            active_provider?: "vertex" | "aistudio";
             providers?: {
                 [key: string]: {
                     /** @enum {string} */

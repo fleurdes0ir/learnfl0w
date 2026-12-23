@@ -12,7 +12,7 @@ from app.api.v1.conversations import create_session
 from app.main import app
 from app.models.conversation import Conversation
 from app.schemas.conversation import ConversationCreate
-from app.services.conversation import ConversationService
+from app.services.conversation import ConversationService, _rank_paths
 
 
 @pytest.fixture
@@ -151,3 +151,31 @@ async def test_create_session_returns_429_when_daily_limit_reached(
 
     assert exc_info.value.status_code == 429
     assert exc_info.value.detail == "Max 5 sessions per day"
+
+
+def test_rank_paths_persona_03_selects_data_analyst_first() -> None:
+    paths = [
+        ("CP-01", "Backend Developer", "Membangun logika sisi server, API, dan basis data."),
+        ("CP-02", "Frontend / Web Developer", "Membangun antarmuka web interaktif dan responsif."),
+        ("CP-03", "Data Analyst", "Mengolah dan menganalisis data untuk keputusan bisnis."),
+        ("CP-07", "Cybersecurity Analyst", "Melindungi sistem dan data dari ancaman siber."),
+        ("CP-08", "IoT Engineer", "Solusi perangkat terhubung dari sensor hingga platform data."),
+    ]
+    persona_03_slots: dict[str, object] = {
+        "interests": ["data analytics", "sql", "visualisasi"],
+        "current_skills": ["SQL", "Excel"],
+    }
+    ranked = _rank_paths(paths, persona_03_slots)
+    assert ranked[0][0] == "CP-03"
+
+
+def test_rank_paths_bilingual_indonesian_and_english_terms() -> None:
+    paths = [
+        ("CP-01", "Backend Developer", "Membangun logika sisi server, API, dan basis data."),
+        ("CP-06", "Network Engineer", "Merancang dan memelihara infrastruktur jaringan."),
+        ("CP-07", "Cybersecurity Analyst", "Melindungi sistem dan data dari ancaman siber."),
+        ("CP-10", "QA / Software Tester", "Menjamin kualitas perangkat lunak lewat pengujian."),
+    ]
+    assert _rank_paths(paths, {"interests": ["keamanan siber", "pentesting"]})[0][0] == "CP-07"
+    assert _rank_paths(paths, {"current_skills": ["Cisco", "subnetting"]})[0][0] == "CP-06"
+    assert _rank_paths(paths, {"interests": ["kualitas perangkat lunak"]})[0][0] == "CP-10"

@@ -11,6 +11,7 @@ locals {
     "langflow-secret-key",
     "langflow-superuser",
     "langflow-superuser-password",
+    "google-api-key",
   ])
 }
 
