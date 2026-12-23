@@ -121,7 +121,7 @@ Ganti klaim umum *"seluruh data tetap di Jakarta"* dengan pemisahan layanan beri
   - **Total:** gross **`Rp411.887`**, kredit trial **`-Rp411.644`**, net **`Rp242`** (`Rp242,36` unrounded). *Catatan:* diekspor di tingkat `My Billing Account` (tanpa filter project terpisah di UI), namun kelima layanan sesuai dengan arsitektur `learnfl0w`.
 - **Backup DB (G5):** selesai dibuat pada `2026-12-22`. **Status akhir (Bagian K, `2026-12-23`):** `learnfl0w-db` terverifikasi **`state=STOPPED`, `activation_policy=NEVER`**.
 
-### Tambahan Bukti Cloud & CI/CD (Bagian J, I1–I5, & K — `2026-12-23`)
+### Tambahan Bukti Cloud & CI/CD (Bagian J, I1–I6, & K — `2026-12-23`)
 - **Akar masalah & perbaikan J1–J2:**
   1. `learnfl0w-langflow` sebelumnya `ingress=internal` tanpa VPC egress di backend (`HTTP 404` di log `2026-12-22T14:59:45Z`). Diubah ke `ingress=all` **privat via IAM** (`roles/run.invoker` hanya `sa-backend`; akses publik tanpa token → **`HTTP 403`**).
   2. Header OIDC ID token di `backend/app/ai/langflow/client.py:154` diubah dari `Authorization` menjadi **`X-Serverless-Authorization`** (commit **`9951f27`**) untuk menghindari bentrokan `HTTP 401 Invalid token` dengan middleware JWT Langflow 1.12.0.
@@ -137,6 +137,8 @@ Ganti klaim umum *"seluruh data tetap di Jakarta"* dengan pemisahan layanan beri
   - Alur akun sintetis penuh (`CP-01`): 3 giliran chat selesai → `POST /api/v1/roadmaps` → **`HTTP 201`, `7281.4 ms`, `source="ai"`, `stages=3`, `nodes=13`, `edges=12`** → cleanup `DELETE /auth/me` `204`.
 - **Load test non-AI (I4.1):** `GET /health`, `20` koneksi serentak × `30 s` → **`10.387` req, `0` error (`0.0%`), `346.23 RPS`, p50 `47.9 ms`, p95 `111.4 ms`**.
 - **Backup & IAM (I2.4 & I4.3):** **`3` backup `SUCCESSFUL`** (`pre-trial-2026-12-22` ON_DEMAND + 2 AUTOMATED); tidak ada `serviceAccount` dengan `roles/owner` atau `roles/editor`.
+- **Audit dependensi & rahasia lokal (I5.3–I5.4):** `npm audit` = `10` total (`3` critical dev-only) / `2` produksi (`next`, `postcss`, `0` critical) — seluruhnya butuh *semver-major upgrade* sehingga tidak terselesaikan tanpa `--force`; `pip-audit` & `gitleaks` tidak terpasang lokal; pemindaian regex seluruh riwayat `git log --all` = **`0` temuan rahasia**.
+- **Biaya GCP terbaru (I6, ekspor `2026-12-23`):** `docs/evidence/raw/billing_2026-11-01_2026-12-31.csv` — gross **`Rp422.901`** (`+Rp11.014` dari 22 Des), kredit **`-Rp422.659`**, net tetap **`Rp242`** (`Rp242,36` unrounded); rincian per layanan Cloud Run **`tidak tersedia`** (hanya per SKU, tanpa label `service_name`); sisa kredit trial & tanggal kedaluwarsa mengacu pada tangkapan layar konsol Billing pemilik proyek.
 - **Penutup (K):** `learnfl0w-db` **`STOPPED / NEVER`**, seluruh bukti mentah tersensor di `docs/evidence/cloud/`.
 
 ### Bab V — Kesimpulan, Keterbatasan, & Saran

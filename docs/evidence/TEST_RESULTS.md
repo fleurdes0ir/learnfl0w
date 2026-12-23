@@ -1035,8 +1035,42 @@ Sumber: `docs/evidence/raw/billing_2026-11-01_2026-12-22.csv` (ekspor tingkat ak
 ### I5.1. Log Lintas Layanan (Cloud Logging)
 - Terekam **`15` entri** dari `learnfl0w-backend` dan **`15` entri** dari `learnfl0w-langflow` pada jendela uji J3 (`docs/evidence/cloud/j3_i1_8_i3_i4_results.json`, tersensor tanpa PII/nomor proyek).
 
+### I5.3. Audit Dependensi Lokal (`npm audit` & `pip-audit`)
+- `cd frontend && npm audit --json`: **`10` kerentanan total** (`4` moderate, `3` high, `3` critical: `vitest`, `vite`, `tinypool`, `vite-node`, `@vitest/mocker`, `esbuild`, `jsdom`, `parse5`, `next`, `postcss`).
+- `cd frontend && npm audit --omit=dev --json` (produksi saja): **`2` kerentanan** (`1` moderate `next`, `1` high `postcss`, **`0` critical**).
+- **Status perbaikan tanpa `--force`:** seluruh `10` kerentanan memerlukan *semver-major upgrade* (`next@16.5.3`, `vitest@5.1.2`, `jsdom@31.3.0`), sehingga `npm audit fix` tanpa `--force` tidak dapat menyelesaikan satu pun (cabang `fix/deps` tidak dibuat untuk menghindari *breaking change* major di akhir proyek).
+- `pip-audit` (backend): **`TIDAK DIJALANKAN`** (binary `pip-audit` belum terpasang di lingkungan lokal).
+
+### I5.4. Pemindaian Rahasia pada Riwayat Git
+- `git log --all -G 'AIza[0-9A-Za-z_-]{35}|sk-[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{36}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----' --oneline --stat`: **`0` temuan** di seluruh riwayat cabang.
+- Catatan: binary `gitleaks` belum terpasang di lingkungan lokal sehingga dipakai pemindaian pola regex langsung pada `git log --all`.
+
 ### K. Penutup Wajib
 - **Cloud SQL (`learnfl0w-db`):** dimatikan kembali (`gcloud sql instances patch learnfl0w-db --activation-policy=NEVER`) dan terverifikasi **`state=STOPPED`, `activation_policy=NEVER`**.
 - **Cloud Run (`backend`, `frontend`, `langflow`):** seluruhnya scale-to-zero (`min-instances=0`).
 - **Akun sintetis:** seluruh akun sintetis telah dihapus (`DELETE /api/v1/auth/me` → `204`).
 - **Rahasia & PII:** pemindaian `git grep -nE "973077479971|AIza|cyber-univ\.ac\.id|gmail\.com" docs/evidence/cloud/` **bersih**.
+
+---
+
+## Bagian I6 — Biaya GCP Terbaru (Ekspor `2026-12-23`)
+- **Status:** **Selesai** (I6.1 & I6.3 tercatat; I6.2 tangkapan layar sudah diambil oleh pemilik proyek, angka teks belum diinputkan ke berkas ini)
+- **Sumber bukti mentah:** `docs/evidence/raw/billing_2026-11-01_2026-12-31.csv` (rentang `2026-11-01` s.d. `2026-12-31`, diekspor `2026-12-23`)
+
+### I6.1. Perbandingan vs Ekspor `2026-12-22`
+| Service | Gross 22 Des (Rp) | Gross 23 Des (Rp) | Selisih Gross (Rp) | Kredit Trial (Rp) | Net (Rp) | Unrounded Net (Rp) |
+|---|---|---|---|---|---|---|
+| Cloud Run (`152E-C115-5142`) | `306.870` | `310.349` | `+3.479` | `-310.349` | `0` | `0,247550` |
+| Cloud SQL (`9662-B51E-5089`) | `102.659` | `109.718` | `+7.059` | `-109.478` | `240` | `239,790173` |
+| Artifact Registry (`149C-F9EC-3994`) | `1.394` | `1.497` | `+103` | `-1.495` | `2` | `2,288287` |
+| Secret Manager (`EE82-7A5E-871C`) | `964` | `1.337` | `+373` | `-1.337` | `0` | `0,000000` |
+| Cloud Storage (`95FF-2EF5-5EA1`) | `0` | `0` | `+0` | `0` | `0` | `0,030662` |
+| **Total** | **`411.887`** | **`422.901`** | **`+11.014`** | **`-422.659`** | **`242`** | **`242,356672`** |
+
+- Kenaikan gross **`+Rp11.014`** disebabkan oleh aktivitas CI/CD, uji J3/I3/I4, dan penyalaan sementara Cloud SQL pada `2026-12-23`. Selisih biaya **net: `Rp0`** (tetap **`Rp242`**).
+
+### I6.2. Sisa Kredit Percobaan & Tanggal Habis
+- Tangkapan layar sudah diambil oleh pemilik proyek; angka teks belum diinputkan ke berkas ini.
+
+### I6.3. Biaya per Layanan Cloud Run
+- **`tidak tersedia`** — diverifikasi pada GCP Billing Reports (`Group by → Label` hanya menampilkan `bigalloc-enabled`, `cloud-sql-instance-uid`, `cloud_sql_backup_id`, `dg_storage_retention_plan_id`, `goog-resource-type`, `physical-block-size`; tidak ada label `service_name`). Rincian Cloud Run hanya tersedia per **SKU** (CPU/Memory Tier 2, Min Instance CPU/Memory, Requests, Jobs CPU/Memory, Network Data Transfer).

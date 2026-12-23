@@ -1,0 +1,9 @@
+Service description,Service ID,Usage cost (Rp),Savings programs (Rp),Other savings (Rp),Unrounded subtotal (Rp),Subtotal (Rp),Percent change in subtotal compared to previous period
+Cloud SQL,9662-B51E-5089,109718,0,-109478,239.790173,240,New
+Artifact Registry,149C-F9EC-3994,1497,0,-1495,2.288287,2,New
+Cloud Run,152E-C115-5142,310349,0,-310349,0.247550,0,New
+Cloud Storage,95FF-2EF5-5EA1,0,0,-0,0.030662,0,New
+Secret Manager,EE82-7A5E-871C,1337,0,-1337,0.000000,0,New
+,,,,Subtotal,242.356672,242
+,,,,Tax,0.000000,0
+,,,,Filtered total,242.356672,242
