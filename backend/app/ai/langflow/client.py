@@ -1,6 +1,6 @@
 """Client for the private Langflow service. The only module that talks to Langflow.
 
-Flows are named `<flow>__<variant>` (variant: router | vertex). The primary variant comes from
+Flows are named `<flow>__<variant>` (variant: vertex | aistudio). The primary variant comes from
 `LLM_PROVIDER`; the fallback from `LLM_FALLBACK_PROVIDER`. A circuit breaker per variant decides
 which one to call. Endpoint details and response shapes must be verified against the pinned
 Langflow version (see langflow/README.md, SPEC-011 T-3).
@@ -31,6 +31,16 @@ class FlowOutputError(ValueError):
     """Raised when a flow response does not contain the expected output."""
 
 
+@dataclass
+class StreamMeta:
+    """Mutable metadata populated while streaming a flow."""
+
+    variant: str = "unknown"
+    fallback_used: bool = False
+    tokens_in: int | None = None
+    tokens_out: int | None = None
+
+
 @dataclass(frozen=True)
 class RunResult:
     variant: str
@@ -40,6 +50,44 @@ class RunResult:
     @property
     def text(self) -> str:
         return extract_text(self.payload)
+
+    @property
+    def tokens(self) -> tuple[int | None, int | None]:
+        return extract_tokens(self.payload)
+
+
+def _as_int(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    return None
+
+
+def extract_tokens(obj: Any) -> tuple[int | None, int | None]:
+    """Recursively extract (tokens_in, tokens_out) from Langflow/LangChain usage metadata."""
+    if isinstance(obj, dict):
+        for key in ("usage_metadata", "token_usage", "usage"):
+            usage = obj.get(key)
+            if isinstance(usage, dict):
+                t_in = _as_int(usage.get("input_tokens"))
+                if t_in is None:
+                    t_in = _as_int(usage.get("prompt_tokens"))
+                t_out = _as_int(usage.get("output_tokens"))
+                if t_out is None:
+                    t_out = _as_int(usage.get("completion_tokens"))
+                if t_in is not None or t_out is not None:
+                    return t_in, t_out
+        for value in obj.values():
+            t_in, t_out = extract_tokens(value)
+            if t_in is not None or t_out is not None:
+                return t_in, t_out
+    elif isinstance(obj, list):
+        for item in obj:
+            t_in, t_out = extract_tokens(item)
+            if t_in is not None or t_out is not None:
+                return t_in, t_out
+    return None, None
 
 
 def flow_name(flow: str, variant: str) -> str:
@@ -159,9 +207,16 @@ class LangflowClient:
         raise LangflowUnavailableError(f"no variant of flow '{flow}' is available")
 
     async def stream(
-        self, flow: str, input_value: str, session_id: str, *, tweaks: dict[str, Any] | None = None
+        self,
+        flow: str,
+        input_value: str,
+        session_id: str,
+        *,
+        tweaks: dict[str, Any] | None = None,
+        meta: StreamMeta | None = None,
     ) -> AsyncIterator[str]:
         """Yield raw event lines from a streaming flow. Fails over only before the first byte."""
+        primary = self._settings.llm_provider
         for variant in self.variants_in_order():
             breaker = self.breakers[variant]
             started = False
@@ -176,8 +231,24 @@ class LangflowClient:
                     timeout=self._settings.langflow_timeout_seconds,
                 ) as response:
                     response.raise_for_status()
+                    if meta is not None:
+                        meta.variant = variant
+                        meta.fallback_used = variant != primary
                     async for line in response.aiter_lines():
                         started = True
+                        if meta is not None and line:
+                            candidate = line[5:].strip() if line.startswith("data:") else line
+                            if candidate.startswith("{"):
+                                try:
+                                    parsed = json.loads(candidate)
+                                except json.JSONDecodeError:
+                                    parsed = None
+                                if parsed is not None:
+                                    t_in, t_out = extract_tokens(parsed)
+                                    if t_in is not None:
+                                        meta.tokens_in = t_in
+                                    if t_out is not None:
+                                        meta.tokens_out = t_out
                         yield line
                 breaker.record_success()
                 return

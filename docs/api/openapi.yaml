@@ -698,7 +698,7 @@ components:
     LlmHealth:
       type: object
       properties:
-        active_provider: { type: string, enum: [router, vertex, openai, anthropic] }
+        active_provider: { type: string, enum: [vertex, aistudio] }
         providers:
           type: object
           additionalProperties:

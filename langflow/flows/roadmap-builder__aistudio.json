@@ -1,0 +1,1274 @@
+{
+  "name": "roadmap-builder__aistudio",
+  "description": "Structured DAG roadmap builder over closed catalog candidates (Google AI Studio fallback variant, SPEC-006).",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-b6UCc",
+        "data": {
+          "id": "ChatInput-b6UCc",
+          "node": {
+            "beta": false,
+            "icon": "MessagesSquare",
+            "edited": false,
+            "frozen": false,
+            "legacy": false,
+            "pinned": false,
+            "outputs": [
+              {
+                "name": "message",
+                "cache": true,
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__",
+                "method": "message_response",
+                "selected": "Message",
+                "tool_mode": true,
+                "allows_loop": false,
+                "display_name": "Chat Message",
+                "group_outputs": false
+              }
+            ],
+            "metadata": {
+              "module": "lfx.components.input_output.chat.ChatInput",
+              "code_hash": "45974e6b1909",
+              "dependencies": {
+                "dependencies": [
+                  {
+                    "name": "lfx",
+                    "version": null
+                  }
+                ],
+                "total_dependencies": 1
+              }
+            },
+            "template": {
+              "code": {
+                "info": "",
+                "list": false,
+                "name": "code",
+                "show": true,
+                "type": "code",
+                "value": "from lfx.base.data.utils import IMG_FILE_TYPES, TEXT_FILE_TYPES\nfrom lfx.base.io.chat import ChatComponent\nfrom lfx.inputs.inputs import BoolInput\nfrom lfx.io import (\n    DropdownInput,\n    FileInput,\n    MessageTextInput,\n    MultilineInput,\n    Output,\n)\nfrom lfx.schema.image import get_file_paths\nfrom lfx.schema.message import Message\nfrom lfx.services.deps import get_settings_service\nfrom lfx.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_USER,\n    MESSAGE_SENDER_USER,\n)\nfrom lfx.utils.file_path_security import (\n    component_file_access_scopes,\n    enforce_local_file_access,\n    is_local_file_access_restricted,\n)\n\n\nclass ChatInput(ChatComponent):\n    display_name = \"Chat Input\"\n    description = \"Get chat inputs from the Playground.\"\n    documentation: str = \"https://docs.langflow.org/chat-input-and-output\"\n    icon = \"MessagesSquare\"\n    name = \"ChatInput\"\n    minimized = True\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"Input Text\",\n            value=\"\",\n            info=\"Message to be passed as input.\",\n            input_types=[],\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"Store Messages\",\n            info=\"Store the message in the history.\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"Sender Type\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_USER,\n            info=\"Type of sender.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"Sender Name\",\n            info=\"Name of the sender.\",\n            value=MESSAGE_SENDER_NAME_USER,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"Session ID\",\n            info=\"The session ID of the chat. If empty, the current session ID parameter will be used.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"context_id\",\n            display_name=\"Context ID\",\n            info=\"The context ID of the chat. Adds an extra layer to the local memory.\",\n            value=\"\",\n            advanced=True,\n        ),\n        FileInput(\n            name=\"files\",\n            display_name=\"Files\",\n            file_types=TEXT_FILE_TYPES + IMG_FILE_TYPES,\n            info=\"Files to be sent with the message.\",\n            advanced=True,\n            is_list=True,\n            temp_file=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"Chat Message\", name=\"message\", method=\"message_response\"),\n    ]\n\n    async def message_response(self) -> Message:\n        # Ensure files is a list and filter out empty/None values\n        files = self.files if self.files else []\n        if files and not isinstance(files, list):\n            files = [files]\n        # Filter out None/empty values\n        files = [f for f in files if f is not None and f != \"\"]\n\n        # Build endpoints inject caller-controlled file references directly into\n        # ChatInput. Resolve and validate local references before the Message can\n        # later read them while constructing model attachment content.\n        if files:\n            settings_service = get_settings_service()\n            storage_type = getattr(getattr(settings_service, \"settings\", None), \"storage_type\", \"local\")\n            # The storage factory falls back to local storage for unsupported\n            # values, so only the explicitly configured S3 backend may bypass\n            # filesystem containment.\n            if str(storage_type).lower() != \"s3\" and is_local_file_access_restricted():\n                scope_ids = list(component_file_access_scopes(self))\n                # Public executions replace graph.flow_id with a per-visitor\n                # virtual ID. Only the server-populated source provenance may\n                # restore the already-validated public attachment namespace.\n                source_flow_id = getattr(self.graph, \"source_flow_id\", None)\n                if source_flow_id:\n                    scope_ids.append(source_flow_id)\n                for file_path in get_file_paths(files):\n                    enforce_local_file_access(file_path, scope_ids=scope_ids)\n\n        session_id = self.session_id or self.graph.session_id or \"\"\n        message = await Message.create(\n            text=self.input_value,\n            sender=self.sender,\n            sender_name=self.sender_name,\n            session_id=session_id,\n            context_id=self.context_id,\n            files=files,\n        )\n        if session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = await self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n",
+                "dynamic": true,
+                "advanced": true,
+                "password": false,
+                "required": true,
+                "fileTypes": [],
+                "file_path": "",
+                "multiline": true,
+                "title_case": false,
+                "placeholder": "",
+                "api_editable": false,
+                "load_from_db": false
+              },
+              "_type": "Component",
+              "files": {
+                "info": "Files to be sent with the message.",
+                "list": true,
+                "name": "files",
+                "show": true,
+                "type": "file",
+                "value": "",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "fileTypes": [
+                  "csv",
+                  "json",
+                  "pdf",
+                  "txt",
+                  "md",
+                  "mdx",
+                  "yaml",
+                  "yml",
+                  "xml",
+                  "html",
+                  "htm",
+                  "docx",
+                  "py",
+                  "sh",
+                  "sql",
+                  "js",
+                  "ts",
+                  "tsx",
+                  "jpg",
+                  "jpeg",
+                  "png",
+                  "bmp",
+                  "image"
+                ],
+                "file_path": "",
+                "temp_file": true,
+                "title_case": false,
+                "placeholder": "",
+                "display_name": "Files",
+                "trace_as_metadata": true
+              },
+              "sender": {
+                "info": "Type of sender.",
+                "name": "sender",
+                "show": true,
+                "type": "str",
+                "value": "User",
+                "dynamic": false,
+                "options": [
+                  "Machine",
+                  "User"
+                ],
+                "advanced": true,
+                "required": false,
+                "title_case": false,
+                "placeholder": "",
+                "display_name": "Sender Type",
+                "trace_as_metadata": true
+              },
+              "context_id": {
+                "info": "The context ID of the chat. Adds an extra layer to the local memory.",
+                "list": false,
+                "name": "context_id",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "MessageTextInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Context ID",
+                "load_from_db": false,
+                "list_add_label": "Add More",
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "session_id": {
+                "info": "The session ID of the chat. If empty, the current session ID parameter will be used.",
+                "list": false,
+                "name": "session_id",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "title_case": false,
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Session ID",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "input_value": {
+                "info": "Message to be passed as input.",
+                "list": false,
+                "name": "input_value",
+                "show": true,
+                "type": "str",
+                "value": "Hello",
+                "dynamic": false,
+                "advanced": false,
+                "required": false,
+                "multiline": true,
+                "title_case": false,
+                "input_types": [],
+                "placeholder": "",
+                "display_name": "Input Text",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "sender_name": {
+                "info": "Name of the sender.",
+                "list": false,
+                "name": "sender_name",
+                "show": true,
+                "type": "str",
+                "value": "User",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "title_case": false,
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Sender Name",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "should_store_message": {
+                "info": "Store the message in the history.",
+                "list": false,
+                "name": "should_store_message",
+                "show": true,
+                "type": "bool",
+                "value": true,
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "title_case": false,
+                "_input_type": "BoolInput",
+                "placeholder": "",
+                "display_name": "Store Messages",
+                "trace_as_metadata": true
+              }
+            },
+            "lf_version": "1.7.0",
+            "description": "Get chat inputs from the Playground.",
+            "field_order": [
+              "input_value",
+              "should_store_message",
+              "sender",
+              "sender_name",
+              "session_id",
+              "context_id",
+              "files"
+            ],
+            "base_classes": [
+              "Message"
+            ],
+            "display_name": "Chat Input",
+            "output_types": [],
+            "custom_fields": {},
+            "documentation": "",
+            "conditional_paths": []
+          },
+          "type": "ChatInput",
+          "description": "Get chat inputs from the Playground.",
+          "display_name": "Chat Input",
+          "selected_output": "message"
+        },
+        "type": "genericNode",
+        "dragging": false,
+        "measured": {
+          "width": 320,
+          "height": 234
+        },
+        "position": {
+          "x": 689.5720422421635,
+          "y": 765.155834131403
+        },
+        "selected": false,
+        "positionAbsolute": {
+          "x": 689.5720422421635,
+          "y": 765.155834131403
+        }
+      },
+      {
+        "id": "Prompt-t2oaK",
+        "data": {
+          "id": "Prompt-t2oaK",
+          "node": {
+            "beta": false,
+            "icon": "prompts",
+            "edited": false,
+            "frozen": false,
+            "legacy": false,
+            "pinned": false,
+            "outputs": [
+              {
+                "name": "prompt",
+                "cache": true,
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__",
+                "method": "build_prompt",
+                "selected": "Message",
+                "tool_mode": true,
+                "allows_loop": false,
+                "display_name": "Prompt",
+                "group_outputs": false
+              }
+            ],
+            "metadata": {
+              "module": "lfx.components.models_and_agents.prompt.PromptComponent",
+              "code_hash": "e3714ffe5d15",
+              "dependencies": {
+                "dependencies": [
+                  {
+                    "name": "lfx",
+                    "version": null
+                  }
+                ],
+                "total_dependencies": 1
+              }
+            },
+            "template": {
+              "code": {
+                "info": "",
+                "list": false,
+                "name": "code",
+                "show": true,
+                "type": "code",
+                "value": "from typing import Any\n\nfrom lfx.base.prompts.api_utils import process_prompt_template\nfrom lfx.custom.custom_component.component import Component\nfrom lfx.inputs.input_mixin import FieldTypes\nfrom lfx.inputs.inputs import DefaultPromptField\nfrom lfx.io import BoolInput, MessageTextInput, Output, PromptInput\nfrom lfx.log.logger import logger\nfrom lfx.schema.dotdict import dotdict\nfrom lfx.schema.message import Message\nfrom lfx.template.utils import update_template_values\nfrom lfx.utils.mustache_security import validate_mustache_template\n\n\nclass PromptComponent(Component):\n    display_name: str = \"Prompt Template\"\n    description: str = \"Create a prompt template with dynamic variables.\"\n    documentation: str = \"https://docs.langflow.org/components-prompts\"\n    icon = \"prompts\"\n    trace_type = \"prompt\"\n    name = \"Prompt Template\"\n\n    inputs = [\n        PromptInput(name=\"template\", display_name=\"Template\"),\n        BoolInput(\n            name=\"use_double_brackets\",\n            display_name=\"Use Double Brackets\",\n            value=False,\n            advanced=True,\n            info=\"Use {{variable}} syntax instead of {variable}.\",\n            real_time_refresh=True,\n        ),\n        MessageTextInput(\n            name=\"tool_placeholder\",\n            display_name=\"Tool Placeholder\",\n            tool_mode=True,\n            advanced=True,\n            show=False,\n            info=\"A placeholder input for tool mode.\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"Prompt\", name=\"prompt\", method=\"build_prompt\"),\n    ]\n\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None) -> dotdict:\n        \"\"\"Update the template field type based on the selected mode.\"\"\"\n        if field_name == \"use_double_brackets\":\n            # Change the template field type based on mode\n            is_mustache = field_value is True\n            if is_mustache:\n                build_config[\"template\"][\"type\"] = FieldTypes.MUSTACHE_PROMPT.value\n            else:\n                build_config[\"template\"][\"type\"] = FieldTypes.PROMPT.value\n\n            # Re-process the template to update variables when mode changes\n            template_value = build_config.get(\"template\", {}).get(\"value\", \"\")\n            if template_value:\n                # Ensure custom_fields is properly initialized\n                if \"custom_fields\" not in build_config:\n                    build_config[\"custom_fields\"] = {}\n\n                # Clean up fields from the OLD mode before processing with NEW mode\n                # This ensures we don't keep fields with wrong syntax even if validation fails\n                old_custom_fields = build_config[\"custom_fields\"].get(\"template\", [])\n                for old_field in list(old_custom_fields):\n                    # Remove the field from custom_fields and template\n                    if old_field in old_custom_fields:\n                        old_custom_fields.remove(old_field)\n                    build_config.pop(old_field, None)\n\n                # Try to process template with new mode to add new variables\n                # If validation fails, at least we cleaned up old fields\n                try:\n                    # Validate mustache templates for security\n                    if is_mustache:\n                        validate_mustache_template(template_value)\n\n                    # Re-process template with new mode to add new variables\n                    _ = process_prompt_template(\n                        template=template_value,\n                        name=\"template\",\n                        custom_fields=build_config[\"custom_fields\"],\n                        frontend_node_template=build_config,\n                        is_mustache=is_mustache,\n                    )\n                except ValueError as e:\n                    # If validation fails, we still updated the mode and cleaned old fields\n                    # User will see error when they try to save\n                    logger.debug(\"Template validation failed during mode switch\", exc_info=e)\n        return build_config\n\n    async def build_prompt(self) -> Message:\n        use_double_brackets = self.use_double_brackets if hasattr(self, \"use_double_brackets\") else False\n        template_format = \"mustache\" if use_double_brackets else \"f-string\"\n        prompt = await Message.from_template_and_variables(template_format=template_format, **self._attributes)\n        self.status = prompt.text\n        return prompt\n\n    def _update_template(self, frontend_node: dict):\n        prompt_template = frontend_node[\"template\"][\"template\"][\"value\"]\n        use_double_brackets = frontend_node[\"template\"].get(\"use_double_brackets\", {}).get(\"value\", False)\n        is_mustache = use_double_brackets is True\n\n        try:\n            # Validate mustache templates for security\n            if is_mustache:\n                validate_mustache_template(prompt_template)\n\n            custom_fields = frontend_node[\"custom_fields\"]\n            frontend_node_template = frontend_node[\"template\"]\n            _ = process_prompt_template(\n                template=prompt_template,\n                name=\"template\",\n                custom_fields=custom_fields,\n                frontend_node_template=frontend_node_template,\n                is_mustache=is_mustache,\n            )\n        except ValueError as e:\n            # If validation fails, don't add variables but allow component to be created\n            logger.debug(\"Template validation failed in _update_template\", exc_info=e)\n        return frontend_node\n\n    async def update_frontend_node(self, new_frontend_node: dict, current_frontend_node: dict):\n        \"\"\"This function is called after the code validation is done.\"\"\"\n        frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)\n        template = frontend_node[\"template\"][\"template\"][\"value\"]\n        use_double_brackets = frontend_node[\"template\"].get(\"use_double_brackets\", {}).get(\"value\", False)\n        is_mustache = use_double_brackets is True\n\n        try:\n            # Validate mustache templates for security\n            if is_mustache:\n                validate_mustache_template(template)\n\n            # Kept it duplicated for backwards compatibility\n            _ = process_prompt_template(\n                template=template,\n                name=\"template\",\n                custom_fields=frontend_node[\"custom_fields\"],\n                frontend_node_template=frontend_node[\"template\"],\n                is_mustache=is_mustache,\n            )\n        except ValueError as e:\n            # If validation fails, don't add variables but allow component to be updated\n            logger.debug(\"Template validation failed in update_frontend_node\", exc_info=e)\n        # Now that template is updated, we need to grab any values that were set in the current_frontend_node\n        # and update the frontend_node with those values\n        update_template_values(new_template=frontend_node, previous_template=current_frontend_node[\"template\"])\n        return frontend_node\n\n    def _get_fallback_input(self, **kwargs):\n        return DefaultPromptField(**kwargs)\n",
+                "dynamic": true,
+                "advanced": true,
+                "password": false,
+                "required": true,
+                "fileTypes": [],
+                "file_path": "",
+                "multiline": true,
+                "title_case": false,
+                "placeholder": "",
+                "api_editable": false,
+                "load_from_db": false
+              },
+              "_type": "Component",
+              "template": {
+                "info": "",
+                "list": false,
+                "name": "template",
+                "show": true,
+                "type": "prompt",
+                "value": "Susun roadmap belajar karir IT dalam format JSON valid skema v1.0. Balas HANYA satu objek JSON mentah tanpa markdown/blok kode, tanpa URL mentah, dan tanpa klaim jaminan gaji, kerja, atau kelulusan.\nDILARANG menambah field di luar daftar berikut (extra=forbid):\nRoot: {\"schema_version\":\"1.0\",\"career_path_code\":\"<sama persis dengan input>\",\"summary\":\"<ringkasan bahasa Indonesia <=600 karakter>\",\"assumptions\":{\"hours_per_week\":<int 1..80>,\"internship_target\":\"<salin dari input>\",\"budget\":\"free|paid_ok\"},\"stages\":[{\"id\":\"S1\",\"title\":\"<judul <=120>\",\"order\":1,\"estimated_weeks\":<int 1..52>}],\"nodes\":[...],\"edges\":[...],\"general_tips\":[\"<maks 5 item <=200 karakter>\"]}.\nAturan node:\n- Setiap node punya id unik pola N1, N2, N3, ..., stage_id harus ada di stages, type salah satu dari \"course\", \"material\", \"certification\", ref_id HARUS persis ada di candidates sesuai tipenya (courses/materials/certifications), label <=160 karakter, reason <=300 karakter.\n- Jika type=\"course\": WAJIB isi \"status\" (\"completed\" jika ref_id ada di completed_courses, selain itu \"not_taken\"), opsional \"grade\" dari completed_courses; JANGAN isi cost_type.\n- Jika type=\"material\" atau \"certification\": WAJIB isi \"cost_type\" (\"free\", \"paid\", atau \"freemium\"); JANGAN isi status atau grade.\n- Jika budget=\"free\" dan ada node certification dengan cost_type=\"paid\", tulis \"opsional (berbayar)\" di dalam reason.\nAturan edge:\n- Setiap edge punya kunci persis: {\"from\":\"N1\",\"to\":\"N2\",\"relation\":\"prerequisite\" atau \"recommended_next\"}.\n- Semua node harus terhubung dalam satu DAG tanpa siklus, tanpa self-loop, dan tanpa node yatim (jika ada N node, pastikan minimal N-1 edge menghubungkan N1->N2->...->Nn).\n- Perbaiki seluruh item di feedback_errors jika tidak kosong.",
+                "dynamic": false,
+                "advanced": false,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "PromptInput",
+                "placeholder": "",
+                "display_name": "Template",
+                "load_from_db": false,
+                "trace_as_input": true
+              },
+              "tool_placeholder": {
+                "info": "A placeholder input for tool mode.",
+                "list": false,
+                "name": "tool_placeholder",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": true,
+                "title_case": false,
+                "_input_type": "MessageTextInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Tool Placeholder",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "use_double_brackets": {
+                "info": "Use {{variable}} syntax instead of {variable}.",
+                "list": false,
+                "name": "use_double_brackets",
+                "show": true,
+                "type": "bool",
+                "value": true,
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "BoolInput",
+                "placeholder": "",
+                "display_name": "Use Double Brackets",
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "real_time_refresh": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": true
+              }
+            },
+            "tool_mode": false,
+            "lf_version": "1.7.0",
+            "description": "Create a prompt template with dynamic variables.",
+            "field_order": [
+              "template",
+              "use_double_brackets",
+              "tool_placeholder"
+            ],
+            "base_classes": [
+              "Message"
+            ],
+            "display_name": "Prompt Template",
+            "output_types": [],
+            "custom_fields": {
+              "template": []
+            },
+            "documentation": "",
+            "conditional_paths": []
+          },
+          "type": "Prompt",
+          "description": "Create a prompt template with dynamic variables.",
+          "display_name": "Prompt Template",
+          "selected_output": "prompt"
+        },
+        "type": "genericNode",
+        "dragging": false,
+        "measured": {
+          "width": 320,
+          "height": 260
+        },
+        "position": {
+          "x": 688.9222183027662,
+          "y": 1044.5004597498394
+        },
+        "selected": false,
+        "positionAbsolute": {
+          "x": 690.2015147036818,
+          "y": 1018.5443911764344
+        }
+      },
+      {
+        "id": "ChatOutput-yK0AU",
+        "data": {
+          "id": "ChatOutput-yK0AU",
+          "node": {
+            "beta": false,
+            "icon": "MessagesSquare",
+            "edited": false,
+            "frozen": false,
+            "legacy": false,
+            "pinned": false,
+            "outputs": [
+              {
+                "name": "message",
+                "cache": true,
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__",
+                "method": "message_response",
+                "selected": "Message",
+                "tool_mode": true,
+                "allows_loop": false,
+                "display_name": "Output Message",
+                "group_outputs": false
+              }
+            ],
+            "metadata": {
+              "module": "lfx.components.input_output.chat_output.ChatOutput",
+              "code_hash": "84009527d08c",
+              "dependencies": {
+                "dependencies": [
+                  {
+                    "name": "orjson",
+                    "version": "3.11.9"
+                  },
+                  {
+                    "name": "fastapi",
+                    "version": "0.139.2"
+                  },
+                  {
+                    "name": "lfx",
+                    "version": null
+                  }
+                ],
+                "total_dependencies": 3
+              }
+            },
+            "template": {
+              "code": {
+                "info": "",
+                "list": false,
+                "name": "code",
+                "show": true,
+                "type": "code",
+                "value": "from collections.abc import Generator\nfrom typing import Any\n\nimport orjson\nfrom fastapi.encoders import jsonable_encoder\n\nfrom lfx.base.io.chat import ChatComponent\nfrom lfx.helpers.data import safe_convert\nfrom lfx.inputs.inputs import BoolInput, DropdownInput, HandleInput, MessageTextInput\nfrom lfx.schema.data import Data\nfrom lfx.schema.dataframe import DataFrame\nfrom lfx.schema.message import Message\nfrom lfx.schema.properties import Source\nfrom lfx.template.field.base import Output\nfrom lfx.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_AI,\n    MESSAGE_SENDER_USER,\n)\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"Chat Output\"\n    description = \"Display a chat message in the Playground.\"\n    documentation: str = \"https://docs.langflow.org/chat-input-and-output\"\n    icon = \"MessagesSquare\"\n    name = \"ChatOutput\"\n    minimized = True\n\n    inputs = [\n        HandleInput(\n            name=\"input_value\",\n            display_name=\"Inputs\",\n            info=\"Message to be passed as output.\",\n            input_types=[\"Data\", \"JSON\", \"DataFrame\", \"Table\", \"Message\"],\n            required=True,\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"Store Messages\",\n            info=\"Store the message in the history.\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"Sender Type\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"Type of sender.\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"Sender Name\",\n            info=\"Name of the sender.\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"Session ID\",\n            info=\"The session ID of the chat. If empty, the current session ID parameter will be used.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"context_id\",\n            display_name=\"Context ID\",\n            info=\"The context ID of the chat. Adds an extra layer to the local memory.\",\n            value=\"\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"Data Template\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.\",\n        ),\n        BoolInput(\n            name=\"clean_data\",\n            display_name=\"Basic Clean Data\",\n            value=True,\n            advanced=True,\n            info=\"Whether to clean data before converting to string.\",\n        ),\n    ]\n    outputs = [\n        Output(\n            display_name=\"Output Message\",\n            name=\"message\",\n            method=\"message_response\",\n        ),\n    ]\n\n    def _build_source(self, id_: str | None, display_name: str | None, source: str | None) -> Source:\n        source_dict = {}\n        if id_:\n            source_dict[\"id\"] = id_\n        if display_name:\n            source_dict[\"display_name\"] = display_name\n        if source:\n            # Handle case where source is a ChatOpenAI object\n            if hasattr(source, \"model_name\"):\n                source_dict[\"source\"] = source.model_name\n            elif hasattr(source, \"model\"):\n                source_dict[\"source\"] = str(source.model)\n            else:\n                source_dict[\"source\"] = str(source)\n        return Source(**source_dict)\n\n    async def message_response(self) -> Message:\n        # First convert the input to string if needed\n        text = self.convert_to_string()\n\n        # Get source properties\n        source, _, display_name, source_id = self.get_properties_from_source_component()\n\n        # Create or use existing Message object\n        if isinstance(self.input_value, Message) and not self.is_connected_to_chat_input():\n            message = self.input_value\n            # Update message properties\n            message.text = text\n            # Preserve existing session_id from the incoming message if it exists\n            existing_session_id = message.session_id\n        else:\n            message = Message(text=text)\n            existing_session_id = None\n\n        # Set message properties\n        message.sender = self.sender\n        message.sender_name = self.sender_name\n        # Preserve session_id from incoming message, or use component/graph session_id\n        message.session_id = (\n            self.session_id or existing_session_id or (self.graph.session_id if hasattr(self, \"graph\") else None) or \"\"\n        )\n        message.context_id = self.context_id\n        message.flow_id = self.graph.flow_id if hasattr(self, \"graph\") else None\n        message.properties.source = self._build_source(source_id, display_name, source)\n\n        # Store message if needed\n        if message.session_id and self.should_store_message:\n            stored_message = await self.send_message(message)\n            self.message.value = stored_message\n            message = stored_message\n\n        # Set accumulated token usage from all upstream LLM vertices.\n        # This must happen AFTER send_message() because streaming captures\n        # usage from chunks and would overwrite accumulated totals.\n        if hasattr(self, \"_vertex\") and self._vertex is not None:\n            accumulated_usage = self._vertex._accumulate_upstream_token_usage()  # noqa: SLF001\n            if accumulated_usage:\n                message.properties.usage = accumulated_usage\n                if self.should_store_message and message.get_id():\n                    message = await self._update_stored_message(message)\n                    await self._send_message_event(message, id_=message.get_id())\n\n        self.status = message\n        return message\n\n    def _serialize_data(self, data: Data) -> str:\n        \"\"\"Serialize Data object to JSON string.\"\"\"\n        # Convert data.data to JSON-serializable format\n        serializable_data = jsonable_encoder(data.data)\n        # Serialize with orjson, enabling pretty printing with indentation\n        json_bytes = orjson.dumps(serializable_data, option=orjson.OPT_INDENT_2)\n        # Convert bytes to string and wrap in Markdown code blocks\n        return \"```json\\n\" + json_bytes.decode(\"utf-8\") + \"\\n```\"\n\n    def _validate_input(self) -> None:\n        \"\"\"Validate the input data and raise ValueError if invalid.\"\"\"\n        if self.input_value is None:\n            msg = \"Input data cannot be None\"\n            raise ValueError(msg)\n        if isinstance(self.input_value, list) and not all(\n            isinstance(item, Message | Data | DataFrame | str) for item in self.input_value\n        ):\n            invalid_types = [\n                type(item).__name__\n                for item in self.input_value\n                if not isinstance(item, Message | Data | DataFrame | str)\n            ]\n            msg = f\"Expected Data or DataFrame or Message or str, got {invalid_types}\"\n            raise TypeError(msg)\n        if not isinstance(\n            self.input_value,\n            Message | Data | DataFrame | str | list | Generator | type(None),\n        ):\n            type_name = type(self.input_value).__name__\n            msg = f\"Expected Data or DataFrame or Message or str, Generator or None, got {type_name}\"\n            raise TypeError(msg)\n\n    def convert_to_string(self) -> str | Generator[Any, None, None]:\n        \"\"\"Convert input data to string with proper error handling.\"\"\"\n        self._validate_input()\n        if isinstance(self.input_value, list):\n            clean_data: bool = getattr(self, \"clean_data\", False)\n            return \"\\n\".join([safe_convert(item, clean_data=clean_data) for item in self.input_value])\n        if isinstance(self.input_value, Generator):\n            return self.input_value\n        return safe_convert(self.input_value)\n",
+                "dynamic": true,
+                "advanced": true,
+                "password": false,
+                "required": true,
+                "fileTypes": [],
+                "file_path": "",
+                "multiline": true,
+                "title_case": false,
+                "placeholder": "",
+                "api_editable": false,
+                "load_from_db": false
+              },
+              "_type": "Component",
+              "sender": {
+                "info": "Type of sender.",
+                "name": "sender",
+                "show": true,
+                "type": "str",
+                "value": "Machine",
+                "dynamic": false,
+                "options": [
+                  "Machine",
+                  "User"
+                ],
+                "advanced": true,
+                "combobox": false,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "DropdownInput",
+                "placeholder": "",
+                "display_name": "Sender Type",
+                "trace_as_metadata": true
+              },
+              "clean_data": {
+                "info": "Whether to clean data before converting to string.",
+                "list": false,
+                "name": "clean_data",
+                "show": true,
+                "type": "bool",
+                "value": true,
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "BoolInput",
+                "placeholder": "",
+                "display_name": "Basic Clean Data",
+                "list_add_label": "Add More",
+                "trace_as_metadata": true
+              },
+              "context_id": {
+                "info": "The context ID of the chat. Adds an extra layer to the local memory.",
+                "list": false,
+                "name": "context_id",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "MessageTextInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Context ID",
+                "load_from_db": false,
+                "list_add_label": "Add More",
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "session_id": {
+                "info": "The session ID of the chat. If empty, the current session ID parameter will be used.",
+                "list": false,
+                "name": "session_id",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "MessageTextInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Session ID",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "input_value": {
+                "info": "Message to be passed as output.",
+                "list": false,
+                "name": "input_value",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": false,
+                "required": true,
+                "title_case": false,
+                "_input_type": "MessageInput",
+                "input_types": [
+                  "Data",
+                  "JSON",
+                  "DataFrame",
+                  "Table",
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Inputs",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "sender_name": {
+                "info": "Name of the sender.",
+                "list": false,
+                "name": "sender_name",
+                "show": true,
+                "type": "str",
+                "value": "AI",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "MessageTextInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Sender Name",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "data_template": {
+                "info": "Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.",
+                "list": false,
+                "name": "data_template",
+                "show": true,
+                "type": "str",
+                "value": "{text}",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "MessageTextInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Data Template",
+                "load_from_db": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true
+              },
+              "should_store_message": {
+                "info": "Store the message in the history.",
+                "list": false,
+                "name": "should_store_message",
+                "show": true,
+                "type": "bool",
+                "value": true,
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "title_case": false,
+                "_input_type": "BoolInput",
+                "placeholder": "",
+                "display_name": "Store Messages",
+                "trace_as_metadata": true
+              }
+            },
+            "tool_mode": false,
+            "lf_version": "1.7.0",
+            "description": "Display a chat message in the Playground.",
+            "field_order": [
+              "input_value",
+              "should_store_message",
+              "sender",
+              "sender_name",
+              "session_id",
+              "context_id",
+              "data_template",
+              "clean_data"
+            ],
+            "base_classes": [
+              "Message"
+            ],
+            "display_name": "Chat Output",
+            "output_types": [],
+            "custom_fields": {},
+            "documentation": "",
+            "conditional_paths": []
+          },
+          "type": "ChatOutput"
+        },
+        "type": "genericNode",
+        "dragging": false,
+        "measured": {
+          "width": 320,
+          "height": 234
+        },
+        "position": {
+          "x": 1460.070372772908,
+          "y": 872.7273956769025
+        },
+        "selected": false,
+        "positionAbsolute": {
+          "x": 1444.936881624563,
+          "y": 872.7273956769025
+        }
+      },
+      {
+        "id": "LanguageModelComponent-FLeYF",
+        "data": {
+          "id": "LanguageModelComponent-FLeYF",
+          "node": {
+            "beta": false,
+            "icon": "brain-circuit",
+            "edited": false,
+            "frozen": false,
+            "legacy": false,
+            "pinned": false,
+            "outputs": [
+              {
+                "name": "text_output",
+                "cache": true,
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__",
+                "hidden": null,
+                "method": "text_response",
+                "options": null,
+                "selected": "Message",
+                "tool_mode": true,
+                "loop_types": null,
+                "allows_loop": false,
+                "display_name": "Model Response",
+                "group_outputs": false,
+                "required_inputs": null
+              },
+              {
+                "name": "model_output",
+                "cache": true,
+                "types": [
+                  "LanguageModel"
+                ],
+                "value": "__UNDEFINED__",
+                "hidden": null,
+                "method": "build_model",
+                "options": null,
+                "selected": "LanguageModel",
+                "tool_mode": true,
+                "loop_types": null,
+                "allows_loop": false,
+                "display_name": "Language Model",
+                "group_outputs": false,
+                "required_inputs": null
+              }
+            ],
+            "metadata": {
+              "module": "lfx.components.models_and_agents.language_model.LanguageModelComponent",
+              "keywords": [
+                "model",
+                "llm",
+                "language model",
+                "large language model"
+              ],
+              "code_hash": "0728717be772",
+              "dependencies": {
+                "dependencies": [
+                  {
+                    "name": "lfx",
+                    "version": null
+                  }
+                ],
+                "total_dependencies": 1
+              },
+              "model_provider_policy_mode": "delegate"
+            },
+            "priority": 0,
+            "template": {
+              "code": {
+                "info": "",
+                "list": false,
+                "name": "code",
+                "show": true,
+                "type": "code",
+                "value": "from lfx.base.models.model import LCModelComponent\nfrom lfx.base.models.unified_models import (\n    get_language_model_options,\n    get_llm,\n    handle_model_input_update,\n)\nfrom lfx.base.models.watsonx_constants import IBM_WATSONX_URLS\nfrom lfx.components.models_and_agents.model_selection import apply_model_overrides\nfrom lfx.field_typing.constants import LanguageModel\nfrom lfx.field_typing.range_spec import RangeSpec\nfrom lfx.inputs.inputs import BoolInput, DropdownInput, StrInput\nfrom lfx.io import IntInput, MessageInput, ModelInput, MultilineInput, SecretStrInput, SliderInput\n\n\nclass LanguageModelComponent(LCModelComponent):\n    model_provider_policy_mode = \"delegate\"\n    display_name = \"Language Model\"\n    description = \"Runs a language model given a specified provider.\"\n    documentation: str = \"https://docs.langflow.org/components-models\"\n    icon = \"brain-circuit\"\n    category = \"models\"\n\n    inputs = [\n        ModelInput(\n            name=\"model\",\n            display_name=\"Language Model\",\n            info=\"Select your model provider\",\n            real_time_refresh=True,\n            required=True,\n        ),\n        StrInput(\n            name=\"model_name\",\n            display_name=\"Model Name Override\",\n            info=(\n                \"Optional model name to use instead of the selected model. \"\n                \"Can be set from a global variable for runtime model selection.\"\n            ),\n            advanced=True,\n            load_from_db=False,\n        ),\n        StrInput(\n            name=\"provider\",\n            display_name=\"Provider Override\",\n            info=(\n                \"Optional provider to use with Model Name Override. Leave blank to use the selected model's provider.\"\n            ),\n            advanced=True,\n            load_from_db=False,\n        ),\n        SecretStrInput(\n            name=\"api_key\",\n            display_name=\"API Key\",\n            info=\"Overrides global provider settings. Leave blank to use your pre-configured API Key.\",\n            required=False,\n            show=True,\n            real_time_refresh=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"base_url_ibm_watsonx\",\n            display_name=\"watsonx API Endpoint\",\n            info=\"The base URL of the API (IBM watsonx.ai only)\",\n            options=IBM_WATSONX_URLS,\n            value=IBM_WATSONX_URLS[0],\n            combobox=True,\n            show=False,\n            real_time_refresh=True,\n        ),\n        StrInput(\n            name=\"project_id\",\n            display_name=\"watsonx Project ID\",\n            info=\"The project ID associated with the foundation model (IBM watsonx.ai only)\",\n            show=False,\n            required=False,\n        ),\n        StrInput(\n            name=\"ollama_base_url\",\n            display_name=\"Ollama API URL\",\n            info=\"Endpoint of the Ollama API (Ollama only)\",\n            show=False,\n            real_time_refresh=True,\n        ),\n        MessageInput(\n            name=\"input_value\",\n            display_name=\"Input\",\n            info=\"The input text to send to the model\",\n        ),\n        MultilineInput(\n            name=\"system_message\",\n            display_name=\"System Message\",\n            info=\"A system message that helps set the behavior of the assistant\",\n            advanced=False,\n        ),\n        BoolInput(\n            name=\"stream\",\n            display_name=\"Stream\",\n            info=\"Whether to stream the response\",\n            value=False,\n            advanced=True,\n        ),\n        SliderInput(\n            name=\"temperature\",\n            display_name=\"Temperature\",\n            value=0.1,\n            info=\"Controls randomness in responses\",\n            range_spec=RangeSpec(min=0, max=1, step=0.01),\n            advanced=True,\n        ),\n        IntInput(\n            name=\"max_tokens\",\n            display_name=\"Max Tokens\",\n            info=\"Maximum number of tokens to generate. Field name varies by provider.\",\n            advanced=True,\n            range_spec=RangeSpec(min=1, max=128000, step=1, step_type=\"int\"),\n        ),\n    ]\n\n    def build_model(self) -> LanguageModel:\n        model = apply_model_overrides(\n            self.model,\n            model_name=getattr(self, \"model_name\", None),\n            provider=getattr(self, \"provider\", None),\n            user_id=self.user_id,\n            get_options=get_language_model_options,\n        )\n        return get_llm(\n            model=model,\n            user_id=self.user_id,\n            api_key=self.api_key,\n            temperature=self.temperature,\n            stream=self.stream,\n            max_tokens=getattr(self, \"max_tokens\", None),\n            watsonx_url=getattr(self, \"base_url_ibm_watsonx\", None),\n            watsonx_project_id=getattr(self, \"project_id\", None),\n            ollama_base_url=getattr(self, \"ollama_base_url\", None),\n        )\n\n    def update_build_config(self, build_config: dict, field_value: str, field_name: str | None = None):\n        \"\"\"Dynamically update build config with user-filtered model options.\"\"\"\n        return handle_model_input_update(self, build_config, field_value, field_name)\n",
+                "dynamic": true,
+                "advanced": true,
+                "password": false,
+                "required": true,
+                "fileTypes": [],
+                "file_path": "",
+                "multiline": true,
+                "title_case": false,
+                "placeholder": "",
+                "api_editable": false,
+                "load_from_db": false
+              },
+              "_type": "Component",
+              "model": {
+                "info": "Select your model provider",
+                "list": false,
+                "name": "model",
+                "show": true,
+                "type": "model",
+                "value": [
+                  {
+                    "name": "gemini-3.5-flash-lite",
+                    "provider": "Google Generative AI",
+                    "icon": "GoogleGenerativeAI",
+                    "metadata": {
+                      "model_class": "ChatGoogleGenerativeAIFixed",
+                      "model_name_param": "model",
+                      "api_key_param": "google_api_key",
+                      "model_type": "llm",
+                      "tool_calling": true,
+                      "reasoning": false,
+                      "search": false,
+                      "preview": false,
+                      "deprecated": false,
+                      "not_supported": false
+                    }
+                  }
+                ],
+                "dynamic": false,
+                "options": [],
+                "advanced": false,
+                "required": true,
+                "tool_mode": false,
+                "model_type": "language",
+                "title_case": false,
+                "_input_type": "ModelInput",
+                "input_types": [
+                  "LanguageModel"
+                ],
+                "placeholder": "Setup Provider",
+                "display_name": "Language Model",
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "refresh_button": true,
+                "trace_as_input": true,
+                "external_options": {
+                  "fields": {
+                    "data": {
+                      "node": {
+                        "icon": "CornerDownLeft",
+                        "name": "connect_other_models",
+                        "display_name": "Connect other models"
+                      }
+                    }
+                  }
+                },
+                "real_time_refresh": true,
+                "track_in_telemetry": false
+              },
+              "stream": {
+                "info": "Whether to stream the response",
+                "list": false,
+                "name": "stream",
+                "show": true,
+                "type": "bool",
+                "value": false,
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "BoolInput",
+                "placeholder": "",
+                "display_name": "Stream",
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_metadata": true,
+                "track_in_telemetry": true
+              },
+              "api_key": {
+                "info": "Model Provider API key",
+                "name": "api_key",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": true,
+                "password": true,
+                "required": false,
+                "title_case": false,
+                "_input_type": "SecretStrInput",
+                "input_types": [],
+                "placeholder": "",
+                "display_name": "API Key",
+                "load_from_db": false,
+                "override_skip": false,
+                "real_time_refresh": true,
+                "track_in_telemetry": false
+              },
+              "provider": {
+                "info": "Optional provider to use with Model Name Override. Leave blank to use the selected model's provider.",
+                "list": false,
+                "name": "provider",
+                "show": true,
+                "type": "str",
+                "value": "Google Generative AI",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "StrInput",
+                "placeholder": "",
+                "display_name": "Provider Override",
+                "load_from_db": false,
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_metadata": true,
+                "track_in_telemetry": false
+              },
+              "is_refresh": false,
+              "max_tokens": {
+                "info": "Maximum number of tokens to generate. Field name varies by provider.",
+                "list": false,
+                "name": "max_tokens",
+                "show": true,
+                "type": "int",
+                "value": 0,
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "range_spec": {
+                  "max": 128000.0,
+                  "min": 1.0,
+                  "step": 1.0,
+                  "step_type": "int"
+                },
+                "title_case": false,
+                "_input_type": "IntInput",
+                "placeholder": "",
+                "display_name": "Max Tokens",
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_metadata": true,
+                "track_in_telemetry": true
+              },
+              "model_name": {
+                "info": "Optional model name to use instead of the selected model. Can be set from a global variable for runtime model selection.",
+                "list": false,
+                "name": "model_name",
+                "show": true,
+                "type": "str",
+                "value": "gemini-3.5-flash-lite",
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "StrInput",
+                "placeholder": "",
+                "display_name": "Model Name Override",
+                "load_from_db": false,
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_metadata": true,
+                "track_in_telemetry": false
+              },
+              "project_id": {
+                "info": "The project ID associated with the foundation model (IBM watsonx.ai only)",
+                "list": false,
+                "name": "project_id",
+                "show": false,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": false,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "StrInput",
+                "placeholder": "",
+                "display_name": "watsonx Project ID",
+                "load_from_db": false,
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_metadata": true,
+                "track_in_telemetry": false
+              },
+              "input_value": {
+                "info": "The input text to send to the model",
+                "list": false,
+                "name": "input_value",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": false,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "MessageInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "Input",
+                "load_from_db": false,
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false
+              },
+              "temperature": {
+                "info": "Controls randomness in responses",
+                "name": "temperature",
+                "show": true,
+                "type": "slider",
+                "value": 0.1,
+                "dynamic": false,
+                "advanced": true,
+                "required": false,
+                "max_label": "",
+                "min_label": "",
+                "tool_mode": false,
+                "range_spec": {
+                  "max": 1,
+                  "min": 0,
+                  "step": 0.01,
+                  "step_type": "float"
+                },
+                "title_case": false,
+                "_input_type": "SliderInput",
+                "placeholder": "",
+                "display_name": "Temperature",
+                "slider_input": false,
+                "override_skip": false,
+                "max_label_icon": "",
+                "min_label_icon": "",
+                "slider_buttons": false,
+                "track_in_telemetry": false,
+                "slider_buttons_options": []
+              },
+              "system_message": {
+                "info": "A system message that helps set the behavior of the assistant",
+                "list": false,
+                "name": "system_message",
+                "show": true,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": false,
+                "required": false,
+                "multiline": true,
+                "tool_mode": false,
+                "ai_enabled": false,
+                "copy_field": false,
+                "title_case": false,
+                "_input_type": "MultilineInput",
+                "input_types": [
+                  "Message"
+                ],
+                "placeholder": "",
+                "display_name": "System Message",
+                "load_from_db": false,
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false
+              },
+              "ollama_base_url": {
+                "info": "Endpoint of the Ollama API (Ollama only)",
+                "list": false,
+                "name": "ollama_base_url",
+                "show": false,
+                "type": "str",
+                "value": "",
+                "dynamic": false,
+                "advanced": false,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "StrInput",
+                "input_types": [],
+                "placeholder": "",
+                "display_name": "Ollama API URL",
+                "load_from_db": false,
+                "override_skip": false,
+                "list_add_label": "Add More",
+                "trace_as_input": true,
+                "real_time_refresh": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": false
+              },
+              "base_url_ibm_watsonx": {
+                "info": "The base URL of the API (IBM watsonx.ai only)",
+                "name": "base_url_ibm_watsonx",
+                "show": false,
+                "type": "str",
+                "value": "https://us-south.ml.cloud.ibm.com",
+                "toggle": false,
+                "dynamic": false,
+                "options": [
+                  "https://us-south.ml.cloud.ibm.com",
+                  "https://eu-de.ml.cloud.ibm.com",
+                  "https://eu-gb.ml.cloud.ibm.com",
+                  "https://au-syd.ml.cloud.ibm.com",
+                  "https://jp-tok.ml.cloud.ibm.com",
+                  "https://ca-tor.ml.cloud.ibm.com"
+                ],
+                "advanced": false,
+                "combobox": false,
+                "required": false,
+                "tool_mode": false,
+                "title_case": false,
+                "_input_type": "DropdownInput",
+                "placeholder": "",
+                "display_name": "watsonx API Endpoint",
+                "dialog_inputs": {},
+                "override_skip": false,
+                "external_options": {},
+                "options_metadata": [],
+                "real_time_refresh": true,
+                "trace_as_metadata": true,
+                "track_in_telemetry": true
+              },
+              "_frontend_node_flow_id": {
+                "value": "c1cb7b3c-2589-4754-ac61-8cf88df4a07e"
+              },
+              "_frontend_node_folder_id": {
+                "value": "ce670bdf-fcca-4006-9f28-b58452b08ea2"
+              }
+            },
+            "minimized": false,
+            "tool_mode": false,
+            "lf_version": "1.7.0",
+            "description": "Runs a language model given a specified provider.",
+            "field_order": [
+              "model",
+              "model_name",
+              "provider",
+              "api_key",
+              "base_url_ibm_watsonx",
+              "project_id",
+              "ollama_base_url",
+              "input_value",
+              "system_message",
+              "stream",
+              "temperature",
+              "max_tokens"
+            ],
+            "base_classes": [
+              "LanguageModel",
+              "Message"
+            ],
+            "display_name": "Language Model",
+            "last_updated": "2026-02-12T21:08:04.082Z",
+            "output_types": [],
+            "custom_fields": {},
+            "documentation": "https://docs.langflow.org/components-models",
+            "conditional_paths": []
+          },
+          "type": "LanguageModelComponent",
+          "showNode": true,
+          "selected_output": "text_output"
+        },
+        "type": "genericNode",
+        "dragging": false,
+        "measured": {
+          "width": 320,
+          "height": 341
+        },
+        "position": {
+          "x": 1081.9499905915025,
+          "y": 793.6091126848561
+        },
+        "selected": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "reactflow__edge-ChatInput-b6UCc{œdataTypeœ:œChatInputœ,œidœ:œChatInput-b6UCcœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}-LanguageModelComponent-FLeYF{œfieldNameœ:œinput_valueœ,œidœ:œLanguageModelComponent-FLeYFœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+        "data": {
+          "sourceHandle": {
+            "id": "ChatInput-b6UCc",
+            "name": "message",
+            "dataType": "ChatInput",
+            "output_types": [
+              "Message"
+            ]
+          },
+          "targetHandle": {
+            "id": "LanguageModelComponent-FLeYF",
+            "type": "str",
+            "fieldName": "input_value",
+            "inputTypes": [
+              "Message"
+            ]
+          }
+        },
+        "source": "ChatInput-b6UCc",
+        "target": "LanguageModelComponent-FLeYF",
+        "animated": false,
+        "selected": false,
+        "className": "",
+        "sourceHandle": "{œdataTypeœ: œChatInputœ, œidœ: œChatInput-b6UCcœ, œnameœ: œmessageœ, œoutput_typesœ: [œMessageœ]}",
+        "targetHandle": "{œfieldNameœ: œinput_valueœ, œidœ: œLanguageModelComponent-FLeYFœ, œinputTypesœ: [œMessageœ], œtypeœ: œstrœ}"
+      },
+      {
+        "id": "reactflow__edge-Prompt-t2oaK{œdataTypeœ:œPromptœ,œidœ:œPrompt-t2oaKœ,œnameœ:œpromptœ,œoutput_typesœ:[œMessageœ]}-LanguageModelComponent-FLeYF{œfieldNameœ:œsystem_messageœ,œidœ:œLanguageModelComponent-FLeYFœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+        "data": {
+          "sourceHandle": {
+            "id": "Prompt-t2oaK",
+            "name": "prompt",
+            "dataType": "Prompt",
+            "output_types": [
+              "Message"
+            ]
+          },
+          "targetHandle": {
+            "id": "LanguageModelComponent-FLeYF",
+            "type": "str",
+            "fieldName": "system_message",
+            "inputTypes": [
+              "Message"
+            ]
+          }
+        },
+        "source": "Prompt-t2oaK",
+        "target": "LanguageModelComponent-FLeYF",
+        "animated": false,
+        "selected": false,
+        "className": "",
+        "sourceHandle": "{œdataTypeœ: œPromptœ, œidœ: œPrompt-t2oaKœ, œnameœ: œpromptœ, œoutput_typesœ: [œMessageœ]}",
+        "targetHandle": "{œfieldNameœ: œsystem_messageœ, œidœ: œLanguageModelComponent-FLeYFœ, œinputTypesœ: [œMessageœ], œtypeœ: œstrœ}"
+      },
+      {
+        "id": "reactflow__edge-LanguageModelComponent-FLeYF{œdataTypeœ:œLanguageModelComponentœ,œidœ:œLanguageModelComponent-FLeYFœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-yK0AU{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-yK0AUœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œstrœ}",
+        "data": {
+          "sourceHandle": {
+            "id": "LanguageModelComponent-FLeYF",
+            "name": "text_output",
+            "dataType": "LanguageModelComponent",
+            "output_types": [
+              "Message"
+            ]
+          },
+          "targetHandle": {
+            "id": "ChatOutput-yK0AU",
+            "type": "str",
+            "fieldName": "input_value",
+            "inputTypes": [
+              "Data",
+              "JSON",
+              "DataFrame",
+              "Table",
+              "Message"
+            ]
+          }
+        },
+        "source": "LanguageModelComponent-FLeYF",
+        "target": "ChatOutput-yK0AU",
+        "animated": false,
+        "selected": false,
+        "className": "",
+        "sourceHandle": "{œdataTypeœ: œLanguageModelComponentœ, œidœ: œLanguageModelComponent-FLeYFœ, œnameœ: œtext_outputœ, œoutput_typesœ: [œMessageœ]}",
+        "targetHandle": "{œfieldNameœ: œinput_valueœ, œidœ: œChatOutput-yK0AUœ, œinputTypesœ: [œDataœ, œJSONœ, œDataFrameœ, œTableœ, œMessageœ], œtypeœ: œstrœ}"
+      }
+    ],
+    "viewport": {
+      "x": -211.08737632991608,
+      "y": -465.0975538356132,
+      "zoom": 0.8960810767526934
+    }
+  }
+}

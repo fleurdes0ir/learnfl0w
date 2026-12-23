@@ -53,10 +53,94 @@ def _parse_slot_answer(slot: str, text: str) -> object:
     return cleaned[:120]
 
 
+_DOMAIN_SYNONYMS: tuple[tuple[frozenset[str], frozenset[str]], ...] = (
+    (
+        frozenset({"backend", "api", "microservices", "server", "database", "basis", "go"}),
+        frozenset({"backend", "server", "api", "basis"}),
+    ),
+    (
+        frozenset({"frontend", "web", "html", "css", "javascript", "react", "responsive"}),
+        frozenset({"frontend", "web", "antarmuka", "responsif"}),
+    ),
+    (
+        frozenset(
+            {
+                "sql",
+                "excel",
+                "spreadsheet",
+                "visualisasi",
+                "grafik",
+                "statistik",
+                "analytics",
+                "analyst",
+                "dashboard",
+                "kpi",
+                "bi",
+                "bisnis",
+            }
+        ),
+        frozenset({"data", "analyst", "analisis", "menganalisis"}),
+    ),
+    (
+        frozenset({"ml", "ai", "machine", "deep", "nlp", "pytorch", "tensorflow", "model"}),
+        frozenset({"ai", "machine", "learning"}),
+    ),
+    (
+        frozenset(
+            {"cloud", "devops", "docker", "kubernetes", "terraform", "ci", "cd", "linux", "sre"}
+        ),
+        frozenset({"cloud", "devops", "infrastruktur"}),
+    ),
+    (
+        frozenset({"jaringan", "routing", "switching", "cisco", "tcp", "subnetting", "network"}),
+        frozenset({"network", "jaringan"}),
+    ),
+    (
+        frozenset(
+            {
+                "keamanan",
+                "siber",
+                "cyber",
+                "cybersecurity",
+                "pentest",
+                "pentesting",
+                "vulnerability",
+                "soc",
+                "owasp",
+                "security",
+                "incident",
+                "insiden",
+            }
+        ),
+        frozenset({"cybersecurity", "siber", "keamanan", "ancaman"}),
+    ),
+    (
+        frozenset({"iot", "mikrokontroler", "arduino", "sensor", "mqtt", "embedded"}),
+        frozenset({"iot", "sensor", "perangkat"}),
+    ),
+    (
+        frozenset(
+            {"ui", "ux", "figma", "wireframe", "prototyping", "desain", "design", "multimedia"}
+        ),
+        frozenset({"ui", "ux", "multimedia", "designer", "desain"}),
+    ),
+    (
+        frozenset({"qa", "testing", "tester", "selenium", "postman", "kualitas", "quality"}),
+        frozenset({"qa", "tester", "pengujian", "kualitas"}),
+    ),
+    (
+        frozenset(
+            {"fintech", "banking", "perbankan", "keuangan", "pembayaran", "finansial", "payment"}
+        ),
+        frozenset({"fintech", "banking", "keuangan", "perbankan"}),
+    ),
+)
+
+
 def _rank_paths(
     paths: list[tuple[str, str, str]], slots: dict[str, object]
 ) -> list[tuple[str, str]]:
-    """Rank active career paths against collected interests/skills keywords."""
+    """Rank active career paths with bilingual IT term expansion and name weighting."""
     raw_terms: list[str] = []
     for key in ("interests", "current_skills", "work_style"):
         val = slots.get(key)
@@ -64,15 +148,23 @@ def _rank_paths(
             raw_terms.extend(str(item).lower() for item in val)
         elif isinstance(val, str):
             raw_terms.append(val.lower())
-    tokens = {tok for phrase in raw_terms for tok in re.findall(r"[a-z0-9]{2,}", phrase)}
+    base_tokens = {tok for phrase in raw_terms for tok in re.findall(r"[a-z0-9]{2,}", phrase)}
 
-    scored: list[tuple[int, str, str]] = []
+    expanded = set(base_tokens)
+    for triggers, targets in _DOMAIN_SYNONYMS:
+        if base_tokens & triggers:
+            expanded.update(targets)
+
+    scored: list[tuple[int, int, str, str]] = []
     for code, name, desc in paths:
-        haystack = f"{name} {desc}".lower()
-        score = sum(1 for tok in tokens if tok in haystack)
-        scored.append((-score, code, name))
+        name_tokens = set(re.findall(r"[a-z0-9]{2,}", name.lower()))
+        desc_tokens = set(re.findall(r"[a-z0-9]{2,}", desc.lower()))
+        name_hits = len(expanded & name_tokens)
+        desc_hits = len(expanded & desc_tokens)
+        score = name_hits * 3 + desc_hits
+        scored.append((-score, -name_hits, code, name))
     scored.sort()
-    return [(code, name) for _, code, name in scored[:5]]
+    return [(code, name) for _, _, code, name in scored[:5]]
 
 
 class ConversationService:

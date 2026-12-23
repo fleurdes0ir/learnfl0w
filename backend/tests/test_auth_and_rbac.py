@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app.auth.dependencies import require_role
+from app.auth.dependencies import get_current_user, require_role
 from app.auth.utils import (
     create_access_token,
     create_refresh_token,
@@ -35,6 +35,9 @@ class _ScalarResult:
         return self
 
     def one_or_none(self) -> object:
+        return self._value
+
+    def scalar_one_or_none(self) -> object:
         return self._value
 
 
@@ -141,3 +144,47 @@ def test_create_app_rejects_default_jwt_outside_local(monkeypatch: pytest.Monkey
     )
     with pytest.raises(RuntimeError, match="JWT_SECRET"):
         create_app()
+
+
+async def test_get_current_user_invalid_token() -> None:
+    creds = SimpleNamespace(credentials="not-a-jwt")
+    session = _FakeSession([])
+    with pytest.raises(HTTPException) as exc:
+        await get_current_user(creds, session)  # type: ignore[arg-type]
+    assert exc.value.status_code == 401
+    assert exc.value.detail == "Invalid or expired token"
+
+
+async def test_get_current_user_missing_sub(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.auth.dependencies.verify_token", lambda *_a, **_k: {"type": "access"})
+    creds = SimpleNamespace(credentials="tok")
+    session = _FakeSession([])
+    with pytest.raises(HTTPException) as exc:
+        await get_current_user(creds, session)  # type: ignore[arg-type]
+    assert exc.value.status_code == 401
+    assert exc.value.detail == "Invalid token payload"
+
+
+async def test_get_current_user_not_found_and_inactive() -> None:
+    token = create_access_token("u-1", "student")
+    creds = SimpleNamespace(credentials=token)
+
+    with pytest.raises(HTTPException) as exc_missing:
+        await get_current_user(creds, _FakeSession([None]))  # type: ignore[arg-type]
+    assert exc_missing.value.status_code == 401
+    assert exc_missing.value.detail == "User not found or inactive"
+
+    inactive_user = SimpleNamespace(id="u-1", role="student", is_active=False)
+    with pytest.raises(HTTPException) as exc_inactive:
+        await get_current_user(creds, _FakeSession([inactive_user]))  # type: ignore[arg-type]
+    assert exc_inactive.value.status_code == 401
+    assert exc_inactive.value.detail == "User not found or inactive"
+
+
+async def test_get_current_user_returns_active_user() -> None:
+    token = create_access_token("u-2", "student")
+    creds = SimpleNamespace(credentials=token)
+    active_user = SimpleNamespace(id="u-2", role="student", is_active=True)
+
+    user = await get_current_user(creds, _FakeSession([active_user]))  # type: ignore[arg-type]
+    assert user is active_user
