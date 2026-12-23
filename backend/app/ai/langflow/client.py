@@ -151,7 +151,7 @@ class LangflowClient:
     async def _headers(self) -> dict[str, str]:
         headers = {"x-api-key": self._settings.langflow_api_key}
         if self._id_token_provider is not None:
-            headers["Authorization"] = f"Bearer {await self._id_token_provider()}"
+            headers["X-Serverless-Authorization"] = f"Bearer {await self._id_token_provider()}"
         return headers
 
     async def _resolve_flow_id(self, name: str) -> str:
