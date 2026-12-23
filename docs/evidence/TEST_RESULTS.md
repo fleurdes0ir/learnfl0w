@@ -983,3 +983,60 @@ Sumber: `docs/evidence/raw/billing_2026-11-01_2026-12-22.csv` (ekspor tingkat ak
   - `sa-deployer`: `roles/artifactregistry.writer`, `roles/run.admin`.
 - **Artifact Registry & Scanning (I2.5):** repository `asia-southeast2/learnfl0w` aktif; `containerscanning.googleapis.com` **belum aktif**.
 - **Monitoring (I5.2):** API `logging.googleapis.com` dan `monitoring.googleapis.com` aktif; **`uptime checks: 0`**, **`alert policies: 0`** (*tidak ada*).
+
+---
+
+## Bagian J2, J3, I1.8, I3, I4.1, I5.1 & K — Perbaikan AI Cloud, Pipeline CI/CD Nyata, Load Test, & Penutup
+- **Status:** **Selesai Penuh (`2026-12-23 WIB`)** — AI live **`source=ai`** terbukti di Cloud Run publik (`asia-southeast2`), seluruh `learnfl0w-db` telah dimatikan kembali (**`STOPPED / NEVER`**)
+- **Bukti mentah tersensor:** `docs/evidence/cloud/j3_i1_8_i3_i4_results.json`
+- **Penyedia / Model Cloud (Aturan 8):** **`Gemini via Google AI Studio`** / **`gemini-3.5-flash-lite`** (via Secret Manager `google-api-key`)
+
+### J2. Perbaikan yang Diterapkan & Catatan Privasi (J2.5)
+1. **Ingress & privasi Langflow:** `infra/cloud-run/langflow.service.yaml` diubah ke `run.googleapis.com/ingress: all` (tetap **privat via IAM**: `roles/run.invoker` hanya `sa-backend`, tanpa `allUsers`).
+2. **Secret Manager `google-api-key`:** dibuat & diisi versi `latest` (status: `terpasang: ya`, tidak dicetak/di-commit), diinjeksi ke container `langflow` bersama `LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT`.
+3. **Penyedia LLM cloud:** GitHub Actions variable `LLM_PROVIDER` diubah ke `aistudio`; `.github/workflows/ci.yml`, `infra/terraform/variables.tf`, `terraform.tfvars.example`, `secrets.tf`, dan `cloud_run.tf` disinkronkan (commit **`b29397b`**).
+4. **Perbaikan bentrokan header IAM vs JWT Langflow:** ditemukan dua akar masalah saat uji pertama J3:
+   - `backend/app/ai/langflow/client.py:154` mengirim Google OIDC ID token melalui header `Authorization: Bearer ...` yang bentrok dengan middleware JWT Langflow 1.12.0 (`HTTP 401 {"detail":"Invalid token"}`). Diperbaiki dengan mengganti ke **`X-Serverless-Authorization: Bearer ...`** (commit **`9951f27`**).
+   - Secret `langflow-api-key` sebelumnya juga usang (`HTTP 403 {"detail":"Invalid API key"}`); diregenerasi via `POST /api/v1/login` → `POST /api/v1/api_key/` (menggunakan `X-Serverless-Authorization`) dan 4 flow `*__aistudio` disinkronkan (`PATCH -> 200`), lalu disimpan ke Secret Manager (`terpasang: ya`).
+5. **Catatan privasi (J2.5):** kuota gratis Google AI Studio dapat memanfaatkan data permintaan untuk peningkatan produk Google (konfirmasi ketentuan terbaru di dokumentasi Google). Pada seluruh demo cloud hanya **data sintetis** yang dikirim, bukan data mahasiswa sungguhan.
+
+### I1.8. Bukti Pipeline CI/CD Nyata (`fix/remove-9router` → `dev` → `main`)
+| Run ID | PR | Commit (`main`) | Total Durasi | Job | Status |
+|---|---|---|---|---|---|
+| **`51256671775`** | PR #35 → #36 (`b29397b`) | `800a48e` | **`489 s`** | `changes` `9s`, `flows` `4s`, `backend` `56s`, `frontend` `43s`, `docker-build` `skipped`, **`deploy` `392s`** | **`success`** |
+| **`51259382549`** | PR #37 → #38 (`9951f27`) | `2f6e3ab` | **`440 s`** | `changes` `4s`, `backend` `66s`, `flows`/`frontend`/`docker-build` `skipped`, **`deploy` `349s`** | **`success`** |
+
+- **Revisi aktif Cloud Run pasca-CI/CD (`2f6e3ab`):**
+  - `learnfl0w-backend`: **`learnfl0w-backend-00016-cr6`** (`ingress=all`, `min-instances=0`)
+  - `learnfl0w-frontend`: **`learnfl0w-frontend-00015-nmr`** (`ingress=all`, `min-instances=0`)
+  - `learnfl0w-langflow`: **`learnfl0w-langflow-00017-9wv`** (`ingress=all` privat via IAM, `min-instances=0`)
+
+### I3.1 & J3.1–J3.3. Uji Asap Publik & Alur Penuh Akun Sintetis di Cloud Run
+| Endpoint / Langkah | HTTP | Latensi (ms) | Hasil / Catatan |
+|---|---|---|---|
+| `GET $FRONTEND/` | **`200`** | `878.6` | Halaman utama publik |
+| `GET $FRONTEND/api/health` | **`200`** | `64.0` | Sehat |
+| `GET $BACKEND/health` | **`200`** | `90.9` | `database: "ok"` |
+| `GET $BACKEND/healthz/llm` | **`200`** | `151.2` | **`langflow.status="ok"`, `active_provider="aistudio"`, `circuit="closed"`** |
+| `GET $BACKEND/api/v1/career-paths` | **`200`** | `102.3` | Katalog publik |
+| `GET $LANGFLOW/health_check` (tanpa token IAM) | **`403`** | `317.0` | **Terbukti privat via IAM** |
+| `POST /api/v1/auth/register` (sintetis) | **`201`** | `340.3` | — |
+| `PUT /api/v1/profile` | **`200`** | `98.0` | — |
+| `POST /api/v1/conversations` | **`201`** | `73.4` | — |
+| `chat_turn_1` / `2` / `3` | **`201`** | `4107.6` / `1909.4` / `4949.7` | Mencapai `done` di giliran ke-3 |
+| **`POST /api/v1/roadmaps` (`CP-01`)** | **`201`** | **`7281.4`** | **`source="ai"`, `stages=3`, `nodes=13`, `edges=12`** |
+| `DELETE /api/v1/auth/me` (cleanup) | **`204`** | `64.5` | Akun sintetis terhapus |
+
+### I4.1. Load Test Ringan Non-AI (Cloud Run Publik)
+- **Target:** `GET $BACKEND/health` (non-AI, **0 panggilan LLM**)
+- **Beban:** `20` koneksi serentak × `30.0 s`
+- **Hasil:** **`10.387` permintaan**, **`10.387` HTTP `200`**, **`0` error (`0.0%`)**, **`346.23 RPS`**, **p50 `47.9 ms`**, **p95 `111.4 ms`**, max `4270.06 ms` (cold/burst tail).
+
+### I5.1. Log Lintas Layanan (Cloud Logging)
+- Terekam **`15` entri** dari `learnfl0w-backend` dan **`15` entri** dari `learnfl0w-langflow` pada jendela uji J3 (`docs/evidence/cloud/j3_i1_8_i3_i4_results.json`, tersensor tanpa PII/nomor proyek).
+
+### K. Penutup Wajib
+- **Cloud SQL (`learnfl0w-db`):** dimatikan kembali (`gcloud sql instances patch learnfl0w-db --activation-policy=NEVER`) dan terverifikasi **`state=STOPPED`, `activation_policy=NEVER`**.
+- **Cloud Run (`backend`, `frontend`, `langflow`):** seluruhnya scale-to-zero (`min-instances=0`).
+- **Akun sintetis:** seluruh akun sintetis telah dihapus (`DELETE /api/v1/auth/me` → `204`).
+- **Rahasia & PII:** pemindaian `git grep -nE "973077479971|AIza|cyber-univ\.ac\.id|gmail\.com" docs/evidence/cloud/` **bersih**.

@@ -1,0 +1,453 @@
+{
+  "j3_and_i3": {
+    "start_utc": "2026-12-23T05:54:45Z",
+    "smoke": {
+      "frontend_root": {
+        "http": 200,
+        "ms": 878.6,
+        "body_preview": null
+      },
+      "frontend_health": {
+        "http": 200,
+        "ms": 64.0,
+        "body_preview": "{\"status\":\"ok\"}"
+      },
+      "backend_health": {
+        "http": 200,
+        "ms": 90.9,
+        "body_preview": "{\"status\":\"ok\",\"database\":\"ok\",\"version\":\"0.1.0\"}"
+      },
+      "backend_healthz_llm": {
+        "http": 200,
+        "ms": 151.2,
+        "body_preview": "{\"langflow\":{\"status\":\"ok\",\"details\":{\"status\":\"ok\",\"chat\":\"ok\",\"db\":\"ok\"}},\"api_key_configured\":true,\"active_provider\":\"aistudio\",\"providers\":{\"aistudio\":{\"state\":\"active\",\"circuit\":\"closed\"},\"vertex\":{\"state\":\"active\",\"circuit\":\"closed\"}}"
+      },
+      "backend_career_paths": {
+        "http": 200,
+        "ms": 102.3,
+        "body_preview": null
+      },
+      "langflow_unauth": {
+        "http": 403,
+        "ms": 317.0
+      }
+    },
+    "j3_steps": [
+      {
+        "step": "register",
+        "http": 201,
+        "ms": 340.3
+      },
+      {
+        "step": "put_profile",
+        "http": 200,
+        "ms": 98.0
+      },
+      {
+        "step": "create_conversation",
+        "http": 201,
+        "ms": 73.4
+      },
+      {
+        "step": "chat_turn_1",
+        "http": 201,
+        "ms": 4107.6
+      },
+      {
+        "step": "get_conv_1",
+        "http": 200,
+        "ms": 63.8
+      },
+      {
+        "step": "chat_turn_2",
+        "http": 201,
+        "ms": 1909.4
+      },
+      {
+        "step": "get_conv_2",
+        "http": 200,
+        "ms": 68.1
+      },
+      {
+        "step": "chat_turn_3",
+        "http": 201,
+        "ms": 4949.7
+      },
+      {
+        "step": "get_conv_3",
+        "http": 200,
+        "ms": 61.8
+      },
+      {
+        "step": "post_roadmap",
+        "http": 201,
+        "ms": 7281.4
+      }
+    ],
+    "j3_roadmap": {
+      "source": "ai",
+      "latency_ms": 7281.4,
+      "stages": 3,
+      "nodes": 13,
+      "edges": 12
+    }
+  },
+  "i4_1_load_test": {
+    "target": "/health (non-AI)",
+    "concurrency": 20,
+    "duration_s": 30.0,
+    "total_requests": 10387,
+    "ok_200": 10387,
+    "errors": 0,
+    "error_rate_pct": 0.0,
+    "rps": 346.23,
+    "p50_ms": 47.9,
+    "p95_ms": 111.4,
+    "max_ms": 4270.06
+  },
+  "meta_logs_ci": {
+    "revisions": {
+      "learnfl0w-backend": {
+        "latest_ready_revision": "learnfl0w-backend-00016-cr6",
+        "image": "asia-southeast2-docker.pkg.dev/project-bintang-bastian/learnfl0w/backend:2f6e3ab9212f77ce33109d5b5df894a522e3ddf2",
+        "ingress": "all",
+        "min_scale": null
+      },
+      "learnfl0w-frontend": {
+        "latest_ready_revision": "learnfl0w-frontend-00015-nmr",
+        "image": "asia-southeast2-docker.pkg.dev/project-bintang-bastian/learnfl0w/frontend:2f6e3ab9212f77ce33109d5b5df894a522e3ddf2",
+        "ingress": "all",
+        "min_scale": null
+      },
+      "learnfl0w-langflow": {
+        "latest_ready_revision": "learnfl0w-langflow-00017-9wv",
+        "image": "asia-southeast2-docker.pkg.dev/project-bintang-bastian/learnfl0w/langflow:2f6e3ab9212f77ce33109d5b5df894a522e3ddf2",
+        "ingress": "all",
+        "min_scale": "0"
+      }
+    },
+    "logs_i5_1": {
+      "learnfl0w-backend": [
+        {
+          "timestamp": "2026-12-23T05:55:08.837559Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:29626 - \"DELETE /api/v1/auth/me HTTP/1.1\" 204 No Content"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:08.815455Z",
+          "severity": "INFO",
+          "http": {
+            "method": "DELETE",
+            "url": "https://learnfl0w-backend-<PROJECT_NUMBER>.asia-southeast2.run.app/api/v1/auth/me",
+            "status": 204,
+            "latency": "0.021283695s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:55:08.772426Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:21986 - \"POST /api/v1/roadmaps HTTP/1.1\" 201 Created"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.536480Z",
+          "severity": "INFO",
+          "http": {
+            "method": "POST",
+            "url": "https://learnfl0w-backend-<PROJECT_NUMBER>.asia-southeast2.run.app/api/v1/roadmaps",
+            "status": 201,
+            "latency": "7.235354687s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.490833Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:21970 - \"GET /api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec HTTP/1.1\" 200 OK"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.468869Z",
+          "severity": "INFO",
+          "http": {
+            "method": "GET",
+            "url": "https://learnfl0w-backend-<PROJECT_NUMBER>.asia-southeast2.run.app/api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec",
+            "status": 200,
+            "latency": "0.021583138s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.429812Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:21958 - \"POST /api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec/messages HTTP/1.1\" 201 Created"
+        },
+        {
+          "timestamp": "2026-12-23T05:54:56.519199Z",
+          "severity": "INFO",
+          "http": {
+            "method": "POST",
+            "url": "https://learnfl0w-backend-<PROJECT_NUMBER>.asia-southeast2.run.app/api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec/messages",
+            "status": 201,
+            "latency": "4.910011124s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:54:54.479754Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:56084 - \"GET /api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec HTTP/1.1\" 200 OK"
+        },
+        {
+          "timestamp": "2026-12-23T05:54:54.452620Z",
+          "severity": "INFO",
+          "http": {
+            "method": "GET",
+            "url": "https://learnfl0w-backend-<PROJECT_NUMBER>.asia-southeast2.run.app/api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec",
+            "status": 200,
+            "latency": "0.026335008s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:54:54.410506Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:56082 - \"POST /api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec/messages HTTP/1.1\" 201 Created"
+        },
+        {
+          "timestamp": "2026-12-23T05:54:52.555041Z",
+          "severity": "INFO",
+          "http": {
+            "method": "POST",
+            "url": "https://learnfl0w-backend-<PROJECT_NUMBER>.asia-southeast2.run.app/api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec/messages",
+            "status": 201,
+            "latency": "1.854900588s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:54:50.502160Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:56076 - \"GET /api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec HTTP/1.1\" 200 OK"
+        },
+        {
+          "timestamp": "2026-12-23T05:54:50.479747Z",
+          "severity": "INFO",
+          "http": {
+            "method": "GET",
+            "url": "https://learnfl0w-backend-<PROJECT_NUMBER>.asia-southeast2.run.app/api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec",
+            "status": 200,
+            "latency": "0.021777809s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:54:50.438250Z",
+          "severity": null,
+          "http": null,
+          "text": "INFO:     169.254.169.126:56068 - \"POST /api/v1/conversations/81918cf1-8bfe-4afe-b336-8d5a7fe1dfec/messages HTTP/1.1\" 201 Created"
+        }
+      ],
+      "learnfl0w-langflow": [
+        {
+          "timestamp": "2026-12-23T05:55:08.701855Z",
+          "severity": null,
+          "http": null,
+          "text": "\u001b[2m2026-12-23T05:55:08.702566Z\u001b[0m [\u001b[32m\u001b[1minfo     \u001b[0m] \u001b[1mJob 04cb756d-62c5-4501-935d-d61aabb9d208 completed successfully\u001b[0m \u001b[36mservice\u001b[0m=\u001b[35mlangflow\u001b[0m \u001b[36mspan_id"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:05.626510Z",
+          "severity": null,
+          "http": null,
+          "text": "                             calls: 10.                                         "
+        },
+        {
+          "timestamp": "2026-12-23T05:55:05.626504Z",
+          "severity": null,
+          "http": null,
+          "text": "[12/23/26 05:55:05] INFO     AFC is enabled with max remote       models.py:8416"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:05.511499Z",
+          "severity": null,
+          "http": null,
+          "text": "\u001b[2m2026-12-23T05:55:05.512027Z\u001b[0m [\u001b[32m\u001b[1minfo     \u001b[0m] \u001b[1mExecuting job function for job_id=04cb756d-62c5-4501-935d-d61aabb9d208\u001b[0m \u001b[36mservice\u001b[0m=\u001b[35mlangflow\u001b[0m \u001b[36m"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:05.496678Z",
+          "severity": null,
+          "http": null,
+          "text": "\u001b[2m2026-12-23T05:55:05.497307Z\u001b[0m [\u001b[32m\u001b[1minfo     \u001b[0m] \u001b[1mStarting job execution: job_id=04cb756d-62c5-4501-935d-d61aabb9d208\u001b[0m \u001b[36mservice\u001b[0m=\u001b[35mlangflow\u001b[0m \u001b[36mspa"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:05.395669Z",
+          "severity": "INFO",
+          "http": {
+            "method": "POST",
+            "url": "https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app/api/v1/run/be6b6bcd-471e-4eab-8d49-a7c33ee4372f",
+            "status": 200,
+            "latency": "3.329943391s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:55:05.316826Z",
+          "severity": null,
+          "http": null,
+          "text": "\u001b[2m2026-12-23T05:55:05.317584Z\u001b[0m [\u001b[32m\u001b[1minfo     \u001b[0m] \u001b[1mJob eddd5300-c56a-42f6-b628-045bc3b8c1b1 completed successfully\u001b[0m \u001b[36mservice\u001b[0m=\u001b[35mlangflow\u001b[0m \u001b[36mspan_id"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.863703Z",
+          "severity": null,
+          "http": null,
+          "text": "                             calls: 10.                                         "
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.863699Z",
+          "severity": null,
+          "http": null,
+          "text": "[12/23/26 05:55:01] INFO     AFC is enabled with max remote       models.py:8416"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.755395Z",
+          "severity": null,
+          "http": null,
+          "text": "\u001b[2m2026-12-23T05:55:01.756058Z\u001b[0m [\u001b[32m\u001b[1minfo     \u001b[0m] \u001b[1mExecuting job function for job_id=eddd5300-c56a-42f6-b628-045bc3b8c1b1\u001b[0m \u001b[36mservice\u001b[0m=\u001b[35mlangflow\u001b[0m \u001b[36m"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.734567Z",
+          "severity": null,
+          "http": null,
+          "text": "\u001b[2m2026-12-23T05:55:01.735176Z\u001b[0m [\u001b[32m\u001b[1minfo     \u001b[0m] \u001b[1mStarting job execution: job_id=eddd5300-c56a-42f6-b628-045bc3b8c1b1\u001b[0m \u001b[36mservice\u001b[0m=\u001b[35mlangflow\u001b[0m \u001b[36mspa"
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.635603Z",
+          "severity": "INFO",
+          "http": {
+            "method": "POST",
+            "url": "https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app/api/v1/run/be6b6bcd-471e-4eab-8d49-a7c33ee4372f",
+            "status": 200,
+            "latency": "3.704674316s"
+          },
+          "text": null
+        },
+        {
+          "timestamp": "2026-12-23T05:55:01.349659Z",
+          "severity": null,
+          "http": null,
+          "text": "\u001b[2m2026-12-23T05:55:01.350409Z\u001b[0m [\u001b[32m\u001b[1minfo     \u001b[0m] \u001b[1mJob 2a965ec1-7075-46af-a937-2df80a08ac91 completed successfully\u001b[0m \u001b[36mservice\u001b[0m=\u001b[35mlangflow\u001b[0m \u001b[36mspan_id"
+        },
+        {
+          "timestamp": "2026-12-23T05:54:57.859436Z",
+          "severity": null,
+          "http": null,
+          "text": "                             calls: 10.                                         "
+        },
+        {
+          "timestamp": "2026-12-23T05:54:57.859419Z",
+          "severity": null,
+          "http": null,
+          "text": "[12/23/26 05:54:57] INFO     AFC is enabled with max remote       models.py:8416"
+        }
+      ]
+    },
+    "ci_runs_i1_8": {
+      "51256671775": {
+        "conclusion": "success",
+        "headSha": "800a48e",
+        "createdAt": "2026-12-23T05:29:36Z",
+        "updatedAt": "2026-12-23T05:37:45Z",
+        "url": "https://github.com/fleurdes0ir/learnfl0w/actions/runs/51256671775",
+        "jobs": [
+          {
+            "name": "changes",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:29:54Z",
+            "completedAt": "2026-12-23T05:30:03Z"
+          },
+          {
+            "name": "flows",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:30:09Z",
+            "completedAt": "2026-12-23T05:30:13Z"
+          },
+          {
+            "name": "backend",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:30:09Z",
+            "completedAt": "2026-12-23T05:31:05Z"
+          },
+          {
+            "name": "frontend",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:30:09Z",
+            "completedAt": "2026-12-23T05:30:52Z"
+          },
+          {
+            "name": "docker-build",
+            "conclusion": "skipped",
+            "startedAt": "2026-12-23T05:30:03Z",
+            "completedAt": "2026-12-23T05:30:03Z"
+          },
+          {
+            "name": "deploy",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:31:12Z",
+            "completedAt": "2026-12-23T05:37:44Z"
+          }
+        ]
+      },
+      "51259382549": {
+        "conclusion": "success",
+        "headSha": "2f6e3ab",
+        "createdAt": "2026-12-23T05:46:59Z",
+        "updatedAt": "2026-12-23T05:54:19Z",
+        "url": "https://github.com/fleurdes0ir/learnfl0w/actions/runs/51259382549",
+        "jobs": [
+          {
+            "name": "changes",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:47:06Z",
+            "completedAt": "2026-12-23T05:47:10Z"
+          },
+          {
+            "name": "backend",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:47:17Z",
+            "completedAt": "2026-12-23T05:48:23Z"
+          },
+          {
+            "name": "flows",
+            "conclusion": "skipped",
+            "startedAt": "2026-12-23T05:47:10Z",
+            "completedAt": "2026-12-23T05:47:10Z"
+          },
+          {
+            "name": "frontend",
+            "conclusion": "skipped",
+            "startedAt": "2026-12-23T05:47:10Z",
+            "completedAt": "2026-12-23T05:47:10Z"
+          },
+          {
+            "name": "docker-build",
+            "conclusion": "skipped",
+            "startedAt": "2026-12-23T05:47:10Z",
+            "completedAt": "2026-12-23T05:47:10Z"
+          },
+          {
+            "name": "deploy",
+            "conclusion": "success",
+            "startedAt": "2026-12-23T05:48:29Z",
+            "completedAt": "2026-12-23T05:54:18Z"
+          }
+        ]
+      }
+    }
+  }
+}

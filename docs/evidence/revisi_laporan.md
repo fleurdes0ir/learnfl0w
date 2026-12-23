@@ -119,7 +119,25 @@ Ganti klaim umum *"seluruh data tetap di Jakarta"* dengan pemisahan layanan beri
   - Secret Manager: gross `Rp964`, kredit trial `-Rp964`, net **`Rp0`**
   - Cloud Storage: gross `Rp0`, kredit trial `Rp0`, net **`Rp0`**
   - **Total:** gross **`Rp411.887`**, kredit trial **`-Rp411.644`**, net **`Rp242`** (`Rp242,36` unrounded). *Catatan:* diekspor di tingkat `My Billing Account` (tanpa filter project terpisah di UI), namun kelima layanan sesuai dengan arsitektur `learnfl0w`.
-- **Backup DB (G5):** selesai dibuat pada `2026-12-22`. *Pengingat G4:* pastikan `learnfl0w-db` berstatus `NEVER` saat tidak digunakan.
+- **Backup DB (G5):** selesai dibuat pada `2026-12-22`. **Status akhir (Bagian K, `2026-12-23`):** `learnfl0w-db` terverifikasi **`state=STOPPED`, `activation_policy=NEVER`**.
+
+### Tambahan Bukti Cloud & CI/CD (Bagian J, I1–I5, & K — `2026-12-23`)
+- **Akar masalah & perbaikan J1–J2:**
+  1. `learnfl0w-langflow` sebelumnya `ingress=internal` tanpa VPC egress di backend (`HTTP 404` di log `2026-12-22T14:59:45Z`). Diubah ke `ingress=all` **privat via IAM** (`roles/run.invoker` hanya `sa-backend`; akses publik tanpa token → **`HTTP 403`**).
+  2. Header OIDC ID token di `backend/app/ai/langflow/client.py:154` diubah dari `Authorization` menjadi **`X-Serverless-Authorization`** (commit **`9951f27`**) untuk menghindari bentrokan `HTTP 401 Invalid token` dengan middleware JWT Langflow 1.12.0.
+  3. Secret `google-api-key` ditambahkan di Secret Manager, `langflow-api-key` diregenerasi, dan 4 flow `*__aistudio` disinkronkan. *Catatan privasi J2.5:* hanya data sintetis pada demo cloud (kuota gratis AI Studio).
+- **Pipeline CI/CD nyata (I1.8, autentikasi WIF tanpa JSON key):**
+  - Run **`51256671775`** (`800a48e`, PR #35 → #36): **`success`**, total **`489 s`** (`deploy`: `392 s`).
+  - Run **`51259382549`** (`2f6e3ab`, PR #37 → #38): **`success`**, total **`440 s`** (`deploy`: `349 s`).
+  - Revisi aktif: `learnfl0w-backend-00016-cr6`, `learnfl0w-frontend-00015-nmr`, `learnfl0w-langflow-00017-9wv` (semua `min-instances=0`).
+  - Kesenjangan CI/CD & keamanan (jujur): proteksi cabang `main` belum aktif (`HTTP 404`), `containerscanning.googleapis.com` belum aktif, `uptime checks = 0`, `alert policies = 0`.
+- **Verifikasi AI Live di Cloud Run (J3 & I3.1):**
+  - `GET /healthz/llm` → **`HTTP 200`** (`langflow.status="ok"`, `active_provider="aistudio"`, `circuit="closed"`).
+  - `GET $LANGFLOW/health_check` (tanpa IAM token) → **`HTTP 403`** (privat).
+  - Alur akun sintetis penuh (`CP-01`): 3 giliran chat selesai → `POST /api/v1/roadmaps` → **`HTTP 201`, `7281.4 ms`, `source="ai"`, `stages=3`, `nodes=13`, `edges=12`** → cleanup `DELETE /auth/me` `204`.
+- **Load test non-AI (I4.1):** `GET /health`, `20` koneksi serentak × `30 s` → **`10.387` req, `0` error (`0.0%`), `346.23 RPS`, p50 `47.9 ms`, p95 `111.4 ms`**.
+- **Backup & IAM (I2.4 & I4.3):** **`3` backup `SUCCESSFUL`** (`pre-trial-2026-12-22` ON_DEMAND + 2 AUTOMATED); tidak ada `serviceAccount` dengan `roles/owner` atau `roles/editor`.
+- **Penutup (K):** `learnfl0w-db` **`STOPPED / NEVER`**, seluruh bukti mentah tersensor di `docs/evidence/cloud/`.
 
 ### Bab V — Kesimpulan, Keterbatasan, & Saran
 - **Kesimpulan empiris utama:** arsitektur kandidat katalog tertutup + validasi Pydantic (`extra="forbid"`) + retry + fallback templat menurunkan tingkat halusinasi dari **`81.82%` (`54/66` node pada 11 JSON ter-parse baseline)** menjadi **`0%` (`0` halusinasi, `15/15` valid & grounded)** pada himpunan uji beku `n=15` (`13/15` `source=ai`), sekaligus mempertahankan ketersediaan HTTP `201` dan `source=ai` saat penyedia utama disimulasikan gagal (`15/15` `fallback_used=t`).
