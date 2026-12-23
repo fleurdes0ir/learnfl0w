@@ -59,7 +59,7 @@ async def test_langflow_client_adds_id_token_when_enabled(monkeypatch) -> None:
 
         custom = langflow_client.LangflowClient(get_settings(), id_token_provider=fake_token)
         headers = await custom.auth_headers()
-        assert headers["Authorization"] == "Bearer oidc-token"
+        assert headers["X-Serverless-Authorization"] == "Bearer oidc-token"
         assert headers["x-api-key"] == "test-key"
     finally:
         langflow_client.get_langflow_client.cache_clear()
