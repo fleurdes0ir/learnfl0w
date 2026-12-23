@@ -7,6 +7,7 @@ Tanggal: 2026-12-21 12:38 WIB (+0700) (Fase 1, commit `920d1eb`) | Pembaruan Fas
 - **Prasyarat ADC lokal (B3):** `gcloud` CLI belum terpasang di mesin lokal dan `~/.config/gcloud/application_default_credentials.json` belum ada (`ADC terpasang: tidak`).
 - **Gap kode & *guardrails* (baseline sebelum Bagian C):** deteksi *prompt injection* `8/12` (EN `6/6`, ID `2/6`; 4/4 injeksi ID lolos ke jalur LLM pada E6), `persona-03` skor `1/5`, format galat `{"detail": ...}` (bukan RFC 7807/9457), `auth/dependencies.py` coverage baris `62.5%`, `services/roadmap.py` `70.13%`.
 - **Cloud Run (R16):** `learnfl0w-frontend` dan `learnfl0w-backend` ber-ingress `internal` (HTTP `404` dari luar); revisi `learnfl0w-langflow-00014-lrc` gagal *startup probe* karena Cloud SQL `learnfl0w-db` `invalidState` (berhenti).
+- **Akar masalah `langflow unreachable` di cloud (J1, terkonfirmasi `2026-12-23`):** `learnfl0w-langflow` di-set `ingress=internal`, sementara `learnfl0w-backend` **tidak** memiliki `vpcAccess`/Direct VPC egress — log backend `2026-12-22T14:59:45.782566Z` mencatat `Client error '404 Not Found' for url 'https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app/health_check'` meski `sa-backend` sudah memegang `roles/run.invoker`. Selain itu, proteksi cabang `main` di GitHub belum aktif (`HTTP 404`), *vulnerability scanning* (`containerscanning.googleapis.com`) belum aktif, dan `monitoring` memiliki `0` *uptime check* serta `0` *alert policy*.
 - **Retrieval vektor belum diimplementasikan (F4):** Seluruh 3 tabel katalog (`courses`, `certifications`, `learning_materials`) memiliki `0` baris ber-`embedding`, modul `backend/app/ai/embeddings/` belum ada, dan seluruh query *retrieval* hanya memakai filter metadata relasional (tanpa operator jarak vektor pgvector).
 Lingkungan: Linux 7.3.6-17-omarchy x86_64 | 12 CPU | 14Gi RAM (7.3Gi tersedia) | Docker 29.10.1 | Compose 5.8.1 | Python 3.14.10 (host) / 3.12.16 (venv `/tmp/learnfl0w-backend-venv`) | Node v26.15.0 | npm 11.21.3
 
@@ -924,4 +925,61 @@ Sumber: `docs/evidence/raw/billing_2026-11-01_2026-12-22.csv` (ekspor tingkat ak
 
 ### G4–G5. Backup & Penonaktifan Cloud SQL
 - **Backup (`G5`):** pemilik proyek mengonfirmasi backup DB `learnfl0w-db` telah selesai (`2026-12-22`).
-- **Penonaktifan (`G4`):** pastikan `gcloud sql instances patch learnfl0w-db --activation-policy=NEVER` telah dijalankan agar biaya Cloud SQL berhenti setelah pengujian.
+- **Penonaktifan (`G4`):** pastikan `gcloud sql instances patch learnfl0w-db --activation-policy=NEVER` telah dijalankan agar biaya Cloud SQL berhenti setelah pengujian. *(Terverifikasi pada I2 `2026-12-23`: `state=STOPPED`, `activation_policy=NEVER`.)*
+
+---
+
+## Bagian J1 — Diagnosis `langflow unreachable` di Cloud (Read-Only)
+- **Status:** **Selesai** (`2026-12-23 WIB`, 0 mutasi GCP, 0 biaya)
+- **Bukti mentah tersensor:** `docs/evidence/cloud/j1_diagnosis.json` (nomor proyek `<PROJECT_NUMBER>` dan email `<REDACTED_EMAIL>` telah disensor)
+- **Penyebab pasti (terbukti dari konfigurasi & Cloud Logging):**
+  - `learnfl0w-backend` (`learnfl0w-backend-00014-8qf`): `ingress=all`, `serviceAccount=sa-backend@...`, `vpc_connector=null`, `vpc_egress=null`, `network_interfaces=null`.
+  - `learnfl0w-langflow` (`learnfl0w-langflow-00015-zjq`): `ingress=internal`, `serviceAccount=sa-langflow@...`, IAM `roles/run.invoker` **hanya** untuk `sa-backend@...` (bukan `allUsers`), image lama `:53ebf7cc538d7ce207585f1f17d33a055c19a698` (sebelum `2ddb677`), dan **belum ada** env `GOOGLE_API_KEY`.
+  - **Bukti log backend (`2026-12-22T14:59:45.782566Z`):**
+    ```text
+    Langflow health check failed: Client error '404 Not Found' for url 'https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app/health_check'
+    ```
+  - **Konfirmasi kode & Terraform:** `backend/app/ai/langflow/client.py` mengirim OIDC ID token (`LANGFLOW_USE_ID_TOKEN=true`), sedangkan `infra/terraform/cloud_run.tf:13` menetapkan `ingress = "INGRESS_TRAFFIC_ALL"` (privat via IAM). Nilai live `ingress=internal` merupakan *drift* dari Terraform.
+- **Env non-rahasia backend cloud saat ini:** `APP_ENV=cloud`, `LANGFLOW_USE_ID_TOKEN=true`, `LLM_PROVIDER=vertex`, `LLM_FALLBACK_PROVIDER=vertex`, `VERTEX_PROJECT=project-bintang-bastian`, `VERTEX_LOCATION=asia-southeast2`, `EMBEDDING_PROVIDER=vertex`.
+- **Opsi perbaikan J2 (menunggu persetujuan pemilik proyek):**
+  - **Opsi A (sesuai Terraform, 0 biaya VPC):** ubah `learnfl0w-langflow` ke `ingress=all` (tetap privat via IAM `roles/run.invoker` hanya `sa-backend`, tanpa `allUsers`).
+  - **Opsi B (jaringan lebih ketat):** tambahkan Direct VPC egress (`private-ranges-only`) pada `learnfl0w-backend` agar `learnfl0w-langflow` tetap `ingress=internal`.
+  - Ditambah: simpan `GOOGLE_API_KEY` di Secret Manager (bila memilih `LLM_PROVIDER=aistudio`), rebuild/deploy image `langflow` dari `2ddb677` lewat pipeline CI/CD.
+
+---
+
+## Bagian I1 — Bukti Pipeline CI/CD (Read-Only)
+- **Status:** **Selesai** (`2026-12-23 WIB`; I1.8 merge+deploy baru & I1.9 uji rollback menunggu persetujuan)
+- **Bukti mentah:** `docs/evidence/cloud/gh_runs.json` (`30` run terbaru), `docs/evidence/cloud/gh_run_jobs.json`
+- **Ringkasan run:** `30` run tercatat (`7` `main` sukses, `1` gagal `48627059416`).
+- **Autentikasi GCP (I1.4):** **Workload Identity Federation (WIF)** pada `.github/workflows/ci.yml:180` (`google-github-actions/auth@v2`, `workload_identity_provider: ${{ vars.WIF_PROVIDER }}`). Tidak ada `credentials_json` / kunci JSON.
+- **Proteksi cabang `main` & tag rilis (I1.5):** `gh api repos/fleurdes0ir/learnfl0w/branches/main/protection` → **`HTTP 404` (`Branch not protected` — tidak diaktifkan)**. Tag rilis: `v1.0.0` ada.
+- **Lead time 3 run `main` sukses terakhir (I1.6):**
+  | Run ID | `createdAt` (UTC) | `updatedAt` (UTC) | Durasi total | Catatan |
+  |---|---|---|---|---|
+  | `48637326490` | `2026-12-10T20:13:06Z` | `2026-12-10T21:04:36Z` | `3090 s` | Job `deploy`: `384 s`, `frontend`: `69 s`, `backend`: `60 s`, `changes`: `5 s`, `flows`: `5 s`, `docker-build`: `skipped` (sesuai `ci.yml`) |
+  | `48061892861` | `2026-12-08T12:39:30Z` | `2026-12-08T12:47:08Z` | `458 s` | — |
+  | `48047500704` | `2026-12-08T11:12:47Z` | `2026-12-08T11:21:13Z` | `506 s` | — |
+- **Tahapan pada `ci.yml` (I1.3):**
+  - **Ada:** path filtering (`dorny/paths-filter`), backend lint/format (`ruff`), typecheck (`mypy`), test+coverage (`pytest` + `pgvector`), frontend lint/typecheck/test/build, validasi flow (`validate_flows.py`), `docker-build` (PR/non-`main`), `deploy` (WIF, build+push AR, simpan revisi sebelumnya, deploy Langflow + IAM, Cloud Run Job migrasi+seed, deploy backend, smoke test + **rollback otomatis** bila smoke test gagal, deploy frontend).
+  - **Tidak ada:** *container vulnerability scan* (`trivy`/`containerscanning`), *secret scan* (`gitleaks`), *dependency audit* (`npm audit`/`pip-audit`), *branch protection* pada `main`.
+- **Contoh run gagal (`48627059416`):** `backend` `failure` (`50 s`) → `deploy` otomatis `skipped`.
+- **Daftar revisi Cloud Run untuk rollback (I1.7):** `learnfl0w-backend` (`00014-8qf`, `00013-hkj`, `00012-x7h`), `learnfl0w-frontend` (`00013-jsn`, `00012-ds2`, `00011-pbm`), `learnfl0w-langflow` (`00015-zjq` Ready, `00014-lrc` False, `00013-fsz` Ready).
+
+---
+
+## Bagian I2, I4.3 & I5.2 — Bukti Arsitektur Cloud, Backup, & Monitoring (Read-Only)
+- **Status:** **Selesai** (`2026-12-23 WIB`, 0 mutasi GCP, 0 biaya)
+- **Bukti mentah tersensor:** `docs/evidence/cloud/i2_architecture.json`
+- **Cloud SQL `learnfl0w-db` (I2.2):** `POSTGRES_16`, `tier=db-f1-micro`, `region=asia-southeast2`, `zone=asia-southeast2-c`, `availability_type=ZONAL`, `disk=10 GB PD_SSD`, `ipv4_enabled=true`, `private_network=null`, `backup_enabled=true`, **`state=STOPPED`, `activation_policy=NEVER`** (terkonfirmasi mati).
+- **Backup Cloud SQL (I4.3):** **`3` backup `SUCCESSFUL`**:
+  - `1797951726849` (`ON_DEMAND`, `2026-12-22T15:02:06.849Z`, `pre-trial-2026-12-22`)
+  - `1796799600000` (`AUTOMATED`, `2026-12-09T07:00:00Z`)
+  - `1796713200000` (`AUTOMATED`, `2026-12-08T07:00:00Z`)
+- **Secrets Manager (I2.3):** **`9` secret** (`admin-emails`, `database-url`, `internal-tool-token`, `jwt-secret`, `langflow-api-key`, `langflow-database-url`, `langflow-secret-key`, `langflow-superuser`, `langflow-superuser-password`). Tidak ada `router-api-key`/`tailscale-auth-key`; **`google-api-key` belum ada**.
+- **IAM Least Privilege (I2.4):**
+  - **Tidak ada** `serviceAccount` yang memegang `roles/owner` atau `roles/editor` (hanya 1 akun user manusia pada `roles/owner` dan 2 akun user manusia pada `roles/admin`).
+  - `sa-backend`, `sa-jobs`, `sa-langflow`: `roles/aiplatform.user`, `roles/cloudsql.client`, `roles/secretmanager.secretAccessor`.
+  - `sa-deployer`: `roles/artifactregistry.writer`, `roles/run.admin`.
+- **Artifact Registry & Scanning (I2.5):** repository `asia-southeast2/learnfl0w` aktif; `containerscanning.googleapis.com` **belum aktif**.
+- **Monitoring (I5.2):** API `logging.googleapis.com` dan `monitoring.googleapis.com` aktif; **`uptime checks: 0`**, **`alert policies: 0`** (*tidak ada*).

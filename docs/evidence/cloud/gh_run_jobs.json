@@ -1,0 +1,526 @@
+{
+  "lead_times_main_3": [
+    {
+      "id": 48637326490,
+      "name": "ci-cd",
+      "sec": 3090,
+      "createdAt": "2026-12-10T20:13:06Z",
+      "updatedAt": "2026-12-10T21:04:36Z",
+      "url": "https://github.com/fleurdes0ir/learnfl0w/actions/runs/48637326490"
+    },
+    {
+      "id": 48061892861,
+      "name": "ci-cd",
+      "sec": 458,
+      "createdAt": "2026-12-08T12:39:30Z",
+      "updatedAt": "2026-12-08T12:47:08Z",
+      "url": "https://github.com/fleurdes0ir/learnfl0w/actions/runs/48061892861"
+    },
+    {
+      "id": 48047500704,
+      "name": "ci-cd",
+      "sec": 506,
+      "createdAt": "2026-12-08T11:12:47Z",
+      "updatedAt": "2026-12-08T11:21:13Z",
+      "url": "https://github.com/fleurdes0ir/learnfl0w/actions/runs/48047500704"
+    }
+  ],
+  "samples": {
+    "main_success": {
+      "run_id": 48637326490,
+      "jobs": [
+        {
+          "name": "deploy",
+          "conclusion": "success",
+          "duration_s": 384,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Authenticate to Google Cloud (Workload Identity Federation)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run google-github-actions/setup-gcloud@v2",
+              "conclusion": "success"
+            },
+            {
+              "name": "Configure Docker for Artifact Registry",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and push images",
+              "conclusion": "success"
+            },
+            {
+              "name": "Remember previous revisions (for rollback)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Deploy Langflow (private service)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run DB migrations and seed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Deploy backend",
+              "conclusion": "success"
+            },
+            {
+              "name": "Smoke test backend",
+              "conclusion": "success"
+            },
+            {
+              "name": "Roll back on failed smoke test",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Deploy frontend",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Authenticate to Google Cloud (Workload Identity Federation)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "changes",
+          "conclusion": "success",
+          "duration_s": 5,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run dorny/paths-filter@v3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "frontend",
+          "conclusion": "success",
+          "duration_s": 69,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run lint",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run typecheck",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm test",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run build",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "docker-build",
+          "conclusion": "skipped",
+          "duration_s": -2696,
+          "steps": []
+        },
+        {
+          "name": "backend",
+          "conclusion": "success",
+          "duration_s": 60,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run pip install -e \".[dev]\"",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ruff check .",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ruff format --check .",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run mypy app",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run pytest -q --cov=app --cov-report=term-missing",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "flows",
+          "conclusion": "success",
+          "duration_s": 5,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Validate exported Langflow flows (JSON, variants, secrets)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    "latest_failure": {
+      "run_id": 48627059416,
+      "jobs": [
+        {
+          "name": "changes",
+          "conclusion": "success",
+          "duration_s": 4,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run dorny/paths-filter@v3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "docker-build",
+          "conclusion": "success",
+          "duration_s": 207,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run docker/setup-buildx-action@v3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build backend image",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build frontend image",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build Langflow image",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Build Langflow image",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Build frontend image",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Build backend image",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run docker/setup-buildx-action@v3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "flows",
+          "conclusion": "success",
+          "duration_s": 4,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Validate exported Langflow flows (JSON, variants, secrets)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "backend",
+          "conclusion": "failure",
+          "duration_s": 50,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run pip install -e \".[dev]\"",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ruff check .",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run ruff format --check .",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run mypy app",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run pytest -q --cov=app --cov-report=term-missing",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "frontend",
+          "conclusion": "success",
+          "duration_s": 67,
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run lint",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run typecheck",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm test",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run build",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "deploy",
+          "conclusion": "skipped",
+          "duration_s": 0,
+          "steps": []
+        }
+      ]
+    }
+  },
+  "main_branch_protection": {
+    "enabled": false,
+    "status": "gh: Branch not protected (HTTP 404)"
+  }
+}

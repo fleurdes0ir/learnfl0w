@@ -1,0 +1,412 @@
+{
+  "cloud_sql": {
+    "name": "learnfl0w-db",
+    "database_version": "POSTGRES_16",
+    "state": "STOPPED",
+    "region": "asia-southeast2",
+    "zone": "asia-southeast2-c",
+    "tier": "db-f1-micro",
+    "activation_policy": "NEVER",
+    "availability_type": "ZONAL",
+    "backup_enabled": true,
+    "ipv4_enabled": true,
+    "private_network": null,
+    "disk_size_gb": "10",
+    "disk_type": "PD_SSD"
+  },
+  "cloud_sql_backups": [
+    {
+      "id": "1797951726849",
+      "start": "2026-12-22T15:02:06.849Z",
+      "status": "SUCCESSFUL",
+      "type": "ON_DEMAND",
+      "description": "pre-trial-2026-12-22"
+    },
+    {
+      "id": "1796799600000",
+      "start": "2026-12-09T07:00:00Z",
+      "status": "SUCCESSFUL",
+      "type": "AUTOMATED",
+      "description": null
+    },
+    {
+      "id": "1796713200000",
+      "start": "2026-12-08T07:00:00Z",
+      "status": "SUCCESSFUL",
+      "type": "AUTOMATED",
+      "description": null
+    }
+  ],
+  "secrets_names": [
+    "admin-emails",
+    "database-url",
+    "internal-tool-token",
+    "jwt-secret",
+    "langflow-api-key",
+    "langflow-database-url",
+    "langflow-secret-key",
+    "langflow-superuser",
+    "langflow-superuser-password"
+  ],
+  "iam_bindings": [
+    {
+      "role": "roles/admin",
+      "members": [
+        "user:<REDACTED_EMAIL>",
+        "user:<REDACTED_EMAIL>"
+      ]
+    },
+    {
+      "role": "roles/aiplatform.user",
+      "members": [
+        "serviceAccount:sa-backend@project-bintang-bastian.iam.gserviceaccount.com",
+        "serviceAccount:sa-jobs@project-bintang-bastian.iam.gserviceaccount.com",
+        "serviceAccount:sa-langflow@project-bintang-bastian.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/artifactregistry.serviceAgent",
+      "members": [
+        "serviceAccount:service-<PROJECT_NUMBER>@gcp-sa-artifactregistry.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/artifactregistry.writer",
+      "members": [
+        "serviceAccount:sa-deployer@project-bintang-bastian.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/cloudscheduler.serviceAgent",
+      "members": [
+        "serviceAccount:service-<PROJECT_NUMBER>@gcp-sa-cloudscheduler.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/cloudsql.client",
+      "members": [
+        "serviceAccount:sa-backend@project-bintang-bastian.iam.gserviceaccount.com",
+        "serviceAccount:sa-jobs@project-bintang-bastian.iam.gserviceaccount.com",
+        "serviceAccount:sa-langflow@project-bintang-bastian.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/containerregistry.ServiceAgent",
+      "members": [
+        "serviceAccount:service-<PROJECT_NUMBER>@containerregistry.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/owner",
+      "members": [
+        "user:<REDACTED_EMAIL>"
+      ]
+    },
+    {
+      "role": "roles/pubsub.serviceAgent",
+      "members": [
+        "serviceAccount:service-<PROJECT_NUMBER>@gcp-sa-pubsub.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/run.admin",
+      "members": [
+        "serviceAccount:sa-deployer@project-bintang-bastian.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/run.serviceAgent",
+      "members": [
+        "serviceAccount:service-<PROJECT_NUMBER>@serverless-robot-prod.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/secretmanager.secretAccessor",
+      "members": [
+        "serviceAccount:sa-backend@project-bintang-bastian.iam.gserviceaccount.com",
+        "serviceAccount:sa-jobs@project-bintang-bastian.iam.gserviceaccount.com",
+        "serviceAccount:sa-langflow@project-bintang-bastian.iam.gserviceaccount.com"
+      ]
+    }
+  ],
+  "cloud_run_revisions_recent": [
+    {
+      "name": "learnfl0w-langflow-00015-zjq",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-22T14:56:51.005940Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00013-jsn",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-22T14:55:16.307310Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-backend-00014-8qf",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-22T14:55:00.659191Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00012-ds2",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-14T19:06:35.256169Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-langflow-00014-lrc",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-14T19:05:34.437652Z",
+      "ready": "False"
+    },
+    {
+      "name": "learnfl0w-backend-00013-hkj",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-14T19:05:18.459285Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00011-pbm",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-14T19:02:48.260449Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-langflow-00013-fsz",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-14T19:01:43.978918Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-backend-00012-x7h",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-14T19:01:27.827852Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00010-mzl",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-10T21:12:09.020614Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-backend-00011-jb2",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-10T21:11:50.631439Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00009-fdg",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-10T21:04:21.426168Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-backend-00010-v5l",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-10T21:04:03.511599Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-langflow-00012-s9r",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-10T21:00:54.535916Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-langflow-00011-msq",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-10T20:57:27.401975Z",
+      "ready": "False"
+    },
+    {
+      "name": "learnfl0w-langflow-00010-62l",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-10T20:53:47.204859Z",
+      "ready": "False"
+    },
+    {
+      "name": "learnfl0w-langflow-00009-wfj",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-10T20:17:02.647804Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00008-zlm",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-08T12:46:58.387654Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-backend-00009-sdl",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-08T12:46:38.735333Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-langflow-00008-djb",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-08T12:43:54.831869Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00007-ccz",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-08T11:21:03.381050Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-backend-00008-t9h",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-08T11:20:46.178334Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-langflow-00007-gzm",
+      "service": "learnfl0w-langflow",
+      "created": "2026-12-08T11:17:32.347136Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-frontend-00006-5sq",
+      "service": "learnfl0w-frontend",
+      "created": "2026-12-08T10:56:01.103253Z",
+      "ready": "True"
+    },
+    {
+      "name": "learnfl0w-backend-00007-z8t",
+      "service": "learnfl0w-backend",
+      "created": "2026-12-08T10:55:42.081541Z",
+      "ready": "True"
+    }
+  ],
+  "artifact_registry_repos": [
+    "projects/project-bintang-bastian/locations/asia-southeast2/repositories/learnfl0w"
+  ],
+  "artifact_registry_images_sample": [
+    {
+      "package": "backend",
+      "version": "sha256:0e52bcb65f8a",
+      "tags": [],
+      "size_bytes": "1472",
+      "update_time": "2026-12-08T11:17:04.860463Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:1046343f12f2",
+      "tags": [
+        "58662dee573c02c5009ef1fa9ca4b1b6fda9872e"
+      ],
+      "size_bytes": "None",
+      "update_time": "2026-12-07T20:37:32.101871Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:256e77a24def",
+      "tags": [],
+      "size_bytes": "120000203",
+      "update_time": "2026-12-08T12:43:24.507855Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:2631df3d9234",
+      "tags": [
+        "155caa73b63bc6ede28c41fc75905863c6db6639"
+      ],
+      "size_bytes": "None",
+      "update_time": "2026-12-08T02:18:00.626175Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:2921b808cc85",
+      "tags": [],
+      "size_bytes": "1471",
+      "update_time": "2026-12-08T02:17:59.244031Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:3b7a9ee62419",
+      "tags": [
+        "bfdb3b8a85fc7b7b97ae1e2525ad727f3adbfbc5"
+      ],
+      "size_bytes": "None",
+      "update_time": "2026-12-08T11:17:05.406367Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:45595f36f981",
+      "tags": [
+        "ce8c465ae60e8720a2edf1b087c03bc4733a860a"
+      ],
+      "size_bytes": "None",
+      "update_time": "2026-12-08T10:52:07.295215Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:4b8c716326a3",
+      "tags": [],
+      "size_bytes": "1472",
+      "update_time": "2026-12-10T21:00:27.058367Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:4c657347c516",
+      "tags": [],
+      "size_bytes": "119999646",
+      "update_time": "2026-12-08T10:52:06.169039Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:4d6f0f53e7fb",
+      "tags": [
+        "f094ad3680c84985a3901b883e7dd6d7258d71fd"
+      ],
+      "size_bytes": "None",
+      "update_time": "2026-12-08T12:43:25.039135Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:50c02d643fd1",
+      "tags": [],
+      "size_bytes": "1471",
+      "update_time": "2026-12-08T09:52:23.401071Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:5fbae245143c",
+      "tags": [],
+      "size_bytes": "81643415",
+      "update_time": "2026-12-10T21:10:53.562751Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:73dcd196e08e",
+      "tags": [
+        "53ebf7cc538d7ce207585f1f17d33a055c19a698"
+      ],
+      "size_bytes": "None",
+      "update_time": "2026-12-10T21:10:54.199455Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:748908827152",
+      "tags": [],
+      "size_bytes": "81643842",
+      "update_time": "2026-12-10T21:00:27.055679Z"
+    },
+    {
+      "package": "backend",
+      "version": "sha256:7bf7e8ee2b7c",
+      "tags": [],
+      "size_bytes": "1472",
+      "update_time": "2026-12-08T12:43:24.518927Z"
+    }
+  ],
+  "enabled_apis_check": [
+    "logging.googleapis.com",
+    "monitoring.googleapis.com"
+  ],
+  "monitoring_uptime_checks": 0,
+  "monitoring_alert_policies": 0
+}

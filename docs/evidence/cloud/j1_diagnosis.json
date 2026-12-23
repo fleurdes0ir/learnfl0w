@@ -1,0 +1,468 @@
+{
+  "services": {
+    "backend": {
+      "name": "learnfl0w-backend",
+      "ingress": "all",
+      "url": "https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app",
+      "latest_ready_revision": "learnfl0w-backend-00014-8qf",
+      "conditions": [
+        {
+          "type": "Ready",
+          "status": "True",
+          "message": ""
+        },
+        {
+          "type": "ConfigurationsReady",
+          "status": "True",
+          "message": ""
+        },
+        {
+          "type": "RoutesReady",
+          "status": "True",
+          "message": ""
+        }
+      ],
+      "service_account": "sa-backend@project-bintang-bastian.iam.gserviceaccount.com",
+      "timeout_seconds": 300,
+      "concurrency": 20,
+      "min_scale": null,
+      "max_scale": "3",
+      "vpc_connector": null,
+      "vpc_egress": null,
+      "network_interfaces": null,
+      "cloudsql_instances": "project-bintang-bastian:asia-southeast2:learnfl0w-db",
+      "image": "asia-southeast2-docker.pkg.dev/project-bintang-bastian/learnfl0w/backend:53ebf7cc538d7ce207585f1f17d33a055c19a698",
+      "ports": [
+        {
+          "containerPort": 8080,
+          "name": "http1"
+        }
+      ],
+      "resources": {
+        "limits": {
+          "cpu": "1000m",
+          "memory": "1Gi"
+        }
+      },
+      "startup_probe": {
+        "failureThreshold": 1,
+        "periodSeconds": 240,
+        "tcpSocket": {
+          "port": 8080
+        },
+        "timeoutSeconds": 240
+      },
+      "env": [
+        {
+          "name": "APP_ENV",
+          "value": "cloud"
+        },
+        {
+          "name": "CORS_ORIGINS",
+          "value": "https://learnfl0w-frontend-<PROJECT_NUMBER>.asia-southeast2.run.app"
+        },
+        {
+          "name": "LANGFLOW_BASE_URL",
+          "value": "https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app"
+        },
+        {
+          "name": "LANGFLOW_USE_ID_TOKEN",
+          "value": "true"
+        },
+        {
+          "name": "VERTEX_PROJECT",
+          "value": "project-bintang-bastian"
+        },
+        {
+          "name": "VERTEX_LOCATION",
+          "value": "asia-southeast2"
+        },
+        {
+          "name": "EMBEDDING_PROVIDER",
+          "value": "vertex"
+        },
+        {
+          "name": "LLM_PROVIDER",
+          "value": "vertex"
+        },
+        {
+          "name": "LLM_FALLBACK_PROVIDER",
+          "value": "vertex"
+        },
+        {
+          "name": "DATABASE_URL",
+          "source": "secret:database-url"
+        },
+        {
+          "name": "JWT_SECRET",
+          "source": "secret:jwt-secret"
+        },
+        {
+          "name": "LANGFLOW_API_KEY",
+          "source": "secret:langflow-api-key"
+        },
+        {
+          "name": "INTERNAL_TOOL_TOKEN",
+          "source": "secret:internal-tool-token"
+        },
+        {
+          "name": "ADMIN_EMAILS",
+          "source": "secret:admin-emails"
+        }
+      ]
+    },
+    "langflow": {
+      "name": "learnfl0w-langflow",
+      "ingress": "internal",
+      "url": "https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app",
+      "latest_ready_revision": "learnfl0w-langflow-00015-zjq",
+      "conditions": [
+        {
+          "type": "Ready",
+          "status": "True",
+          "message": ""
+        },
+        {
+          "type": "ConfigurationsReady",
+          "status": "True",
+          "message": ""
+        },
+        {
+          "type": "RoutesReady",
+          "status": "True",
+          "message": ""
+        }
+      ],
+      "service_account": "sa-langflow@project-bintang-bastian.iam.gserviceaccount.com",
+      "timeout_seconds": 300,
+      "concurrency": 10,
+      "min_scale": null,
+      "max_scale": "2",
+      "vpc_connector": null,
+      "vpc_egress": null,
+      "network_interfaces": null,
+      "cloudsql_instances": "project-bintang-bastian:asia-southeast2:learnfl0w-db",
+      "image": "asia-southeast2-docker.pkg.dev/project-bintang-bastian/learnfl0w/langflow:53ebf7cc538d7ce207585f1f17d33a055c19a698",
+      "ports": [
+        {
+          "containerPort": 7860,
+          "name": "http1"
+        }
+      ],
+      "resources": {
+        "limits": {
+          "cpu": "2",
+          "memory": "2Gi"
+        }
+      },
+      "startup_probe": {
+        "failureThreshold": 30,
+        "httpGet": {
+          "path": "/health_check",
+          "port": 7860
+        },
+        "periodSeconds": 10,
+        "timeoutSeconds": 1
+      },
+      "env": [
+        {
+          "name": "LANGFLOW_AUTO_LOGIN",
+          "value": "false"
+        },
+        {
+          "name": "LANGFLOW_PORT",
+          "value": "7860"
+        },
+        {
+          "name": "LANGFLOW_DATABASE_URL",
+          "source": "secret:langflow-database-url"
+        },
+        {
+          "name": "LANGFLOW_SECRET_KEY",
+          "source": "secret:langflow-secret-key"
+        },
+        {
+          "name": "LANGFLOW_SUPERUSER",
+          "source": "secret:langflow-superuser"
+        },
+        {
+          "name": "LANGFLOW_SUPERUSER_PASSWORD",
+          "source": "secret:langflow-superuser-password"
+        },
+        {
+          "name": "INTERNAL_TOOL_TOKEN",
+          "source": "secret:internal-tool-token"
+        },
+        {
+          "name": "VERTEX_PROJECT",
+          "value": "project-bintang-bastian"
+        },
+        {
+          "name": "VERTEX_LOCATION",
+          "value": "asia-southeast2"
+        }
+      ]
+    },
+    "frontend": {
+      "name": "learnfl0w-frontend",
+      "ingress": "all",
+      "url": "https://learnfl0w-frontend-tlfx7pkp6a-et.a.run.app",
+      "latest_ready_revision": "learnfl0w-frontend-00013-jsn",
+      "conditions": [
+        {
+          "type": "Ready",
+          "status": "True",
+          "message": ""
+        },
+        {
+          "type": "ConfigurationsReady",
+          "status": "True",
+          "message": ""
+        },
+        {
+          "type": "RoutesReady",
+          "status": "True",
+          "message": ""
+        }
+      ],
+      "service_account": "sa-frontend@project-bintang-bastian.iam.gserviceaccount.com",
+      "timeout_seconds": 300,
+      "concurrency": 80,
+      "min_scale": null,
+      "max_scale": "3",
+      "vpc_connector": null,
+      "vpc_egress": null,
+      "network_interfaces": null,
+      "cloudsql_instances": null,
+      "image": "asia-southeast2-docker.pkg.dev/project-bintang-bastian/learnfl0w/frontend:53ebf7cc538d7ce207585f1f17d33a055c19a698",
+      "ports": [
+        {
+          "containerPort": 8080,
+          "name": "http1"
+        }
+      ],
+      "resources": {
+        "limits": {
+          "cpu": "1000m",
+          "memory": "512Mi"
+        }
+      },
+      "startup_probe": {
+        "failureThreshold": 1,
+        "periodSeconds": 240,
+        "tcpSocket": {
+          "port": 8080
+        },
+        "timeoutSeconds": 240
+      },
+      "env": []
+    }
+  },
+  "langflow_iam_policy": {
+    "bindings": [
+      {
+        "members": [
+          "serviceAccount:sa-backend@project-bintang-bastian.iam.gserviceaccount.com"
+        ],
+        "role": "roles/run.invoker"
+      }
+    ],
+    "etag": "BwZiTgR6_vA=",
+    "version": 1
+  },
+  "backend_iam_policy": {
+    "bindings": [
+      {
+        "members": [
+          "allUsers"
+        ],
+        "role": "roles/run.invoker"
+      }
+    ],
+    "etag": "BwZiTgZXHxo=",
+    "version": 1
+  },
+  "logs_warnings_errors": [
+    {
+      "timestamp": "2026-12-14T19:06:31.798496Z",
+      "service": "learnfl0w-langflow",
+      "revision": "",
+      "severity": "ERROR",
+      "message": ""
+    },
+    {
+      "timestamp": "2026-12-14T19:06:31.717013Z",
+      "service": "learnfl0w-langflow",
+      "revision": "learnfl0w-langflow-00014-lrc",
+      "severity": "ERROR",
+      "message": ""
+    },
+    {
+      "timestamp": "2026-12-14T19:06:31.436543290Z",
+      "service": "learnfl0w-langflow",
+      "revision": "learnfl0w-langflow-00014-lrc",
+      "severity": "WARNING",
+      "message": "Container called exit(1)."
+    },
+    {
+      "timestamp": "2026-12-14T19:06:26.176028Z",
+      "service": "learnfl0w-langflow",
+      "revision": "learnfl0w-langflow-00014-lrc",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T19:02:44.892994Z",
+      "service": "learnfl0w-langflow",
+      "revision": "",
+      "severity": "ERROR",
+      "message": ""
+    },
+    {
+      "timestamp": "2026-12-14T19:02:44.827321Z",
+      "service": "learnfl0w-langflow",
+      "revision": "learnfl0w-langflow-00013-fsz",
+      "severity": "ERROR",
+      "message": ""
+    },
+    {
+      "timestamp": "2026-12-14T19:02:44.411808098Z",
+      "service": "learnfl0w-langflow",
+      "revision": "learnfl0w-langflow-00013-fsz",
+      "severity": "WARNING",
+      "message": "Container called exit(1)."
+    },
+    {
+      "timestamp": "2026-12-14T19:02:40.701338Z",
+      "service": "learnfl0w-langflow",
+      "revision": "learnfl0w-langflow-00013-fsz",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T19:02:06.079277Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00012-x7h",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T19:02:05.318342Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00012-x7h",
+      "severity": "ERROR",
+      "message": "{'latency': '0.757330861s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.186.167.85', 'requestMethod': 'GET', 'requestSize': '383', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.78.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/moni"
+    },
+    {
+      "timestamp": "2026-12-14T19:01:17.339315Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T19:01:17.240832Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "{'latency': '0.098288038s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.240.124.58', 'requestMethod': 'GET', 'requestSize': '383', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.75.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/moni"
+    },
+    {
+      "timestamp": "2026-12-14T19:01:13.756047Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T19:01:13.610925Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "{'latency': '0.141612148s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.233.165.146', 'requestMethod': 'GET', 'requestSize': '396', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.73.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/mon"
+    },
+    {
+      "timestamp": "2026-12-14T18:59:39.433893Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T18:59:39.328547Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "{'latency': '0.105524470s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.198.194.122', 'requestMethod': 'GET', 'requestSize': '395', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.72.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/mon"
+    },
+    {
+      "timestamp": "2026-12-14T18:59:22.968905Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T18:59:22.859560Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "{'latency': '0.109374170s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.236.207.68', 'requestMethod': 'GET', 'requestSize': '395', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.73.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/moni"
+    },
+    {
+      "timestamp": "2026-12-14T18:59:04.914052Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T18:59:04.773719Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "{'latency': '0.136051262s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.205.234.10', 'requestMethod': 'GET', 'requestSize': '396', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.78.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/moni"
+    },
+    {
+      "timestamp": "2026-12-14T18:55:46.957559Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T18:55:46.865572Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "{'latency': '0.091714474s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.192.92.84', 'requestMethod': 'GET', 'requestSize': '396', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.78.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/monit"
+    },
+    {
+      "timestamp": "2026-12-14T18:55:14.031068Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    },
+    {
+      "timestamp": "2026-12-14T18:55:13.932737Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "{'latency': '0.098379397s', 'protocol': 'HTTP/1.1', 'remoteIp': '35.197.32.224', 'requestMethod': 'GET', 'requestSize': '383', 'requestUrl': 'https://learnfl0w-backend-tlfx7pkp6a-et.a.run.app/health', 'responseSize': '168', 'serverIp': '34.143.79.2', 'status': 503, 'userAgent': 'GoogleStackdriverMonitoring-UptimeChecks(https://cloud.google.com/moni"
+    },
+    {
+      "timestamp": "2026-12-14T18:54:40.118511Z",
+      "service": "learnfl0w-backend",
+      "revision": "learnfl0w-backend-00011-jb2",
+      "severity": "ERROR",
+      "message": "Cloud SQL connection failed. Please see https://cloud.google.com/sql/docs/mysql/connect-run, https://cloud.google.com/sql/docs/postgres/connect-run, or https://cloud.google.com/sql/docs/sqlserver/connect-run for additional details: fetch ephemeral cert failed: refresh error: create ephemeral cert failed (connection name = \"project-bintang-bastian:a"
+    }
+  ],
+  "backend_langflow_404_proof": {
+    "timestamp": "2026-12-22T14:59:45.782566Z",
+    "service": "learnfl0w-backend",
+    "textPayload": "Langflow health check failed: Client error '404 Not Found' for url 'https://learnfl0w-langflow-tlfx7pkp6a-et.a.run.app/health_check'",
+    "root_cause": "learnfl0w-langflow has ingress=internal while learnfl0w-backend has no VPC connector or Direct VPC egress; Cloud Run GFE rejects non-VPC traffic with HTTP 404 even though sa-backend holds roles/run.invoker."
+  }
+}
