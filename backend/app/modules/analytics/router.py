@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import CurrentUser, RequireAdmin
 from app.db.session import get_session
-from app.schemas.analytics import (
+from app.modules.analytics.schemas import (
     EventInput,
     FeedbackInput,
     FeedbackResponse,
@@ -17,7 +17,7 @@ from app.schemas.analytics import (
     OpsReport,
     TrendReport,
 )
-from app.services.analytics import AnalyticsService, trends_to_csv
+from app.modules.analytics.service import AnalyticsService, trends_to_csv
 
 router = APIRouter(tags=["Analytics & Feedback"])
 
