@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import CurrentUser
 from app.db.session import get_session
-from app.schemas.profile import (
+from app.modules.profile.schemas import (
     CourseResponse,
     ProfileInput,
     ProfileResponse,
@@ -15,7 +15,7 @@ from app.schemas.profile import (
     TranscriptEntryResponse,
     TranscriptImportResult,
 )
-from app.services.profile import ProfileService
+from app.modules.profile.service import ProfileService
 
 router = APIRouter(tags=["Profile"])
 

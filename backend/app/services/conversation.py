@@ -19,8 +19,8 @@ from app.ai.guardrails import check_daily_sessions, detect_prompt_injection, fil
 from app.ai.langflow.client import FlowOutputError, LangflowUnavailableError, extract_json
 from app.core.config import get_settings
 from app.models.conversation import Conversation, Message
-from app.models.profile import StudentProfile
 from app.modules.catalog.models import CareerPath
+from app.modules.profile.models import StudentProfile
 from app.schemas.conversation import SlotExtractorOutput
 from app.services.ai import AiService
 from app.services.roadmap import RoadmapService

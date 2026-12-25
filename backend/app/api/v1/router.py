@@ -9,10 +9,10 @@ from fastapi import APIRouter
 ROUTER_MODULES: tuple[str, ...] = (
     "app.api.v1.auth",
     "app.api.v1.conversations",
-    "app.api.v1.profile",
     "app.api.v1.roadmaps",
     "app.modules.analytics.router",
     "app.modules.catalog.router",
+    "app.modules.profile.router",
 )
 
 api_v1 = APIRouter(prefix="/api/v1")
