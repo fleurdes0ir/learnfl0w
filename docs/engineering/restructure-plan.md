@@ -1,6 +1,6 @@
 # Repository Restructure Plan
 
-> **Status:** Active | **Owner:** LearnFl0w | **Created:** 2026-12-25
+> **Status:** Done | **Owner:** LearnFl0w | **Created:** 2026-12-25
 > **Decision record:** [ADR-0013](../adr/0013-praktik-monorepo-dan-modul-domain.md)
 > **Audience:** every human and AI coding agent working in this repository.
 
@@ -183,7 +183,7 @@ langflow/flows/*.json linguist-generated=true
 **T1.3 Enable `CODEOWNERS`.** Replace placeholders with real GitHub usernames. Both owners own `docs/api/` (later `contracts/`) and `.github/`.
 - [ ] GitHub shows code owners on a test PR.
 
-**T1.4 Split the evidence log.** Move each section of `docs/evidence/TEST_RESULTS.md` into `docs/evidence/runs/YYYY-MM-DD-<topic>.md`. Keep `TEST_RESULTS.md` as a short index of links (rule R6).
+**T1.4 Split the evidence log.** *(Deferred until `chore/test-evidence` merges into `dev`.)* Move each section of `docs/evidence/TEST_RESULTS.md` into `docs/evidence/runs/YYYY-MM-DD-<topic>.md`. Keep `TEST_RESULTS.md` as a short index of links (rule R6).
 - [ ] No content lost (word count before and after differs only by headings and links).
 
 **T1.5 Root cleanup.** Move untracked working files (`INSTRUKSI_*.md`, `PROJECT_SUMMARY.md`, `checklist-screenshot-uas.md`) to `docs/evidence/raw/` or delete them. Never commit the billing CSVs: they contain account data. Add `*.csv` at root and `INSTRUKSI_*.md` to `.gitignore` if they keep appearing.
@@ -236,7 +236,7 @@ For each module:
 - [ ] `make check` green. Coverage not lower than before.
 - [ ] `alembic revision --autogenerate` still empty.
 
-**T3.8 Split the conversation service.** Separate PR, after T3.7. Split `modules/conversations/service.py` (366 lines) by concern, for example session lifecycle vs dialog turn handling. Behavior unchanged, tests unchanged except imports.
+**T3.8 Split the conversation service.** *(Deferred — keep single file until it grows or causes conflicts.)* Separate PR, after T3.7. Split `modules/conversations/service.py` (366 lines) by concern, for example session lifecycle vs dialog turn handling. Behavior unchanged, tests unchanged except imports.
 - [ ] No file in `modules/conversations/` above 250 lines.
 
 **T3.9 Remove shims and old layer folders.** Delete `app/models/`, `app/services/`, `app/schemas/`, and the domain files in `api/v1/`. Update the repo map in `backend/AGENTS.md` and root `AGENTS.md`.

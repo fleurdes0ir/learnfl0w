@@ -53,12 +53,12 @@ Backend only: `cd backend && pytest -q`, `ruff check .`. Frontend only: `cd fron
 
 ## Repo map
 
-- `backend/app/api/v1/` HTTP routes (thin). `services/` business logic. `models/` SQLAlchemy. `schemas/` Pydantic.
+- `backend/app/modules/<domain>/` domain modules (`router.py`, `service.py`, `models.py`, `schemas.py`). `app/api/v1/router.py` aggregates module routers.
 - `backend/app/auth/` password hashing, JWT, RBAC dependencies.
 - `backend/app/ai/` `dialog/` (deterministic dialog manager), `langflow/` (client + circuit breaker), `guardrails/`, `tools/`, `embeddings/`, `schemas/`. Backend code never calls an LLM directly.
 - `langflow/` Dockerfile, exported flows (`flows/`), manifest, validation scripts.
 - `frontend/src/app/` routes. `features/<name>/` feature code. `components/` shared UI. `lib/` API client, utils.
-- `data/seed/` catalog seed files. `infra/` deploy config. `docs/` documentation.
+- `contracts/` OpenAPI & JSON schemas. `data/seed/` catalog seed files. `infra/` deploy config. `docs/` documentation.
 
 ## Workflow
 
