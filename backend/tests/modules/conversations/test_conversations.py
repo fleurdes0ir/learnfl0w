@@ -8,11 +8,11 @@ import pytest
 from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
 
-from app.api.v1.conversations import create_session
 from app.main import app
-from app.models.conversation import Conversation
-from app.schemas.conversation import ConversationCreate
-from app.services.conversation import ConversationService, _rank_paths
+from app.modules.conversations.models import Conversation
+from app.modules.conversations.router import create_session
+from app.modules.conversations.schemas import ConversationCreate
+from app.modules.conversations.service import ConversationService, _rank_paths
 
 
 @pytest.fixture

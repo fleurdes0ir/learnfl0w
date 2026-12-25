@@ -11,7 +11,7 @@ from app.ai.langflow.client import (
     RunResult,
     StreamMeta,
 )
-from app.models.ai import AiRun
+from app.ai.models import AiRun
 
 
 class AiService:

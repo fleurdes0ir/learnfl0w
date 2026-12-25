@@ -10,6 +10,7 @@ from httpx import ASGITransport, AsyncClient
 
 from app.ai.guardrails.roadmap import validate_roadmap
 from app.ai.langflow.client import LangflowUnavailableError, RunResult
+from app.ai.models import AiRun
 from app.ai.schemas.roadmap import (
     RoadmapAssumptions,
     RoadmapContent,
@@ -18,7 +19,6 @@ from app.ai.schemas.roadmap import (
     RoadmapStage,
 )
 from app.main import app
-from app.models.ai import AiRun
 from app.modules.roadmaps.service import RoadmapService, build_template_roadmap
 
 

@@ -28,8 +28,16 @@ def _import_submodules(package: ModuleType, suffix: str | None = None) -> list[s
 
 
 def load_all_models() -> list[str]:
-    """Import legacy app.models.* and domain app.modules.*.models modules."""
+    """Import shared app.ai.models, legacy app.models.*, and app.modules.*.models."""
     loaded: list[str] = []
+    try:
+        importlib.import_module("app.ai.models")
+    except ModuleNotFoundError as exc:
+        if exc.name != "app.ai.models":
+            raise
+    else:
+        loaded.append("app.ai.models")
+
     try:
         legacy_pkg = importlib.import_module("app.models")
     except ModuleNotFoundError as exc:

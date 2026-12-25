@@ -17,13 +17,13 @@ from sqlalchemy.orm import selectinload
 from app.ai.dialog.state import Action, ActionKind, Intent, Stage, missing_slots, next_step
 from app.ai.guardrails import check_daily_sessions, detect_prompt_injection, filter_urls
 from app.ai.langflow.client import FlowOutputError, LangflowUnavailableError, extract_json
+from app.ai.service import AiService
 from app.core.config import get_settings
-from app.models.conversation import Conversation, Message
 from app.modules.catalog.models import CareerPath
+from app.modules.conversations.models import Conversation, Message
+from app.modules.conversations.schemas import SlotExtractorOutput
 from app.modules.profile.models import StudentProfile
 from app.modules.roadmaps.service import RoadmapService
-from app.schemas.conversation import SlotExtractorOutput
-from app.services.ai import AiService
 
 if TYPE_CHECKING:
     from app.ai.langflow.client import LangflowClient
