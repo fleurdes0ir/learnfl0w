@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.sh text eol=lf
+frontend/src/lib/api/schema.d.ts linguist-generated=true -diff
+frontend/package-lock.json linguist-generated=true -diff
+langflow/flows/*.json linguist-generated=true
