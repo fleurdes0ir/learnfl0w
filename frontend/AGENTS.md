@@ -10,7 +10,7 @@ Applies to everything under `frontend/`. Root `AGENTS.md` rules also apply.
 - Streaming chat uses `fetch` + `ReadableStream` (needs the `Authorization` header, so not `EventSource`). Parse events exactly as the OpenAPI spec defines.
 - Roadmap rendering uses `@xyflow/react`. Node types: `stage`, `course`, `material`, `certification`. Layout must be computed from the roadmap JSON (stages left to right); no hardcoded positions.
 - Store the access token in memory only; refresh through the refresh endpoint. Never store tokens in `localStorage`.
-- UI language: Indonesian. Keep strings in one place (`src/lib/i18n/id.ts`) for easy editing.
+- UI language: Indonesian. Keep feature strings in `src/features/<feature>/i18n.id.ts` and shared strings in `src/lib/i18n/common.id.ts`, merged in `src/lib/i18n/id.ts`.
 - Accessibility: keyboard navigation, visible focus, sufficient contrast, labels on every control. Mobile width from 360 px.
 - Always show a clear label that AI-generated content is AI-generated.
 
