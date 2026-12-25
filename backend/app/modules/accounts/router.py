@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import CurrentUser
 from app.db.session import get_session
-from app.schemas.auth import (
+from app.modules.accounts.schemas import (
     LoginRequest,
     RefreshRequest,
     RefreshResponse,
@@ -15,7 +15,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserResponse,
 )
-from app.services.auth import AuthService, TooManyAttemptsError
+from app.modules.accounts.service import AuthService, TooManyAttemptsError
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 

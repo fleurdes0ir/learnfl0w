@@ -17,7 +17,7 @@ from app.auth.utils import (
 )
 from app.core.config import Settings
 from app.main import create_app
-from app.services.auth import (
+from app.modules.accounts.service import (
     _FAILED_LOGINS,
     AuthService,
     TooManyAttemptsError,

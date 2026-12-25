@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.models.ai import AiRun
 from app.models.roadmap import Roadmap
-from app.models.user import User
+from app.modules.accounts.models import User
 from app.modules.analytics.models import AnalyticsEvent, Feedback, LinkReport
 from app.modules.analytics.schemas import (
     EventInput,
