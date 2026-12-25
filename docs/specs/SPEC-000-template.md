@@ -24,7 +24,7 @@ Mengapa fitur ini ada dan nilai bagi pengguna, dalam 2 sampai 4 kalimat.
 
 ## 4. Kontrak
 
-- Endpoint: lihat `docs/api/openapi.yaml` (sebutkan operationId)
+- Endpoint: lihat `contracts/openapi.yaml` (sebutkan operationId)
 - Perubahan skema DB: ...
 - Perubahan UI: ...
 

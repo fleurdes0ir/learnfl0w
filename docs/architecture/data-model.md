@@ -139,7 +139,7 @@ State percakapan (tahap, slot, pesan) disimpan di sini oleh FastAPI. Flow Langfl
 | roadmaps.id, conversation_id, user_id | uuid | |
 | roadmaps.career_path_id | uuid FK | |
 | roadmaps.version | int | Naik setiap regenerasi |
-| roadmaps.content | jsonb | Sesuai `docs/api/roadmap.schema.json` |
+| roadmaps.content | jsonb | Sesuai `contracts/roadmap.schema.json` |
 | roadmaps.source | text | `ai` atau `template` |
 | roadmap_progress.roadmap_id, node_id | uuid, text | PK gabungan |
 | roadmap_progress.completed_at | timestamptz | |

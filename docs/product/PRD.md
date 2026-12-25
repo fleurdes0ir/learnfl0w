@@ -587,7 +587,7 @@ Keduanya mengembalikan **ID entitas** dan kolom tampilan. Pencarian mata kuliah 
 
 ### 8.7 Structured Output (Roadmap JSON)
 
-Keluaran `roadmap-builder` mengikuti `docs/api/roadmap.schema.json`. Pada flow, komponen keluaran terstruktur dipakai; di FastAPI, hasil diparse dan divalidasi dengan Pydantic. Perbaikan otomatis dilakukan dengan memanggil ulang flow (maksimal 2 kali) membawa daftar kesalahan validasi.
+Keluaran `roadmap-builder` mengikuti `contracts/roadmap.schema.json`. Pada flow, komponen keluaran terstruktur dipakai; di FastAPI, hasil diparse dan divalidasi dengan Pydantic. Perbaikan otomatis dilakukan dengan memanggil ulang flow (maksimal 2 kali) membawa daftar kesalahan validasi.
 
 ```json
 {

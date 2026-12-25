@@ -8,7 +8,7 @@
 |---|---|
 | **Versi** | v1.0 |
 | **Stack** | Next.js · FastAPI · Langflow · PostgreSQL + pgvector · GCP |
-| **Dokumen utama** | [PRD](docs/product/PRD.md) · [Arsitektur](docs/architecture/overview.md) · [Spec](docs/specs/README.md) · [OpenAPI](docs/api/openapi.yaml) |
+| **Dokumen utama** | [PRD](docs/product/PRD.md) · [Arsitektur](docs/architecture/overview.md) · [Spec](docs/specs/README.md) · [OpenAPI](contracts/openapi.yaml) |
 
 ## Ringkasan
 

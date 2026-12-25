@@ -57,7 +57,7 @@ Scope yang dianjurkan: `auth`, `profile`, `chat`, `roadmap`, `catalog`, `admin`,
 - [ ] Cabang berawalan `feat/`, `fix/`, atau `chore/`, dan target PR benar
 - [ ] `make check` hijau
 - [ ] Test ditambahkan atau diperbarui
-- [ ] Kontrak API (`docs/api/openapi.yaml`) diperbarui bila endpoint berubah
+- [ ] Kontrak API (`contracts/openapi.yaml`) diperbarui bila endpoint berubah
 - [ ] Flow Langflow diekspor ke `langflow/flows/` dan evaluasi AI dijalankan bila flow berubah
 - [ ] Dokumen terkait (spec, ADR, arsitektur) diperbarui
 - [ ] Tidak ada rahasia, data pribadi, atau URL katalog hardcoded

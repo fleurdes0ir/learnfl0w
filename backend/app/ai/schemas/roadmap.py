@@ -1,4 +1,4 @@
-"""Strict Pydantic models matching docs/api/roadmap.schema.json (SPEC-006)."""
+"""Strict Pydantic models matching contracts/roadmap.schema.json (SPEC-006)."""
 
 from typing import Annotated, Literal
 

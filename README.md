@@ -8,7 +8,7 @@ English | [Bahasa Indonesia](README.id.md)
 |---|---|
 | **Version** | v1.0 |
 | **Stack** | Next.js · FastAPI · Langflow · PostgreSQL + pgvector · GCP |
-| **Docs** | [PRD](docs/product/PRD.md) · [Architecture](docs/architecture/overview.md) · [Specs](docs/specs/README.md) · [OpenAPI](docs/api/openapi.yaml) |
+| **Docs** | [PRD](docs/product/PRD.md) · [Architecture](docs/architecture/overview.md) · [Specs](docs/specs/README.md) · [OpenAPI](contracts/openapi.yaml) |
 
 ## Overview
 

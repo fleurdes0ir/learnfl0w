@@ -80,7 +80,7 @@ Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`, `perf`. Imperat
 |---|---|---|
 | Require pull request | Yes | Yes |
 | Required approvals | 1 | 1 |
-| Required status checks | `ci`, `branch-policy` | `ci`, `branch-policy` |
+| Required status checks | `ci-ok`, `branch-policy` | `ci-ok`, `branch-policy` |
 | Allowed merge methods | Squash | Merge commit |
 | Force pushes / deletions | Blocked | Blocked |
 | Require branches up to date | Yes | Yes |
@@ -96,6 +96,10 @@ Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`, `perf`. Imperat
 ## Code Freeze
 
 Code freeze on **2026-12-04** (Gate G3). After that, only critical fixes with a described risk and a rollback plan, via `fix/` into `main`.
+
+## Generated Files
+
+Never hand-merge generated files (`frontend/src/lib/api/schema.d.ts`, `frontend/package-lock.json`, or other lockfiles). On a merge conflict, accept either side, regenerate (`npm run gen:api` or `npm install`), and commit the regenerated output.
 
 ## AI-Assisted Changes
 

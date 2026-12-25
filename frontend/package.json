@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "format": "prettier --write src",
-    "gen:api": "openapi-typescript ../docs/api/openapi.yaml -o src/lib/api/schema.d.ts"
+    "gen:api": "openapi-typescript ../contracts/openapi.yaml -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
     "@xyflow/react": "^12.0.0",

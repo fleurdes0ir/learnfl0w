@@ -30,14 +30,14 @@
 - ESLint (`next/core-web-vitals`, `next/typescript`) and Prettier. Zero warnings in CI.
 - Server components by default; `"use client"` only when state, effects, or browser APIs are needed.
 - Feature folders: `src/features/<feature>/{components,hooks,api,types}`.
-- API types come from `docs/api/openapi.yaml` (`npm run gen:api`). Do not duplicate them by hand.
+- API types come from `contracts/openapi.yaml` (`npm run gen:api`). Do not duplicate them by hand.
 - Naming: `PascalCase` components, `camelCase` functions and variables, `kebab-case` file names for non-components.
 - Styling: consistent design tokens; no inline magic numbers for colors or spacing.
 - Accessibility is a requirement, not a polish step: labels, focus states, keyboard support, contrast.
 
 ## API design
 
-- Contract first: change `docs/api/openapi.yaml` before code.
+- Contract first: change `contracts/openapi.yaml` before code.
 - Plural nouns, versioned under `/api/v1`. Use `PUT` for replace, `POST` for create or actions, `DELETE` for removal.
 - Pagination with `page` and `page_size`. Errors as `application/problem+json`.
 - Never break a published field silently; add fields instead of changing meaning.

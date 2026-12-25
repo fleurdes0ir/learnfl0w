@@ -12,7 +12,8 @@ Semua dokumentasi proyek berada di folder ini, dikelompokkan per topik. File kom
 | [`architecture/`](architecture/overview.md) | Gambaran sistem, model data, desain AI, deployment | Developer |
 | [`adr/`](adr/0000-template.md) | Architecture Decision Record: alasan keputusan teknis | Developer |
 | [`specs/`](specs/README.md) | Spec per fitur dengan acceptance criteria dan tugas | Developer, AI agent |
-| [`api/`](api/openapi.yaml) | Kontrak API (OpenAPI), JSON Schema roadmap, kontrak flow Langflow, API tool internal | Backend, Frontend, AI |
+| [`../contracts/`](../contracts/README.md) | Kontrak mesin: OpenAPI publik, OpenAPI tool internal, JSON Schema roadmap | Backend, Frontend, AI |
+| [`api/`](api/langflow-flows.md) | Kontrak prosa flow Langflow | Backend, AI |
 | [`engineering/`](engineering/coding-standards.md) | Standar kode, strategi test, alur Git | Developer, AI agent |
 | [`operations/`](operations/runbook.md) | Runbook operasional | Tim deployment |
 
@@ -33,6 +34,6 @@ Semua dokumentasi proyek berada di folder ini, dikelompokkan per topik. File kom
 - **Bahasa:** `AGENTS.md` dan `docs/engineering/` dalam bahasa Inggris (dibaca oleh agent dan terkait kode). Dokumen lain dalam bahasa Indonesia.
 - **Sumber kebenaran:**
   - perilaku produk: PRD dan spec,
-  - kontrak HTTP: `api/openapi.yaml`,
+  - kontrak HTTP: `contracts/openapi.yaml`,
   - alasan keputusan: ADR.
   Bila ada konflik, perbaiki dokumen yang salah pada PR yang sama.

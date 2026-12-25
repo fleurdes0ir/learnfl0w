@@ -14,10 +14,10 @@ Read the relevant document **before** coding. Load them on demand, do not read e
 |---|---|
 | Product requirements | `docs/product/PRD.md` |
 | Feature to build | `docs/specs/SPEC-*.md` (index: `docs/specs/README.md`) |
-| HTTP contract | `docs/api/openapi.yaml`, `docs/api/roadmap.schema.json` |
+| HTTP contract | `contracts/openapi.yaml`, `contracts/roadmap.schema.json` |
 | Data model | `docs/architecture/data-model.md` |
 | AI design | `docs/architecture/ai-design.md` |
-| Langflow flow contracts | `docs/api/langflow-flows.md`, `docs/api/internal-tools.openapi.yaml`, `langflow/README.md` |
+| Langflow flow contracts | `docs/api/langflow-flows.md`, `contracts/internal-tools.openapi.yaml`, `langflow/README.md` |
 | System design, deploy | `docs/architecture/overview.md`, `docs/architecture/deployment.md` |
 | Past decisions | `docs/adr/` |
 | Backend rules (when working in `backend/`) | `backend/AGENTS.md` |
@@ -73,7 +73,7 @@ Backend only: `cd backend && pytest -q`, `ruff check .`. Frontend only: `cd fron
 ## Conventions
 
 - Python: type hints everywhere, `ruff` for lint and format, async endpoints and DB calls, no business logic in routes.
-- TypeScript: `strict`, no `any`, API types generated from `docs/api/openapi.yaml` (`npm run gen:api`).
+- TypeScript: `strict`, no `any`, API types generated from `contracts/openapi.yaml` (`npm run gen:api`).
 - Errors: return RFC 7807 problem JSON (see OpenAPI `Problem`). No bare `except`.
 - Config: read via `app/core/config.py` (`Settings`). Never read `os.environ` elsewhere.
 - Names: English for code and identifiers. Indonesian only for user-facing text and product docs.
@@ -108,7 +108,7 @@ Backend only: `cd backend && pytest -q`, `ruff check .`. Frontend only: `cd fron
 
 - Acceptance criteria in the spec are met and checked off.
 - `make check` is green; new behavior has tests.
-- `docs/api/openapi.yaml` and related docs updated when contracts change.
+- `contracts/openapi.yaml` and related docs updated when contracts change.
 - No new lint or type errors, no leftover TODO without an issue reference.
 
 ## When unsure

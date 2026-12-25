@@ -114,7 +114,7 @@ sequenceDiagram
 | Konfigurasi | Variabel environment lewat `Settings`; rahasia di Secret Manager (cloud) |
 | Keamanan | Argon2id, JWT berumur pendek, RBAC di backend, rate limit, log tanpa PII; Langflow privat |
 | Observabilitas | Log terstruktur, tabel `ai_runs`, uptime check dan alert (cloud) |
-| Kontrak | API publik `docs/api/openapi.yaml`; flow `docs/api/langflow-flows.md` |
+| Kontrak | API publik `contracts/openapi.yaml`; flow `docs/api/langflow-flows.md` |
 | Keandalan | Kontrol REL-01 sampai REL-14 pada PRD 14.6 |
 
 ## 7. Lingkungan
