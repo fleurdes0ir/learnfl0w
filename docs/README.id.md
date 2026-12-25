@@ -1,4 +1,4 @@
-[English](README.md) | Bahasa Indonesia
+[English](../README.md) | Bahasa Indonesia
 
 # IT Career Compass
 
@@ -8,7 +8,7 @@
 |---|---|
 | **Versi** | v1.0 |
 | **Stack** | Next.js · FastAPI · Langflow · PostgreSQL + pgvector · GCP |
-| **Dokumen utama** | [PRD](docs/product/PRD.md) · [Arsitektur](docs/architecture/overview.md) · [Spec](docs/specs/README.md) · [OpenAPI](contracts/openapi.yaml) |
+| **Dokumen utama** | [PRD](product/PRD.md) · [Arsitektur](architecture/overview.md) · [Spec](specs/README.md) · [OpenAPI](../contracts/openapi.yaml) |
 
 ## Ringkasan
 
@@ -43,7 +43,7 @@ flowchart LR
     LF -.fallback.-> V[Vertex AI]
 ```
 
-Detail: [docs/architecture/overview.md](docs/architecture/overview.md).
+Detail: [docs/architecture/overview.md](architecture/overview.md).
 
 ## Tech Stack
 
@@ -54,7 +54,7 @@ Detail: [docs/architecture/overview.md](docs/architecture/overview.md).
 | AI | Langflow (varian flow `router` + `vertex`) dipanggil FastAPI dengan circuit breaker & guardrails |
 | Data | PostgreSQL 16 + pgvector |
 | Cloud & IaC | GCP Cloud Run, Cloud SQL, Vertex AI, Secret Manager, Artifact Registry, Terraform |
-| CI/CD | GitHub Actions + Workload Identity Federation ([ci.yml](.github/workflows/ci.yml)) |
+| CI/CD | GitHub Actions + Workload Identity Federation ([ci.yml](../.github/workflows/ci.yml)) |
 
 ## Cara Mencoba (Lokal)
 
@@ -139,10 +139,10 @@ make smoke
 
 ## Dokumentasi & Kebijakan
 
-- **Indeks dokumentasi lengkap:** [docs/README.md](docs/README.md)
-- **Panduan kontribusi:** [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Catatan perubahan:** [CHANGELOG.md](CHANGELOG.md)
-- **Kebijakan keamanan:** [SECURITY.md](SECURITY.md)
+- **Indeks dokumentasi lengkap:** [docs/README.md](README.md)
+- **Panduan kontribusi:** [.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md)
+- **Catatan perubahan:** [CHANGELOG.md](../CHANGELOG.md)
+- **Kebijakan keamanan:** [.github/SECURITY.md](../.github/SECURITY.md)
 
 ## Tim
 
@@ -153,4 +153,4 @@ make smoke
 
 ## Lisensi
 
-[MIT](LICENSE)
+[MIT](../LICENSE)

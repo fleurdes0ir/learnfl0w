@@ -122,7 +122,7 @@ sequenceDiagram
 | Lingkungan | Platform | Cabang | Catatan |
 |---|---|---|---|
 | Local | Docker Compose | `feat/`, `fix/`, `chore/` | `make up`; Langflow UI di port 7860 untuk menyusun flow |
-| Staging lokal | Docker Compose + `docker-compose.staging.yml` | `dev` | `make staging-up`, `make smoke`; meniru cloud |
+| Staging lokal | Docker Compose + `infra/compose/docker-compose.staging.yml` | `dev` | `make staging-up`, `make smoke`; meniru cloud |
 | Cloud (GCP) | Cloud Run, Cloud SQL, Vertex AI | `main` | **Dideploy di akhir** (28 Nov sampai 3 Des) |
 
 Panduan deploy: [deployment.md](deployment.md). Alur cabang: [git-workflow.md](../engineering/git-workflow.md).

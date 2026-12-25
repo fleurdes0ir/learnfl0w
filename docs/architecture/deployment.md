@@ -134,7 +134,7 @@ Ada ketergantungan melingkar (backend butuh API key Langflow; frontend butuh URL
 2. Buka UI Langflow lewat proxy: `gcloud run services proxy learnfl0w-langflow --region $REGION`, login superuser, buat **API key**, simpan ke secret `langflow-api-key`. Pastikan flow termuat (8 flow: 4 x 2 varian). Bila tidak, jalankan `langflow/scripts/import_flows.py` terhadap alamat proxy.
 3. Deploy backend; catat URL; isi variabel `BACKEND_URL`.
 4. Deploy frontend; catat URL; isi `FRONTEND_URL`; deploy ulang backend agar CORS memuat URL frontend.
-5. `bash scripts/smoke.sh` dengan `BACKEND_URL` dan `FRONTEND_URL` cloud (`SKIP_LANGFLOW=1`), lalu satu sesi konsultasi lewat UI.
+5. `bash infra/scripts/smoke.sh` dengan `BACKEND_URL` dan `FRONTEND_URL` cloud (`SKIP_LANGFLOW=1`), lalu satu sesi konsultasi lewat UI.
 
 ## 9. Konektivitas ke 9router (Tailscale Sidecar pada Langflow)
 

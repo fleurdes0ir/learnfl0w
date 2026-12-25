@@ -1,4 +1,4 @@
-English | [Bahasa Indonesia](README.id.md)
+English | [Bahasa Indonesia](docs/README.id.md)
 
 # IT Career Compass
 
@@ -140,9 +140,9 @@ make smoke
 ## Documentation & Policies
 
 - **Full documentation index:** [docs/README.md](docs/README.md)
-- **Contributing guide:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contributing guide:** [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
-- **Security policy:** [SECURITY.md](SECURITY.md)
+- **Security policy:** [.github/SECURITY.md](.github/SECURITY.md)
 
 ## Team
 

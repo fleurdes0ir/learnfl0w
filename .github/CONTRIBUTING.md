@@ -35,7 +35,7 @@ Perubahan dokumentasi memakai `chore/docs-<topik>` dengan commit bertipe `docs:`
 7. Jalankan `make staging-up` lalu `make smoke` untuk memeriksa `dev` secara terpadu.
 8. Rilis: PR `dev` ke `main` (merge commit) setelah gate, lalu beri tag `v*`.
 
-Detail: [docs/engineering/git-workflow.md](docs/engineering/git-workflow.md). CI menolak PR dengan nama cabang atau target yang salah.
+Detail: [docs/engineering/git-workflow.md](../docs/engineering/git-workflow.md). CI menolak PR dengan nama cabang atau target yang salah.
 
 ## Conventional Commits
 
@@ -65,7 +65,7 @@ Scope yang dianjurkan: `auth`, `profile`, `chat`, `roadmap`, `catalog`, `admin`,
 
 ## Standar Kode
 
-Lihat [docs/engineering/coding-standards.md](docs/engineering/coding-standards.md) dan [docs/engineering/testing-strategy.md](docs/engineering/testing-strategy.md).
+Lihat [docs/engineering/coding-standards.md](../docs/engineering/coding-standards.md) dan [docs/engineering/testing-strategy.md](../docs/engineering/testing-strategy.md).
 
 ## Bekerja dengan AI Agent
 

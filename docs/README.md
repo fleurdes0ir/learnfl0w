@@ -2,7 +2,7 @@
 
 > **Status:** Aktif | **Pemilik:** LearnFl0w | **Diperbarui:** 2026-12-11
 
-Semua dokumentasi proyek berada di folder ini, dikelompokkan per topik. File komunitas (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`) tetap di root repositori.
+Semua dokumentasi proyek berada di folder ini, dikelompokkan per topik. File komunitas (`README.md`, `CHANGELOG.md`) tetap di root repositori; `CONTRIBUTING.md` dan `SECURITY.md` di `.github/`.
 
 ## Peta Dokumen
 
