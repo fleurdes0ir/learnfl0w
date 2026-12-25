@@ -15,12 +15,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.models.ai import AiRun
-from app.models.analytics import AnalyticsEvent, Feedback, LinkReport
 from app.models.catalog import CareerPath, Certification, LearningMaterial
 from app.models.profile import StudentProfile
 from app.models.roadmap import Roadmap
 from app.models.user import User
-from app.schemas.analytics import (
+from app.modules.analytics.models import AnalyticsEvent, Feedback, LinkReport
+from app.modules.analytics.schemas import (
     EventInput,
     FeedbackInput,
     FunnelMetrics,

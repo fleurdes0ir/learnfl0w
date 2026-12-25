@@ -9,8 +9,8 @@ from httpx import ASGITransport, AsyncClient
 from app.auth.dependencies import get_current_user
 from app.db.session import get_session
 from app.main import app
-from app.schemas.analytics import TopCareerPathItem, TrendReport, WeeklyTrendItem
-from app.services.analytics import (
+from app.modules.analytics.schemas import TopCareerPathItem, TrendReport, WeeklyTrendItem
+from app.modules.analytics.service import (
     compute_p95,
     filter_k_anonymous,
     pseudonymize_user_id,
