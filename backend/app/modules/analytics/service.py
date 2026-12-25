@@ -13,8 +13,8 @@ from datetime import UTC, date, datetime, time
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.models import AiRun
 from app.core.config import get_settings
-from app.models.ai import AiRun
 from app.modules.accounts.models import User
 from app.modules.analytics.models import AnalyticsEvent, Feedback, LinkReport
 from app.modules.analytics.schemas import (

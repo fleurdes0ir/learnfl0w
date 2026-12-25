@@ -13,15 +13,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.langflow.client import get_langflow_client
 from app.auth.dependencies import CurrentUser
 from app.db.session import get_session
-from app.models.conversation import Conversation
-from app.schemas.conversation import (
+from app.modules.conversations.models import Conversation
+from app.modules.conversations.schemas import (
     ConversationCreate,
     ConversationDetail,
     ConversationResponse,
     MessageCreate,
     MessageResponse,
 )
-from app.services.conversation import ConversationService
+from app.modules.conversations.service import ConversationService
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 logger = logging.getLogger(__name__)

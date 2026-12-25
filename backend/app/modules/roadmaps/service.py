@@ -22,6 +22,7 @@ from app.ai.schemas.roadmap import (
     RoadmapNode,
     RoadmapStage,
 )
+from app.ai.service import AiService
 from app.core.config import get_settings
 from app.modules.catalog.models import (
     CareerPath,
@@ -33,7 +34,6 @@ from app.modules.catalog.models import (
 from app.modules.profile.models import StudentProfile, TranscriptEntry
 from app.modules.roadmaps.models import Roadmap, RoadmapProgress
 from app.modules.roadmaps.schemas import RoadmapDetail, RoadmapPage, RoadmapSummary
-from app.services.ai import AiService
 
 if TYPE_CHECKING:
     from app.ai.langflow.client import LangflowClient
