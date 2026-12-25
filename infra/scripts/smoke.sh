@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test untuk staging lokal atau cloud.
-# Contoh lokal : bash scripts/smoke.sh
-# Contoh cloud : BACKEND_URL=https://... FRONTEND_URL=https://... SKIP_LANGFLOW=1 bash scripts/smoke.sh
+# Contoh lokal : bash infra/scripts/smoke.sh
+# Contoh cloud : BACKEND_URL=https://... FRONTEND_URL=https://... SKIP_LANGFLOW=1 bash infra/scripts/smoke.sh
 set -euo pipefail
 
 BACKEND_URL="${BACKEND_URL:-http://localhost:8080}"
