@@ -11,8 +11,8 @@ from pydantic import ValidationError
 from app.auth.dependencies import get_current_user
 from app.db.session import get_session
 from app.main import app
-from app.schemas.profile import ProfileInput, ProfileResponse
-from app.services.profile import parse_transcript_csv, parse_transcript_pdf
+from app.modules.profile.schemas import ProfileInput, ProfileResponse
+from app.modules.profile.service import parse_transcript_csv, parse_transcript_pdf
 
 
 def _sample_courses() -> list[SimpleNamespace]:
@@ -168,7 +168,7 @@ def test_parse_transcript_pdf_extracts_courses_and_grades(
         extract_text=lambda: "1. MK-SO Sistem Operasi 3 AB\n2. Basis Data 3 A\n"
     )
     monkeypatch.setattr(
-        "app.services.profile.PdfReader",
+        "app.modules.profile.service.PdfReader",
         lambda _stream: SimpleNamespace(pages=[fake_page]),
     )
     courses = _sample_courses()
