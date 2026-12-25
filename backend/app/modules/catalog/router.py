@@ -8,7 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import RequireAdmin
 from app.db.session import get_session, get_sessionmaker
-from app.schemas.catalog import (
+from app.modules.catalog.link_checker import LinkChecker
+from app.modules.catalog.schemas import (
     CareerPathResponse,
     CatalogItemPage,
     CertificationInput,
@@ -16,8 +17,7 @@ from app.schemas.catalog import (
     MaterialInput,
     MaterialResponse,
 )
-from app.services.catalog import CatalogService
-from app.services.link_checker import LinkChecker
+from app.modules.catalog.service import CatalogService
 
 router = APIRouter()
 

@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.models.catalog import Course
+from app.modules.catalog.models import Course
 
 
 class StudentProfile(Base):

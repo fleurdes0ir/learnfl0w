@@ -6,8 +6,8 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.catalog import CareerPath, Certification, LearningMaterial
-from app.schemas.catalog import (
+from app.modules.catalog.models import CareerPath, Certification, LearningMaterial
+from app.modules.catalog.schemas import (
     CertificationInput,
     MaterialInput,
 )

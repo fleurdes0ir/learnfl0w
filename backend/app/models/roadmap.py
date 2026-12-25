@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.models.catalog import CareerPath
+from app.modules.catalog.models import CareerPath
 
 
 class Roadmap(Base):
