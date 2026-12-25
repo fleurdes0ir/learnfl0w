@@ -23,15 +23,15 @@ from app.ai.schemas.roadmap import (
     RoadmapStage,
 )
 from app.core.config import get_settings
-from app.models.catalog import (
+from app.models.profile import StudentProfile, TranscriptEntry
+from app.models.roadmap import Roadmap, RoadmapProgress
+from app.modules.catalog.models import (
     CareerPath,
     Certification,
     Course,
     CourseCareerpathMap,
     LearningMaterial,
 )
-from app.models.profile import StudentProfile, TranscriptEntry
-from app.models.roadmap import Roadmap, RoadmapProgress
 from app.schemas.roadmap import RoadmapDetail, RoadmapPage, RoadmapSummary
 from app.services.ai import AiService
 

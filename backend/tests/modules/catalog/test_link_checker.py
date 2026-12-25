@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import httpx
 
-from app.services.link_checker import LinkChecker
+from app.modules.catalog.link_checker import LinkChecker
 
 
 async def test_check_url_head_and_get_fallback() -> None:

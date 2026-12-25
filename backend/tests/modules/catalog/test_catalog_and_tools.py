@@ -11,7 +11,7 @@ from app.auth.dependencies import get_current_user
 from app.core.config import Settings
 from app.db.session import get_session
 from app.main import app
-from app.services.catalog import CatalogService
+from app.modules.catalog.service import CatalogService
 
 
 class _ScalarResult:

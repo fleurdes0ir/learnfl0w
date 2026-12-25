@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
-from app.models.catalog import (
+from app.modules.catalog.models import (
     CareerPath,
     Certification,
     Course,

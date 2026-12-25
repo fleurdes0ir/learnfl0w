@@ -13,8 +13,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models.catalog import Course
 from app.models.profile import StudentProfile, TranscriptEntry
+from app.modules.catalog.models import Course
 from app.schemas.profile import (
     Grade,
     InvalidCsvRow,

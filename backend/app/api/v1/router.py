@@ -8,11 +8,11 @@ from fastapi import APIRouter
 # Sorted tuple of module paths exposing `router: APIRouter` (rule R4).
 ROUTER_MODULES: tuple[str, ...] = (
     "app.api.v1.auth",
-    "app.api.v1.catalog",
     "app.api.v1.conversations",
     "app.api.v1.profile",
     "app.api.v1.roadmaps",
     "app.modules.analytics.router",
+    "app.modules.catalog.router",
 )
 
 api_v1 = APIRouter(prefix="/api/v1")

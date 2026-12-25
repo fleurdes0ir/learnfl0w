@@ -8,7 +8,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.catalog import Certification, LearningMaterial
+from app.modules.catalog.models import Certification, LearningMaterial
 
 logger = logging.getLogger(__name__)
 
