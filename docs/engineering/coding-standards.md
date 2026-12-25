@@ -16,7 +16,7 @@
 - Python 3.12. Type hints on all public functions. `mypy --strict` clean on `app/`.
 - Format and lint with `ruff` (`ruff format`, `ruff check`). Line length 100.
 - Async everywhere: `async def` routes and `AsyncSession`. Never block the event loop.
-- Layering: `api` -> `services` -> `models`. Routes only parse, call a service, and shape the response.
+- Modules: `app/modules/<domain>/{router.py, service.py, models.py, schemas.py}` (`router` -> `service` -> `models`). Routes only parse, call a service, and shape the response.
 - Pydantic v2 schemas for all I/O. Never return ORM objects. Never expose `password_hash`.
 - Settings via `app/core/config.py` only. No `os.environ` elsewhere.
 - Errors: raise domain exceptions in services; map them to RFC 7807 problem responses in one handler. No bare `except`.
@@ -29,7 +29,7 @@
 - `strict` mode; no `any`; prefer `unknown` and narrow.
 - ESLint (`next/core-web-vitals`, `next/typescript`) and Prettier. Zero warnings in CI.
 - Server components by default; `"use client"` only when state, effects, or browser APIs are needed.
-- Feature folders: `src/features/<feature>/{components,hooks,api,types}`.
+- Feature folders: `src/features/<feature>/{components,hooks,api,types,i18n.id.ts}`.
 - API types come from `contracts/openapi.yaml` (`npm run gen:api`). Do not duplicate them by hand.
 - Naming: `PascalCase` components, `camelCase` functions and variables, `kebab-case` file names for non-components.
 - Styling: consistent design tokens; no inline magic numbers for colors or spacing.

@@ -4,13 +4,14 @@ Applies to everything under `backend/`. Root `AGENTS.md` rules also apply.
 
 ## Layering
 
-`api/v1` (HTTP, validation, auth deps) -> `services` (business logic) -> `models` (DB). `ai/` is called only from services.
+`app/modules/<domain>/{router.py, service.py, models.py, schemas.py}` (routes -> services -> models; `ai/` is called only from services).
+Cross-module imports: prefer importing another module's `service.py`; do not import another module's `router.py`. Shared packages: `core/`, `db/`, `auth/`, `ai/`.
 Routes stay thin: parse input, call a service, shape the response. No SQL in routes.
 
 ## Rules
 
 - Async everywhere (`async def`, `AsyncSession`). Do not block the event loop; wrap CPU-bound work.
-- Pydantic v2 models in `schemas/`; never return ORM objects directly. `password_hash` must never appear in any response model.
+- Pydantic v2 models in `schemas.py`; never return ORM objects directly. `password_hash` must never appear in any response model.
 - Settings only through `app/core/config.py`.
 - DB access uses one `AsyncSession` per request via dependency. Keep pool small (serverless): `pool_size<=5`.
 - Streaming chat endpoint returns `text/event-stream` with the event types defined in `contracts/openapi.yaml`. Never buffer the stream.
