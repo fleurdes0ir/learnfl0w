@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.utils import create_access_token, create_refresh_token, hash_password, verify_password
 from app.core.config import get_settings
-from app.models.user import RefreshToken, User
+from app.modules.accounts.models import RefreshToken, User
 
 # shortcut: in-memory per-instance login limiter, move to DB/Redis before multi-instance Cloud Run
 _FAILED_LOGINS: dict[str, deque[float]] = {}
