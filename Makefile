@@ -49,7 +49,7 @@ clean: ## Hapus container, volume, dan cache
 	$(COMPOSE) down -v
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
-STAGING = $(COMPOSE) -f docker-compose.yml -f docker-compose.staging.yml
+STAGING = $(COMPOSE) -f docker-compose.yml -f infra/compose/docker-compose.staging.yml
 
 staging-up: ## Jalankan staging lokal (meniru cloud; jalankan dari cabang dev)
 	$(STAGING) up -d --build
@@ -60,5 +60,5 @@ staging-down: ## Matikan staging lokal
 staging-logs: ## Log staging lokal
 	$(STAGING) logs -f --tail=100
 
-smoke: ## Smoke test layanan (lokal atau cloud, lihat scripts/smoke.sh)
-	bash scripts/smoke.sh
+smoke: ## Smoke test layanan (lokal atau cloud, lihat infra/scripts/smoke.sh)
+	bash infra/scripts/smoke.sh

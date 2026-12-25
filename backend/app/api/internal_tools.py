@@ -2,7 +2,7 @@
 
 Catalog-related tools called from consultant-reply flow.
 Read-only, require X-Internal-Token header.
-Not part of public OpenAPI (docs/api/internal-tools.openapi.yaml).
+Not part of public OpenAPI (contracts/internal-tools.openapi.yaml).
 """
 
 import hmac
@@ -14,9 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.db.session import get_session
-from app.models.catalog import Certification, LearningMaterial
-from app.schemas.catalog import CertificationResponse, MaterialResponse
-from app.services.catalog import CatalogService
+from app.modules.catalog.models import Certification, LearningMaterial
+from app.modules.catalog.schemas import CertificationResponse, MaterialResponse
+from app.modules.catalog.service import CatalogService
 
 router = APIRouter(prefix="/internal/tools", tags=["internal"])
 

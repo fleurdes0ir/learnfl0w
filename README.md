@@ -1,4 +1,4 @@
-English | [Bahasa Indonesia](README.id.md)
+English | [Bahasa Indonesia](docs/README.id.md)
 
 # IT Career Compass
 
@@ -8,7 +8,7 @@ English | [Bahasa Indonesia](README.id.md)
 |---|---|
 | **Version** | v1.0 |
 | **Stack** | Next.js · FastAPI · Langflow · PostgreSQL + pgvector · GCP |
-| **Docs** | [PRD](docs/product/PRD.md) · [Architecture](docs/architecture/overview.md) · [Specs](docs/specs/README.md) · [OpenAPI](docs/api/openapi.yaml) |
+| **Docs** | [PRD](docs/product/PRD.md) · [Architecture](docs/architecture/overview.md) · [Specs](docs/specs/README.md) · [OpenAPI](contracts/openapi.yaml) |
 
 ## Overview
 
@@ -140,9 +140,9 @@ make smoke
 ## Documentation & Policies
 
 - **Full documentation index:** [docs/README.md](docs/README.md)
-- **Contributing guide:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contributing guide:** [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
-- **Security policy:** [SECURITY.md](SECURITY.md)
+- **Security policy:** [.github/SECURITY.md](.github/SECURITY.md)
 
 ## Team
 

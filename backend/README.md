@@ -2,21 +2,19 @@
 
 API, dialog manager, dan klien Langflow untuk IT Career Compass (FastAPI, SQLAlchemy async). Alur LLM dijalankan oleh Langflow (lihat `../langflow/`).
 
-Aturan pengembangan: [AGENTS.md](AGENTS.md) dan [docs/engineering/coding-standards.md](../docs/engineering/coding-standards.md). Kontrak API: [docs/api/openapi.yaml](../docs/api/openapi.yaml).
+Aturan pengembangan: [AGENTS.md](AGENTS.md) dan [docs/engineering/coding-standards.md](../docs/engineering/coding-standards.md). Kontrak API: [contracts/openapi.yaml](../contracts/openapi.yaml).
 
 ## Struktur
 
 ```text
 app/
 ├── main.py            # factory aplikasi FastAPI
-├── api/               # routes (health di root, v1 di /api/v1)
+├── api/               # health di root, internal_tools, v1/router.py (agregator)
 ├── core/              # konfigurasi (Settings), logging
-├── db/                # base model, sesi async
-├── models/            # model SQLAlchemy
-├── schemas/           # model Pydantic (I/O)
-├── services/          # logika bisnis
+├── db/                # base model, sesi async, registry (auto-discovery)
 ├── auth/              # hash password, JWT, RBAC
-└── ai/                # dialog/ (dialog manager), langflow/ (klien + circuit breaker), guardrails/, schemas/
+├── ai/                # dialog/, langflow/, guardrails/, schemas/, models.py, service.py
+└── modules/           # accounts, analytics, catalog, conversations, profile, roadmaps
 migrations/            # Alembic
 scripts/               # seed dan skrip bantu
 tests/                 # pytest (tests/ai: dialog, circuit breaker, klien Langflow, evaluasi)

@@ -114,7 +114,7 @@ sequenceDiagram
 | Konfigurasi | Variabel environment lewat `Settings`; rahasia di Secret Manager (cloud) |
 | Keamanan | Argon2id, JWT berumur pendek, RBAC di backend, rate limit, log tanpa PII; Langflow privat |
 | Observabilitas | Log terstruktur, tabel `ai_runs`, uptime check dan alert (cloud) |
-| Kontrak | API publik `docs/api/openapi.yaml`; flow `docs/api/langflow-flows.md` |
+| Kontrak | API publik `contracts/openapi.yaml`; flow `docs/api/langflow-flows.md` |
 | Keandalan | Kontrol REL-01 sampai REL-14 pada PRD 14.6 |
 
 ## 7. Lingkungan
@@ -122,7 +122,7 @@ sequenceDiagram
 | Lingkungan | Platform | Cabang | Catatan |
 |---|---|---|---|
 | Local | Docker Compose | `feat/`, `fix/`, `chore/` | `make up`; Langflow UI di port 7860 untuk menyusun flow |
-| Staging lokal | Docker Compose + `docker-compose.staging.yml` | `dev` | `make staging-up`, `make smoke`; meniru cloud |
+| Staging lokal | Docker Compose + `infra/compose/docker-compose.staging.yml` | `dev` | `make staging-up`, `make smoke`; meniru cloud |
 | Cloud (GCP) | Cloud Run, Cloud SQL, Vertex AI | `main` | **Dideploy di akhir** (28 Nov sampai 3 Des) |
 
 Panduan deploy: [deployment.md](deployment.md). Alur cabang: [git-workflow.md](../engineering/git-workflow.md).

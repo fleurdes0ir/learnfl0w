@@ -22,7 +22,7 @@
 
 - [ ] `make check` hijau
 - [ ] Test ditambahkan atau diperbarui
-- [ ] `docs/api/openapi.yaml` diperbarui bila endpoint berubah
+- [ ] `contracts/openapi.yaml` diperbarui bila endpoint berubah
 - [ ] Flow Langflow diekspor dan evaluasi AI dijalankan bila flow berubah
 - [ ] Dokumen terkait (spec, ADR, arsitektur) diperbarui
 - [ ] Migrasi database disertakan bila skema berubah

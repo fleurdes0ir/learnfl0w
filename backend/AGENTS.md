@@ -4,16 +4,17 @@ Applies to everything under `backend/`. Root `AGENTS.md` rules also apply.
 
 ## Layering
 
-`api/v1` (HTTP, validation, auth deps) -> `services` (business logic) -> `models` (DB). `ai/` is called only from services.
+`app/modules/<domain>/{router.py, service.py, models.py, schemas.py}` (routes -> services -> models; `ai/` is called only from services).
+Cross-module imports: prefer importing another module's `service.py`; do not import another module's `router.py`. Shared packages: `core/`, `db/`, `auth/`, `ai/`.
 Routes stay thin: parse input, call a service, shape the response. No SQL in routes.
 
 ## Rules
 
 - Async everywhere (`async def`, `AsyncSession`). Do not block the event loop; wrap CPU-bound work.
-- Pydantic v2 models in `schemas/`; never return ORM objects directly. `password_hash` must never appear in any response model.
+- Pydantic v2 models in `schemas.py`; never return ORM objects directly. `password_hash` must never appear in any response model.
 - Settings only through `app/core/config.py`.
 - DB access uses one `AsyncSession` per request via dependency. Keep pool small (serverless): `pool_size<=5`.
-- Streaming chat endpoint returns `text/event-stream` with the event types defined in `docs/api/openapi.yaml`. Never buffer the stream.
+- Streaming chat endpoint returns `text/event-stream` with the event types defined in `contracts/openapi.yaml`. Never buffer the stream.
 - Conversation state (stage, slots, messages) lives in PostgreSQL. Never keep it in process memory (Cloud Run is stateless). Langflow flows are stateless; send context on every call.
 - Roles: `student`, `admin`. Admin is granted by `ADMIN_EMAILS` allowlist at login/registration time.
 - Auth: Argon2id password hashing, short-lived JWT access token, rotating refresh token, login rate limit.
@@ -24,7 +25,7 @@ Routes stay thin: parse input, call a service, shape the response. No SQL in rou
 - Contracts for every flow: `docs/api/langflow-flows.md`. Validate every flow output with a Pydantic model in `app/ai/schemas/`; invalid output counts as a failure (retry, then fallback).
 - The dialog manager (`app/ai/dialog/state.py`) is pure logic: stage, slots, intent -> next stage and action. Keep it free of I/O so it stays unit-testable.
 - Retrieval over the catalog (pgvector, filters, `status = active`) is done in FastAPI. Roadmap candidates are a **closed set**; the LLM may only pick from it. After generation, verify every `ref_id` and URL against the catalog.
-- Internal tool endpoints for Langflow live under `/internal/tools/*`, require `X-Internal-Token`, are read-only, and are not part of the public OpenAPI (`docs/api/internal-tools.openapi.yaml`).
+- Internal tool endpoints for Langflow live under `/internal/tools/*`, require `X-Internal-Token`, are read-only, and are not part of the public OpenAPI (`contracts/internal-tools.openapi.yaml`).
 - Embeddings only through `app/ai/embeddings/` (Vertex AI by default).
 - Record every flow call in `ai_runs` (flow, variant, latency, tokens, fallback). Never store message content there.
 

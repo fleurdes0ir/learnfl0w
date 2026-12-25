@@ -1,0 +1,33 @@
+name: langflow
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate exported Langflow flows (JSON, variants, secrets)
+        run: python langflow/scripts/validate_flows.py
+
+  docker:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build Langflow image
+        uses: docker/build-push-action@v6
+        with:
+          context: langflow
+          push: false
+          cache-from: type=gha,scope=langflow
+          cache-to: type=gha,mode=max,scope=langflow

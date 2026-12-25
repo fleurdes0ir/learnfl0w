@@ -11,9 +11,9 @@ from app.ai.langflow.client import (
     extract_tokens,
     flow_name,
 )
+from app.ai.models import AiRun
+from app.ai.service import AiService
 from app.core.config import Settings
-from app.models.ai import AiRun
-from app.services.ai import AiService
 
 
 def run_payload(text: str) -> dict:
