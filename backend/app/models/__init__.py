@@ -2,7 +2,6 @@
 
 from app.models.ai import AiRun
 from app.models.conversation import Conversation, Message
-from app.models.roadmap import Roadmap, RoadmapProgress
 from app.modules.accounts.models import RefreshToken, User
 from app.modules.analytics.models import AnalyticsEvent, Feedback, LinkReport
 from app.modules.catalog.models import (
@@ -13,6 +12,7 @@ from app.modules.catalog.models import (
     LearningMaterial,
 )
 from app.modules.profile.models import StudentProfile, TranscriptEntry
+from app.modules.roadmaps.models import Roadmap, RoadmapProgress
 
 __all__ = [
     "User",

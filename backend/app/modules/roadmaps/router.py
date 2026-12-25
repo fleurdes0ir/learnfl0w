@@ -9,13 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.langflow.client import get_langflow_client
 from app.auth.dependencies import CurrentUser
 from app.db.session import get_session
-from app.schemas.roadmap import (
+from app.modules.roadmaps.schemas import (
     RoadmapDetail,
     RoadmapGenerateRequest,
     RoadmapPage,
     RoadmapProgressInput,
 )
-from app.services.roadmap import RoadmapService
+from app.modules.roadmaps.service import RoadmapService
 
 router = APIRouter(prefix="/roadmaps", tags=["Roadmap"])
 

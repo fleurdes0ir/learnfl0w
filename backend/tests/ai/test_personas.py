@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from app.ai.guardrails.roadmap import validate_roadmap
-from app.services.roadmap import build_template_roadmap
+from app.modules.roadmaps.service import build_template_roadmap
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SEED_DIR = REPO_ROOT / "data" / "seed"

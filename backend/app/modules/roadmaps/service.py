@@ -23,7 +23,6 @@ from app.ai.schemas.roadmap import (
     RoadmapStage,
 )
 from app.core.config import get_settings
-from app.models.roadmap import Roadmap, RoadmapProgress
 from app.modules.catalog.models import (
     CareerPath,
     Certification,
@@ -32,7 +31,8 @@ from app.modules.catalog.models import (
     LearningMaterial,
 )
 from app.modules.profile.models import StudentProfile, TranscriptEntry
-from app.schemas.roadmap import RoadmapDetail, RoadmapPage, RoadmapSummary
+from app.modules.roadmaps.models import Roadmap, RoadmapProgress
+from app.modules.roadmaps.schemas import RoadmapDetail, RoadmapPage, RoadmapSummary
 from app.services.ai import AiService
 
 if TYPE_CHECKING:

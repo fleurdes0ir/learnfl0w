@@ -15,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.models.ai import AiRun
-from app.models.roadmap import Roadmap
 from app.modules.accounts.models import User
 from app.modules.analytics.models import AnalyticsEvent, Feedback, LinkReport
 from app.modules.analytics.schemas import (
@@ -39,6 +38,7 @@ from app.modules.analytics.schemas import (
 )
 from app.modules.catalog.models import CareerPath, Certification, LearningMaterial
 from app.modules.profile.models import StudentProfile
+from app.modules.roadmaps.models import Roadmap
 
 _SENSITIVE_KEYS: frozenset[str] = frozenset(
     {"content", "message", "text", "email", "password", "token", "secret"}
