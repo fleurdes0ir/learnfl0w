@@ -2,7 +2,7 @@
 
 Catalog-related tools called from consultant-reply flow.
 Read-only, require X-Internal-Token header.
-Not part of public OpenAPI (docs/api/internal-tools.openapi.yaml).
+Not part of public OpenAPI (contracts/internal-tools.openapi.yaml).
 """
 
 import hmac

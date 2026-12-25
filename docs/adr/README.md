@@ -4,7 +4,7 @@ Catatan keputusan arsitektur dalam format MADR ringkas. Gunakan `/new-adr` di Op
 
 | ADR | Judul | Status |
 |---|---|---|
-| [0001](0001-monorepo.md) | Satu monorepo | Diterima |
+| [0001](0001-monorepo.md) | Satu monorepo | Diterima (diperluas oleh ADR-0013) |
 | [0002](0002-serverless-cloud-run.md) | Arsitektur serverless di Cloud Run | Diterima |
 | [0003](0003-cloud-sql-pgvector.md) | PostgreSQL + pgvector pada Cloud SQL | Diterima |
 | [0004](0004-agent-langgraph-slot-filling.md) | Agent LangGraph dengan slot-filling | Digantikan oleh ADR-0010 |
@@ -16,5 +16,6 @@ Catatan keputusan arsitektur dalam format MADR ringkas. Gunakan `/new-adr` di Op
 | [0010](0010-langflow-dan-fastapi-untuk-lapisan-ai.md) | Langflow + FastAPI untuk lapisan AI | Diterima |
 | [0011](0011-branching-main-dev-dan-staging-lokal.md) | Branching `main`/`dev` dan staging lokal | Diterima |
 | [0012](0012-deployment-di-akhir.md) | Deployment cloud di akhir | Diterima |
+| [0013](0013-praktik-monorepo-dan-modul-domain.md) | Praktik monorepo, folder kontrak, dan modul domain backend | Diterima |
 
 **Aturan:** ADR yang sudah diterima tidak diedit isinya; keputusan baru yang menggantikan dibuat sebagai ADR baru dan status lama diubah menjadi `Digantikan oleh ADR-XXXX`.

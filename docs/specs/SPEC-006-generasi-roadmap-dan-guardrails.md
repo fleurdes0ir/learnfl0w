@@ -20,7 +20,7 @@ Setelah ringkasan disetujui, sistem menawarkan jalur lalu membuat roadmap berstr
 |---|---|
 | R-1 | Jalur kandidat diperingkat FastAPI; `path-advisor` mengembalikan 1 sampai 3 `{code, reason}` dan setiap `code` diverifikasi terhadap daftar baku |
 | R-2 | Kandidat roadmap (matkul, sertifikasi, materi) disiapkan FastAPI; hanya item `active` dan sesuai filter biaya serta tingkat |
-| R-3 | `roadmap-builder` hanya boleh memakai `ref_id` dari kandidat; keluaran memenuhi `docs/api/roadmap.schema.json` dan model Pydantic |
+| R-3 | `roadmap-builder` hanya boleh memakai `ref_id` dari kandidat; keluaran memenuhi `contracts/roadmap.schema.json` dan model Pydantic |
 | R-4 | Setiap `ref_id` ada di katalog dan `status = active`; node tidak valid dibuang; URL hanya dari katalog |
 | R-5 | Graf berupa DAG, tanpa node yatim, urutan fondasi ke lanjutan |
 | R-6 | Matkul yang sudah ditempuh berstatus `completed` dan bukan tugas baru |
@@ -33,7 +33,7 @@ Setelah ringkasan disetujui, sistem menawarkan jalur lalu membuat roadmap berstr
 ## 4. Kontrak
 
 - Endpoint: `listRoadmaps`, `getRoadmap`, event SSE `roadmap_ready`.
-- Flow: [langflow-flows.md](../api/langflow-flows.md) (`path-advisor`, `roadmap-builder`). Skema: `docs/api/roadmap.schema.json`.
+- Flow: [langflow-flows.md](../api/langflow-flows.md) (`path-advisor`, `roadmap-builder`). Skema: `contracts/roadmap.schema.json`.
 - DB: `roadmaps`, `career_paths.template_stages`, `ai_runs`.
 
 ## 5. Acceptance Criteria

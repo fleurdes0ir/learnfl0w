@@ -35,4 +35,4 @@ Atur alamat API lewat `NEXT_PUBLIC_API_BASE_URL` (lihat `../.env.example`).
 | `npm run typecheck` | Cek tipe TypeScript |
 | `npm test` | Test dengan Vitest |
 | `npm run format` | Prettier |
-| `npm run gen:api` | Membuat tipe dari `docs/api/openapi.yaml` |
+| `npm run gen:api` | Membuat tipe dari `contracts/openapi.yaml` |

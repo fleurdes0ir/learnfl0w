@@ -2,7 +2,7 @@
 
 API, dialog manager, dan klien Langflow untuk IT Career Compass (FastAPI, SQLAlchemy async). Alur LLM dijalankan oleh Langflow (lihat `../langflow/`).
 
-Aturan pengembangan: [AGENTS.md](AGENTS.md) dan [docs/engineering/coding-standards.md](../docs/engineering/coding-standards.md). Kontrak API: [docs/api/openapi.yaml](../docs/api/openapi.yaml).
+Aturan pengembangan: [AGENTS.md](AGENTS.md) dan [docs/engineering/coding-standards.md](../docs/engineering/coding-standards.md). Kontrak API: [contracts/openapi.yaml](../contracts/openapi.yaml).
 
 ## Struktur
 

@@ -41,6 +41,8 @@ Thumbs.db
 tmp/
 temp/
 backup-*.sql
+/My Billing Account_Reports*.csv
+/INSTRUKSI_*.md
 
 # Terraform
 .terraform/
