@@ -21,9 +21,9 @@ from app.core.config import get_settings
 from app.models.conversation import Conversation, Message
 from app.modules.catalog.models import CareerPath
 from app.modules.profile.models import StudentProfile
+from app.modules.roadmaps.service import RoadmapService
 from app.schemas.conversation import SlotExtractorOutput
 from app.services.ai import AiService
-from app.services.roadmap import RoadmapService
 
 if TYPE_CHECKING:
     from app.ai.langflow.client import LangflowClient

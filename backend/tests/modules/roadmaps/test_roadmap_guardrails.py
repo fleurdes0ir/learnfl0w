@@ -19,7 +19,7 @@ from app.ai.schemas.roadmap import (
 )
 from app.main import app
 from app.models.ai import AiRun
-from app.services.roadmap import RoadmapService, build_template_roadmap
+from app.modules.roadmaps.service import RoadmapService, build_template_roadmap
 
 
 def _base_roadmap(
